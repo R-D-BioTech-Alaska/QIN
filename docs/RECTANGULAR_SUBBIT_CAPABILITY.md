@@ -85,16 +85,35 @@ Tripair shape checks, legacy artifact loading, and the four routing controls.
 All tensor fixtures are explicitly synthetic. No real model weights are
 materialized by these tests.
 
-Compilation and pure-Python artifact/count/compatibility checks were run in
-scratch. Torch numerical and gradient tests require execution in the QIN test
-environment; no success is claimed for unexecuted tests. The next step is to
-execute those tests, then declare one bounded rectangular-bank fitting
-experiment with unchanged admission gates. No fitting run is included here.
+The Windows Python 3.11 workstation executed the selected CPU suite:
+**115 passed, 0 failed, 0 errors and 0 skipped** in 7.08 seconds. The selection
+covered rectangular and legacy SubBit operators, learned projection,
+runtime prefill, rank-one operators, memory-option validation and the server.
+It includes the numerical and autograd checks above. These are synthetic CPU
+tests; the run requested neither model generation nor training. Source/test
+hashes and the legacy artifact were unchanged during verification.
+[R2 execution receipt](../benchmarks/results/qin_rectangular_subbit_verification_20261121_r2.json)
 
-## Applying the isolated change
+The preceding R1 run exposed three stale CLI assertions after application
+startup began passing the `prefill_chunk_size` runtime keyword. Those
+expectations were corrected before R2. The 115-test
+result is this selected suite, not an aggregate with the overlapping CUDA or
+earlier full-suite runs.
 
-This candidate derives from the SHA-verified 175-file published snapshot,
-before the separate prompt-batching edits. Apply only its targeted diff. Do
-not copy the entire learned-projection file over a newer version: that would
-discard the independently added `projection_batch` audit path. The targeted
-diff changes only representation validation/loading above that provider.
+## Integration boundary and next experiment
+
+The representation validation/loading changes coexist with the new
+`projection_batch` shadow-audit path. The separate native prompt qualification
+executed the saved square candidate 12 times in shadow mode, preserved the
+exact native outputs and admitted zero replacements. The optional rectangular
+representation was not fitted or used in those model runs.
+[Prompt-memory verification](PROMPT_MEMORY_VERIFICATION_20261121.md)
+
+The next learned-operator task is one declared, bounded rectangular-bank
+fitting experiment: specify its student/serialization path, training and
+held-out split, stored parameter count, and coherent/classical routing
+controls. Apply the existing source-binding, activation-fidelity and
+model-quality gates before any replacement. The exact-shape implementation
+and passing operator tests establish a usable experimental representation;
+they do not establish learned language quality or acceleration.
+

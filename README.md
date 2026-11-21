@@ -9,22 +9,34 @@ defines this working path and the evidence required to validate it.
 
 ## Verified memory-inference checkpoint
 
-On the RTX 4080 workstation, a matched eight-token warm run improved from
-**17.70 seconds to 9.28 seconds (1.91×)** with the same 6 GiB packed GPU cache.
-Original token IDs and the complete final-logit vector were preserved exactly.
-The local suite passed **226 tests with 11 skipped**; the unchanged fused CUDA
-kernel source also has a separate 15-test opt-in execution receipt.
+Bounded prompt prefill now reuses each packed weight window across multiple
+prompt tokens. On the Windows RTX 4080 workstation, the matched warm
+29-token chat prompt improved from **54.162 to 22.883 seconds for prefill
+(2.37×)** and **59.966 to 28.809 seconds total**. Both runs answered `323`
+with identical token IDs, complete final-logit hashes and all 64 layers'
+saved-state hashes. They used the same 24 GiB host, 6 GiB GPU and 12 GiB
+pinned-subset limits, with no prompt-prefix shortcut.
 
-The trained SubBit/Tripair projection adapter has executed eight times inside
-real native inference in shadow mode, preserving exact outputs. Its learned
-replacement remains disabled because held-out fidelity fails the existing
-gate. English eight-token reference generation passes; Arabic independent
-reference parity still diverges at the sixth token. Neither result is hidden
-by the passing memory regression.
+The checkpoint passed 15 native-model qualification gates and 18 live-service
+acceptance gates. Separate Windows runs passed **19 CUDA kernel/batch tests**
+and **115 CPU compatibility tests**, with no failures or skips in those
+selections. These are distinct checks with overlapping coverage, not a new
+summed full-suite count. The cold live chat separately measured **45.303
+seconds to first token and 51.115 seconds total** while filling QIN's caches.
 
-See [the execution report](docs/MEMORY_ENGINE_VERIFICATION_20261121.md) for
-full-model timings, observed memory, numerical controls, learned-operator
-results, service acceptance and exact receipt links.
+The SubBit/Tripair adapter also completed **12 shadow evaluations** inside
+batched native inference with exact outputs and **zero learned replacements**.
+Its saved candidate still fails held-out fidelity. The optional rectangular
+operator is tested but untrained. English eight-token reference generation
+remains verified; Arabic independent-reference parity still diverges at the
+sixth token.
+
+See [the prompt-memory execution report](docs/PROMPT_MEMORY_VERIFICATION_20261121.md)
+for workload definitions, memory measurements and the four new receipts.
+The earlier matched eight-token warm improvement of **17.70 to 9.28 seconds
+(1.91×)** remains documented in
+[the preceding execution report](docs/MEMORY_ENGINE_VERIFICATION_20261121.md),
+along with its numerical controls and learned-operator results.
 
 ## Open QIN
 
@@ -52,13 +64,21 @@ py -3.11 -m qin.server --port 8261 --device cuda --host-budget-gib 24 --gpu-budg
 The launcher allows up to **24 GiB of packed host weights** and **6 GiB of
 packed GPU weights**. It enables a **12 GiB maximum pinned subset inside the
 host budget** for weights that stream to the GPU. The pinned subset does not
-increase the 24 GiB total host limit. Direct runtime/server invocations leave
-pinning off unless `--pinned-host-gib` is supplied.
+increase the 24 GiB total host limit. Direct server invocations leave pinning
+off unless `--pinned-host-gib` is supplied; `QINRuntime` exposes the same
+optional limit as `pinned_host_budget_gib` and also defaults to zero.
+
+The CLI and server select prompt chunks of **8 on CUDA** and **1 on CPU**
+in their runtime construction; they expose no command-line override. Direct
+`QINRuntime` construction accepts the `prefill_chunk_size` keyword in the
+range **1–16**, with a default of **1** on either device. A value of 1 selects
+the original serial prefill; 8 is the full-model CUDA setting verified here.
+Generated tokens still decode one at a time.
 
 These are admission limits; actual residency is reported in status. Recurrent
 state, attention KV state, activations, the 256 MiB decode workspace and
 framework allocations are additional. Device-wide GPU headroom is verified
-through NVML before cache admission and at token boundaries.
+through NVML before cache admission and at runtime execution boundaries.
 
 ## Selected model and source weights
 
@@ -103,6 +123,13 @@ and its native PyTorch path both use the same original checkpoint values;
 backend selection is reported by `weight_memory.kernel_backend` in live
 status. A native backend choice never redirects generation to another server.
 
+During bounded prompt prefill, independent projections share the same packed
+weight window across the chunk. The recurrent updates and attention KV
+updates still follow token order, using the original per-vector arithmetic.
+This reduces repeated weight transfers while preserving causal sequence
+state. The shared provider also audits every eligible prompt row when a
+SubBit/Tripair candidate runs in shadow mode.
+
 The **weight cache persists for the lifetime of the server process**, across
 tokens and across requests. A matching processed prompt prefix can also
 reuse recurrent and attention state. An unrelated prompt resets sequence
@@ -120,10 +147,10 @@ Invoke-RestMethod http://127.0.0.1:8261/api/status | ConvertTo-Json -Depth 8
 ```
 
 Live status identifies `engine: qin_native`, the selected model, readiness,
-current activity, resident weight bytes, configured budgets, cache counters
-and the last generation's measurements. Completion results include prompt
-and output token counts, time to first token, prefill time, decode timing,
-prefix reuse and memory-counter deltas.
+current activity, `prefill_chunk_size`, resident weight bytes, configured
+budgets, cache counters and the last generation's measurements. Completion
+results include prompt and output token counts, time to first token, prefill
+time, decode timing, prefix reuse and memory-counter deltas.
 
 `source_fetch_bytes` measures copies from the file mapping. It is not a
 physical-SSD traffic measurement: the operating system may satisfy those
@@ -259,6 +286,12 @@ quality gates govern admission. The completed candidate runs in shadow mode;
 its current bank outputs fail fidelity, so exact pretrained inference remains
 authoritative. [Training and shadow evidence](docs/MEMORY_ENGINE_VERIFICATION_20261121.md#learned-subbittripair-integration)
 
+The optional [rectangular SubBit operator](docs/RECTANGULAR_SUBBIT_CAPABILITY.md)
+now supports an exact 5120-input, 48-output layout without square padding.
+Its CPU numerical, gradient and compatibility tests passed. It has not been
+trained or admitted as a replacement. The saved square artifact and its
+quality gates remain unchanged.
+
 A compact operator can address a very large set of virtual coefficients.
 That count is distinct from independently stored or trained parameters and
 does not establish trained trillion-parameter language capacity. Applying a
@@ -273,3 +306,4 @@ component evidence. The selected `qwen35` dense hybrid model determines the
 current decoder and memory behavior. QIN is the writable project; Brain and
 QSA remain read-only architectural references. Pretrained model files are
 not included in GitHub.
+

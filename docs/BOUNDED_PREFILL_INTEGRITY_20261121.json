@@ -1,0 +1,135 @@
+{
+  "schema": "qin.bounded_prefill_release.v1",
+  "authoritative_workspace": "N:\\QIN",
+  "predecessor_main_commit": "65d9fe6f0f33ed1983fc477bee33d02b2d23c50b",
+  "verified_source_commit": "694e80e172e8e0bc0bec79206b8f7fc27e7df03a",
+  "promotion": {
+    "method": "nonforce_fast_forward_with_expected_sha",
+    "main_ci_run": 44892352165,
+    "main_ci_conclusion": "success",
+    "feature_ci_run": 44892249075,
+    "feature_ci_conclusion": "success"
+  },
+  "source_test_driver_sha256": {
+    "qin/admission.py": "d5888c5917bc263044d0b16cb6d75d4facc93494f7c28d6d4c28d3a8bec0b949",
+    "qin/cli.py": "5e372d54d3b393dbcbb22b4c37270f3afc4adbb62f35f48dd19332f2b9c8b7fc",
+    "qin/device_memory.py": "87527bcc169a2c8e29f0ddaaf501ec1fc7d9a9db6e5d2f80a85fd1e127dba6c3",
+    "qin/gguf_cuda.py": "fcb39c171c1a8926bca937ce38a195880628144ca880a3b07443cb3c36ea2691",
+    "qin/gguf_index.py": "bb393fc629139e34c8490f762efdb9e3253288afbbc396da00c64d625a6963ac",
+    "qin/gguf_matrix.py": "aaff91d477982f47c1238a18250642b91670981c30da3818cdf8a127b89d3d19",
+    "qin/gguf_native.py": "8a4ece3110aab8d765aea249b591ccac47e63239a5512f0353c6a46704187782",
+    "qin/gguf_tokenizer.py": "938c580c915d26a8199f875ee4118d9eb627c8faaf718e8a5257f3613833c881",
+    "qin/gguf_tokenizer_index.py": "e32274799d7683bef60c8f470267235962b6900316fac998986f116f88621067",
+    "qin/gguf_token_labels.py": "ed8cef9689938dcab49f08880d765f9b24165e1eec5bc95f0c16020fe2de3e81",
+    "qin/gguf_torch.py": "6bd0408f1ace766efc338c091b49a3130527a0350712da7a16035a80ca97548c",
+    "qin/learned_projection.py": "e15dc7c25712240fec71b1e56bc38fe9c3431fffcfd61c95aecfea295f4b3923",
+    "qin/lexical_subbit.py": "3de3ca258cc32e26e382405bbcebea6891d01ee9976917bdbcfad76bac3b53cd",
+    "qin/model_catalog.py": "1aa8ca89618472782a552195311890dca93b2fcc2a53a8a2641711fc9ce56fe7",
+    "qin/qwen35_attention.py": "12a01c22653f33ebaed2e9fd3ff344ce7ce081f4a2fdf04f9139204509fc1ccb",
+    "qin/qwen35_checkpoint.py": "8dba5d8db0ee9e13763776d3b09ba6dfc2fdf18a2d9bbc4b2065b43aafabf4b8",
+    "qin/qwen35_delta.py": "2d25c49d2b1473291b1e4da8491e6370470ffd679b4e5edff81aadc0c4a49142",
+    "qin/qwen35_ffn.py": "30bc032c02397a9275141849027dbe0346574fd1bcc142b9f7ecdddd51f5d174",
+    "qin/qwen35_ffn_cache.py": "0bdbd26863084028ce1e768371c5649a99a1f1e3a5291a7768c0787f5e76d133",
+    "qin/qwen35_native_probe.py": "e0d97916934facfb31a7833f35e9dc91e59a52406df02af556ddbda239a9113b",
+    "qin/qwen35_text_decoder.py": "c076af19c3a37f22b4b537161707384bdf8d66bc142d27292c8806814dc8b1e7",
+    "qin/qwen35_topology.py": "98c02457266d3715223b9656a721997e89a6575b4b16af7715d9df5fcd3f00ab",
+    "qin/qwen38_reference.py": "83fc7ff74f6936be9f01f114b6113d61c6492b5b7c3f8d1ae181f9a201160bdd",
+    "qin/rectangular_subbit.py": "3dd7904c5a4cd2f8f85560374b8548e5961dc481a2c941b16776523900b7fe77",
+    "qin/recursive_subbit.py": "3991ffe6d17d225364cd833dfdfb4f2a234699673068351793ff188bcf10f192",
+    "qin/runtime.py": "1a7b8a6a12c01153f611751a5dcb8a171fd756abc28bfd079f61b183b1c5d482",
+    "qin/server.py": "492691e0065602cefe9e71f4b43e83a0895431ad026ab219e7b618878b42484a",
+    "qin/structured_moe.py": "0287b9bdd79945c59cee8977751315d8f354f40a9945d35b70ebb662786d22e1",
+    "qin/subbit.py": "27e3dacbab4bd7e9192e12711735a904671343de8b18328a09f8cf10a293aa77",
+    "qin/tripair.py": "d52a34c4b46feb037027f9c51cf7b0fe845d1d5d1fc85e05e47686e3d0f2c7d2",
+    "qin/validation.py": "60a75f5b66663af83e04492733bae4c7ee14e4326c3284784fa3f3651b9db647",
+    "qin/weight_memory.py": "e0376c82220140adb59404d79b999a144c5780951659e01815f295c47528718c",
+    "qin/__init__.py": "c04c4edf2a2d6e8023199a85f87304a63c1eaa470955a6dee1ce6e18e8a5e74a",
+    "qin/__main__.py": "cf7390a2508a0fcad4777a4a629fc5212ab655cb45845975995f835676a834e3",
+    "tests/test_rectangular_subbit.py": "8d401283aba0e1687588f42b73b3050e1812fdce86caea64886e4239f5dc29d7",
+    "tests/test_subbit.py": "5d0d88502ea17fae76e9b3d35aaceffc69368daeb633d8df3539f671eebad228",
+    "tests/test_learned_projection.py": "680d99c35be9af8675f89da134fae0bcd2607f0e7c756078211a59746de7088d",
+    "tests/test_runtime_prefill_batch.py": "7b15f9cb30cbfe95c4833b395d6af23f7adf9c7f6ef4a75d38f9e33b5be30520",
+    "tests/test_rank_one_optimized.py": "77ef167d68a17baeb401d9a638c71e724f3906dc65e1cae79386ddd22ac25060",
+    "tests/test_memory_budget_options.py": "9b446a3d46e97add1de1c032c7d9fe0fc8307a5524f3dfa816b374bbe3e6c252",
+    "tests/test_qin_server.py": "b9c099d9687d0ca9c906e42fe23109ee689df226dec386d366ad1892b9743611",
+    "tests/test_weight_memory_batch.py": "618baffe1b6d332541bd7e0af9b46407c20f651d17c322cb5476c88bc30f9ee9",
+    "tests/test_qwen35_block_batch.py": "1df9b5663abd6680d79d4460bf8d1b1be06f2cee98558c86be18ca1607733e95",
+    "tests/test_text_decoder_prefill.py": "e5c403a361c6194a82b68b6179859eddc18450e99840604c3f52c26ad9f32e57",
+    "benchmarks/qualify_prompt_batching_20261121.py": "afa354bc0a12bedf8c35b55c5f6f510d5ded84d2248f25c948f1c76507bae834",
+    "benchmarks/verify_rectangular_subbit_20261121.py": "fc87371551da6458295a18f7191247eab07a5189c06f05db283121ac89bd1315",
+    "benchmarks/verify_prefill_cuda_20261121.py": "559c7be9d03d29f206ce46cc102bba85103b0e67261b344dfc3d671b495faddd",
+    "tests/test_weight_memory.py": "6c26496638f5c3796a0eaafc59003438d2d8bbba8e714aa283a7d61418a10ec6"
+  },
+  "receipts_sha256": {
+    "benchmarks/results/qin_prefill_unit_tests_20261121_r1.json": "b377787b61a174a14f85902f158542999923559cd0e6db85c43e4559b2950386",
+    "benchmarks/results/qin_prefill_cuda_gate_20261121.json": "f238bfdf6eeca5b33278f0089f78115042dc97eac7ca9b0d201a1f8946ec51b4",
+    "benchmarks/results/qin_prompt_batch_qualification_20261121_r1.json": "237ffa131247b1dea29d8a84c819fff663b8823a3dfeca54883debffa1ddc102",
+    "benchmarks/results/qin_rectangular_subbit_verification_20261121.json": "119b48763850cee5e2194df133e494fae6716f8635f94b17eaa054d6cac9a5c8",
+    "benchmarks/results/qin_rectangular_subbit_verification_20261121_r2.json": "c1156b6e739a6b9a6f8c43d8b5ac1115f7d597908b85a922979c4a1fc589e834",
+    "benchmarks/results/qin_live_prompt_batch_service_acceptance_20261121.json": "d679fe5fd644fe80952af33c73ef646a5ef8ea6e7c2ccafe1c5ca611cfce61d3"
+  },
+  "execution": {
+    "prefill_full_suite": {
+      "passed": 332,
+      "skipped": 15,
+      "scope": "before rectangular representation and application default update"
+    },
+    "qualified_cuda_selection": {
+      "passed": 19,
+      "skipped": 0,
+      "includes_overlapping_tests": true
+    },
+    "latest_selected_workstation_tests": {
+      "passed": 115,
+      "skipped": 0,
+      "scope": "rectangular, legacy structured, runtime batching, CLI configuration and HTTP tests"
+    },
+    "latest_cpu_ci": {
+      "passed": 339,
+      "skipped": 33,
+      "subtests_passed": 40
+    },
+    "full_model_gates_passed": 15,
+    "live_service_gates_passed": 18,
+    "cuda_app_prefill_chunk_size": 8,
+    "generic_runtime_default": 1,
+    "cpu_app_prefill_chunk_size": 1,
+    "matched_chat_prompt_tokens": 29,
+    "matched_chat_completion_tokens": 4,
+    "matched_chat_prefill_seconds": {
+      "serial": 54.1620653,
+      "bounded": 22.882904
+    },
+    "matched_chat_h2d_bytes": {
+      "serial": 270918481920,
+      "bounded": 62522753920
+    },
+    "cold_live_chat_seconds": {
+      "runtime_ttft": 45.30253960005939,
+      "total": 51.11457169987261
+    },
+    "learned_shadow_token_steps": 12,
+    "learned_replacements": 0
+  },
+  "preserved": {
+    "checkpoint_sha256_declared": "6c2c13cef89238c3604d756b07b3ef5fafebbd61095feb8553ff449c95e4c1c6",
+    "checkpoint_size_bytes": 16810714400,
+    "checkpoint_mtime_ns_decimal": "1793849725911920700",
+    "full_checkpoint_hash_recomputed": false,
+    "original_fused_cuda_module_sha256": "fcb39c171c1a8926bca937ce38a195880628144ca880a3b07443cb3c36ea2691",
+    "learned_artifact_file_sha256": "fa1915e14b8326c1967853bf8b0bbfade096370dd857ab1dc7b995c2c4de0d44",
+    "initial_failed_config_test_receipt_preserved": true
+  },
+  "open_items": [
+    "cold and warm prompt latency",
+    "Arabic independent reference diverges at sixth token; actual reference backend placement evidence unavailable in approved logs",
+    "rectangular SubBit fitting and held-out quality admission",
+    "learned replacement disabled until activation and model-quality gates pass"
+  ],
+  "notes": [
+    "Test groups overlap and must not be summed.",
+    "This manifest records the bounded prompt reuse checkpoint. Later optional fused batch launch work has separate evidence.",
+    "Checkpoint stat identities are preserved in original receipt JSON bytes; nanosecond identity is a decimal string here to prevent consumer precision loss."
+  ],
+  "source_snapshot_scope": "Qualified bounded-prefill checkpoint at the recorded source commit, before subsequent fused-batch development; not a moving workspace snapshot."
+}
