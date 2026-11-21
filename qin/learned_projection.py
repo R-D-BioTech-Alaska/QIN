@@ -12,6 +12,7 @@ import math
 from pathlib import Path
 
 from .subbit import SubBitOperator
+from .rectangular_subbit import RectangularSubBitOperator
 from .tripair import TripairProgram, TripairRoutingHead
 from .structured_moe import TripairSubBitBank
 
@@ -19,6 +20,8 @@ SCHEMA = "qin.learned_projection.v1"
 MODES = ("full_phase", "phase_ablation", "classical_separable", "classical_features")
 MAX_ARTIFACT_BYTES = 4 << 20
 MAX_STORED_SCALARS = 200_000
+SQUARE_REPRESENTATION = "square_mpo"
+RECTANGULAR_REPRESENTATION = "rectangular_mpo"
 
 
 class LearnedProjectionError(ValueError):
@@ -102,32 +105,50 @@ def validate_artifact(artifact):
         candidate = artifact["candidate"]
         source = artifact["source"]
         n_in, n_out = artifact["input_width"], artifact["output_width"]
-        bits = candidate["bits"]
         banks = candidate["banks"]
     except (KeyError, TypeError, ValueError) as exc:
         raise LearnedProjectionError("malformed learned projection artifact") from exc
     if size > MAX_ARTIFACT_BYTES:
         raise LearnedProjectionError("learned artifact size exceeds bound")
-    if (type(bits) is not int or not 1 <= bits <= 14
-            or type(n_in) is not int or type(n_out) is not int
-            or not 1 <= n_in <= (1 << bits) or not 1 <= n_out <= (1 << bits)):
+    if (type(n_in) is not int or type(n_out) is not int
+            or not 1 <= n_in <= 16384 or not 1 <= n_out <= 16384):
         raise LearnedProjectionError("invalid learned projection dimensions")
     if not isinstance(source, dict):
         raise LearnedProjectionError("invalid source binding")
+    if not isinstance(candidate, dict):
+        raise LearnedProjectionError("invalid learned candidate record")
+    representation = candidate.get("representation", SQUARE_REPRESENTATION)
+    if representation == SQUARE_REPRESENTATION:
+        bits = candidate.get("bits")
+        if (type(bits) is not int or not 1 <= bits <= 14
+                or n_in > (1 << bits) or n_out > (1 << bits)):
+            raise LearnedProjectionError("invalid learned projection dimensions")
+        input_modes = output_modes = [2]*bits
+    elif representation == RECTANGULAR_REPRESENTATION:
+        input_modes, output_modes = candidate.get("input_modes"), candidate.get("output_modes")
+        if ("bits" in candidate or not isinstance(input_modes, list)
+                or not isinstance(output_modes, list) or not 1 <= len(input_modes) <= 14
+                or len(input_modes) != len(output_modes)
+                or any(type(d) is not int or not 1 <= d <= 16 for d in input_modes+output_modes)
+                or math.prod(input_modes) != n_in or math.prod(output_modes) != n_out):
+            raise LearnedProjectionError("invalid exact rectangular projection modes")
+    else:
+        raise LearnedProjectionError("unknown learned operator representation")
     if candidate.get("mode") not in MODES or not isinstance(banks, list) or len(banks) != 2:
         raise LearnedProjectionError("expected two learned banks and a known control")
     total = 0
     for bank in banks:
-        if not isinstance(bank, list) or len(bank) != bits:
+        if not isinstance(bank, list) or len(bank) != len(input_modes):
             raise LearnedProjectionError("invalid MPO site count")
         left = 1
-        for core in bank:
+        for site, core in enumerate(bank):
             if not isinstance(core, dict):
                 raise LearnedProjectionError("invalid core record")
             shape, values = core.get("shape"), core.get("values")
             if (not isinstance(shape, list) or len(shape) != 4
                     or any(type(d) is not int for d in shape)
-                    or shape[:3] != [left, 2, 2] or not 1 <= shape[3] <= 16
+                    or shape[:3] != [left, output_modes[site], input_modes[site]]
+                    or not 1 <= shape[3] <= 16
                     or not _finite_numbers(values) or len(values) != math.prod(shape)):
                 raise LearnedProjectionError("invalid bounded MPO core")
             left = shape[3]
@@ -220,8 +241,11 @@ class LearnedProjection:
         self.mode = c["mode"]
         self.input_width = artifact["input_width"]
         self.output_width = artifact["output_width"]
-        self.bits = c["bits"]
-        self.operators = tuple(SubBitOperator([
+        self.representation = c.get("representation", SQUARE_REPRESENTATION)
+        self.bits = c.get("bits")  # Only the legacy square representation uses padding.
+        operator = (RectangularSubBitOperator if self.representation == RECTANGULAR_REPRESENTATION
+                    else SubBitOperator)
+        self.operators = tuple(operator([
             torch.tensor(core["values"], dtype=torch.float32, device=device).reshape(core["shape"])
             for core in bank], provenance="activation-distilled-source-bound")
             for bank in c["banks"])
@@ -236,19 +260,22 @@ class LearnedProjection:
         if x.ndim != 1 or x.numel() != self.input_width or not bool(torch.isfinite(x).all()):
             raise LearnedProjectionError("learned input shape or finite-value failure")
         values = x.detach().to(device="cpu", dtype=torch.float64).tolist()
-        padded = F.pad(x, (0, (1 << self.bits) - self.input_width))
+        # Routing features always see the same original activation. Legacy
+        # binary-axis padding is separate from the exact rectangular operator.
+        operator_input = (x if self.representation == RECTANGULAR_REPRESENTATION else
+                          F.pad(x, (0, (1 << self.bits) - self.input_width)))
         if self.bank is not None:
             theta, phase = activation_angles(values)
-            result = self.bank.matvec(padded, theta, phase, self.biases, top_k=2)
+            result = self.bank.matvec(operator_input, theta, phase, self.biases, top_k=2)
         else:
             features = routing_features(values, self.mode)
             logits = [bias + sum(a*b for a, b in zip(row, features))
                       for bias, row in zip(self.biases, self.head.matrix)]
             maximum = max(logits)
             weights = [math.exp(v-maximum) for v in logits]
-            result = sum(op.matvec(padded) * (w/sum(weights))
+            result = sum(op.matvec(operator_input) * (w/sum(weights))
                          for op, w in zip(self.operators, weights))
-        return result[:self.output_width]
+        return result if self.representation == RECTANGULAR_REPRESENTATION else result[:self.output_width]
 
 
 class GuardedStructuredMemory:

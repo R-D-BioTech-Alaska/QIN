@@ -64,7 +64,7 @@ class TripairSubBitBank:
         self.operators=tuple(operators)
         if not self.operators or len(self.operators)!=len(routing_head.matrix):
             raise SubBitError("operator bank and routing-head lengths differ")
-        if len({x.bits for x in self.operators})!=1:
+        if len({(x.input_width,x.output_width) for x in self.operators})!=1:
             raise SubBitError("bank operators must have matching shape")
         self.head=routing_head
         self.tripair=tripair_program or TripairProgram()

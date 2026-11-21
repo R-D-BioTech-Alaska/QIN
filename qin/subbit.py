@@ -58,6 +58,14 @@ class SubBitOperator:
         return 1 << (2*self.bits)
 
     @property
+    def input_width(self):
+        return 1 << self.bits
+
+    @property
+    def output_width(self):
+        return 1 << self.bits
+
+    @property
     def stored_scalars(self):
         return sum(c.numel() for c in self.cores)
 
