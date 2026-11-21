@@ -340,7 +340,31 @@ class WeightMemory:
         free, _ = torch.cuda.mem_get_info(self.device)
         # Allocator reserves may be reusable in this context, but under WDDM
         # they must not inflate device-wide physical free memory.
-        reusable = torch.cuda.memory_reserved(self.device) - torch.cuda.memory_allocated(self.device)
+        # Read both counters from one fresh public allocator snapshot. The
+        # scalar helpers each flatten the complete nested statistics in
+        # PyTorch 2.6; neither flattening is needed for these two counters.
+        reserved = allocated = None
+        nested_stats = getattr(torch.cuda, "memory_stats_as_nested_dict", None)
+        if callable(nested_stats):
+            try:
+                snapshot = nested_stats(self.device)
+            except NotImplementedError:
+                snapshot = None
+            try:
+                reserved = snapshot["reserved_bytes"]["all"]["current"]
+                allocated = snapshot["allocated_bytes"]["all"]["current"]
+            except (KeyError, TypeError):
+                reserved = allocated = None
+        if (type(reserved) is not int or reserved < 0
+                or type(allocated) is not int or allocated < 0):
+            # Preserve the previous public-API path on older/unsupported
+            # builds or a changed schema. Never invent reusable capacity.
+            reserved = torch.cuda.memory_reserved(self.device)
+            allocated = torch.cuda.memory_allocated(self.device)
+            if (type(reserved) is not int or reserved < 0
+                    or type(allocated) is not int or allocated < 0):
+                raise GGUFWeightError("invalid CUDA allocator byte counters")
+        reusable = reserved - allocated
         return min(int(free + max(0, reusable)), self._physical_free_bound)
 
     def _gpu_tensor(self, key, absolute, size, host):
