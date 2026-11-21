@@ -63,7 +63,8 @@ def main(argv=None):
         from .runtime import QINRuntime
         runtime=QINRuntime(device=args.device,host_budget_gib=args.host_gib,
                            gpu_budget_gib=args.gpu_gib,
-                           pinned_host_budget_gib=args.pinned_host_gib)
+                           pinned_host_budget_gib=args.pinned_host_gib,
+                           prefill_chunk_size=8 if args.device=="cuda" else 1)
         try:
             kwargs={"messages":[{"role":"user","content":args.prompt}]} if args.chat else {"prompt":args.prompt}
             for event in runtime.stream(**kwargs,max_new_tokens=args.max_tokens,

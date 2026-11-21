@@ -370,7 +370,8 @@ def main(argv=None):
     runtime = QINRuntime(checkpoint=args.checkpoint, device=args.device,
                          host_budget_gib=args.host_budget_gib,
                          gpu_budget_gib=args.gpu_budget_gib,
-                         pinned_host_budget_gib=args.pinned_host_gib)
+                         pinned_host_budget_gib=args.pinned_host_gib,
+                         prefill_chunk_size=8 if args.device=="cuda" else 1)
     server = None
     try:
         server = QINHTTPServer(("127.0.0.1", args.port), runtime)

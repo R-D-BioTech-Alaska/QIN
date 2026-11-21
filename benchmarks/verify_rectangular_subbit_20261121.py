@@ -9,7 +9,8 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 SELECTION=["tests/test_rectangular_subbit.py","tests/test_subbit.py",
            "tests/test_learned_projection.py","tests/test_runtime_prefill_batch.py",
-           "tests/test_rank_one_optimized.py"]
+           "tests/test_rank_one_optimized.py","tests/test_memory_budget_options.py",
+           "tests/test_qin_server.py"]
 
 
 def main():
