@@ -197,12 +197,22 @@ The verified component results and the **failed post-hoc SubBit
 compression** tests are documented in
 [the native real-model engineering report](docs/QWEN38_NATIVE_REAL_EXECUTION_20261121.md).
 
-A **64-main-layer + output-head decoder candidate** is being numerically
-investigated, but **independent same-weight token/logit parity has not been
-established**. The current raw GGUF reader is research-grade, and a
-trained SubBit/Tripair improvement to Qwen's language quality has not
-yet been demonstrated. Do not describe existing synthetic virtual-weight
-scale as verified trained language-model capacity.
+**First complete native Qwen3.8 next-token prediction verified:** QIN
+executed 64 genuine pretrained main layers plus the 248,320-logit
+head with no Ollama inference. An initial wrong output was traced to
+incorrect Gated DeltaNet query/key-head indexing, fixed to match
+`head_index % 16` in the independent llama.cpp CUDA implementation.
+QIN's corrected native next-token ID **30350**, decoded `ال`,
+matches the independent local Ollama prediction `ال` for the exact
+one-token input ID151644. The corrected cold pass took **503.7 seconds**.
+
+This is precisely **one-token output parity**, not full logits parity,
+sustained text generation, held-out language-quality equivalence, or
+a trained SubBit/Tripair improvement. See
+[the explicit failed-before/passed-after parity record](docs/QWEN38_NATIVE_TOKEN_PARITY_DIAGNOSIS_20261121.md)
+and [the machine-readable evidence](benchmarks/results/qwen38_native_one_token_verified_compact_20261120.json).
+The existing synthetic trillion-coefficient claims are separate and
+do not establish independently trained language capacity.
 
 Run with the existing staged model:
 

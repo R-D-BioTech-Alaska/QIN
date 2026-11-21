@@ -1,0 +1,64 @@
+{
+  "schema": "qin.qwen38_single_token_parity_gate.v1",
+  "model": "huihui_ai/Qwen3.8-abliterated:27b",
+  "qin_native_full_64_layers_completed": true,
+  "qin_native_vocab_size": 248320,
+  "qin_source_token_id": 151644,
+  "independent_backend": "Ollama local reference (separate from native QIN)",
+  "reference_prompt_eval_count": 1,
+  "reference_output_eval_count": 1,
+  "tokenization_parity_possible": true,
+  "comparison_admissible": true,
+  "native_top1_id": 30350,
+  "native_top1_text": "\u0627\u0644",
+  "reference_generated_text": "\u0627\u0644",
+  "native_top10": [
+    {
+      "id": 30350,
+      "decoded_text": "\u0627\u0644"
+    },
+    {
+      "id": 10748,
+      "decoded_text": "\u0631"
+    },
+    {
+      "id": 210001,
+      "decoded_text": "\u0627\u0644\u0628\u0629"
+    },
+    {
+      "id": 20704,
+      "decoded_text": "\u0628"
+    },
+    {
+      "id": 150741,
+      "decoded_text": "\u0627\u0644\u0628"
+    },
+    {
+      "id": 56674,
+      "decoded_text": "\u0648\u0631"
+    },
+    {
+      "id": 181239,
+      "decoded_text": "\u0631\u0627\u0646"
+    },
+    {
+      "id": 5525,
+      "decoded_text": "\u0627"
+    },
+    {
+      "id": 156560,
+      "decoded_text": "\u0627\u0628\u0642\u0629"
+    },
+    {
+      "id": 12290,
+      "decoded_text": "\u0648"
+    }
+  ],
+  "exact_one_token_output_match": true,
+  "native_token_parity_verified": true,
+  "native_model_weights_modified": false,
+  "reference_model_weights_modified": false,
+  "subbit_quality_improvement_proven": false,
+  "tripair_quality_improvement_proven": false,
+  "notes": "Exact text match is necessary, not sufficient, for full logits parity. A mismatch means candidate has not met model parity. If raw Ollama prompt tokenized to multiple tokens, no same-input parity is claimed."
+}

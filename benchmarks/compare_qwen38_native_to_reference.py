@@ -5,7 +5,7 @@ and the decoded top native token equals the one-token reference text.
 Does not alter either source checkpoint or call a remote inference service.
 """
 from __future__ import annotations
-import json
+import json,argparse
 from pathlib import Path
 import sys
 
@@ -18,12 +18,12 @@ NATIVE=RESULTS/"qwen38_real_full64_native_first_token_20261120.json"
 REFERENCE=RESULTS/"qwen38_raw_token_reference_20261120.json"
 DEST=RESULTS/"qwen38_native_vs_reference_comparison_20261120.json"
 
-def compare():
-    if not NATIVE.is_file() or not REFERENCE.is_file():
-        return {"gate":"INCOMPLETE","native_receipt_present":NATIVE.is_file(),
+def compare(native_path=NATIVE):
+    if not native_path.is_file() or not REFERENCE.is_file():
+        return {"gate":"INCOMPLETE","native_receipt_present":native_path.is_file(),
                 "reference_receipt_present":REFERENCE.is_file(),
                 "matched_inputs":False,"native_token_parity_verified":False}
-    native=json.loads(NATIVE.read_text(encoding="utf-8"))
+    native=json.loads(native_path.read_text(encoding="utf-8"))
     reference=json.loads(REFERENCE.read_text(encoding="utf-8"))
     if native.get("model")!=reference.get("model"):
         raise ValueError("model identity mismatch")
@@ -68,6 +68,17 @@ def compare():
     return receipt
 
 if __name__=="__main__":
-    result=compare()
-    DEST.write_text(json.dumps(result,indent=2,ensure_ascii=True),encoding="utf-8")
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--native",default=NATIVE.name)
+    parser.add_argument("--output",default=DEST.name)
+    args=parser.parse_args()
+    for filename in (args.native,args.output):
+        if filename!=Path(filename).name or not filename.endswith(".json"):
+            parser.error("only JSON basenames within the QIN results directory are allowed")
+    chosen_native=RESULTS/args.native
+    chosen_output=RESULTS/args.output
+    if chosen_output.exists():
+        raise FileExistsError("refusing to overwrite prior reference parity receipt")
+    result=compare(chosen_native)
+    chosen_output.write_text(json.dumps(result,indent=2,ensure_ascii=True),encoding="utf-8")
     print("QIN_REFERENCE_PARITY_GATE "+json.dumps(result,ensure_ascii=True),flush=True)

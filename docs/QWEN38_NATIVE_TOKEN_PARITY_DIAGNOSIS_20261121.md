@@ -44,10 +44,37 @@ and FFN weights unchanged. The dedicated test
 covers the 48-head pattern and checks that head 1 maps to QK head 1
 and heads 16,32 wrap to head 0.
 
-**A source-level correction and passing component regression are not
-proof of end-to-end parity.** The corrected 64-layer result must be
-compared again to the same raw Ollama reference. Preserve the failed
-receipt and report a second failure accurately if it remains.
+## Corrected 64-layer next-token comparison — PASS
+
+The head-layout correction was rerun against the **same exact staged
+Qwen3.8 checkpoint** and input token, with the original failure preserved.
+QIN computed all 64 layers and 248,320 pretrained output logits without
+invoking Ollama for the native computation.
+
+| Comparison | Before head-map correction | After correction | Ollama reference |
+|---|---|---|---|
+| Input GGUF token | 151644 | 151644 | Exact same decoded bytes; 1 input token |
+| Top-1 token ID | 100794 | **30350** | Text `ال` |
+| Top-1 decoded | `蒙古` | **`ال`** | **`ال`** |
+| Result | **FAIL** | **PASS single-token output** | One generated token |
+| Full cold forward time | 503.6663 s | 503.6985 s | Different reference backend |
+
+The input byte string was verified unique in the 248,320-entry staged
+vocabulary; the reference reports exactly one prompt token and one generated
+token. This confirms the fix changed the *actual QIN next-token behavior*
+to match the separate model on this one test.
+
+**Important limitation:** matching one greedy next token does not prove
+full logits parity, multi-token continuation accuracy, held-out language
+quality, production throughput, or any improvement from SubBit/Tripair.
+The next gate is quality-controlled multi-token decoding with correct
+recurrent/KV-state continuation and independent reference comparisons.
+Until then, mark this as **ONE_TOKEN_REFERENCE_PARITY_PASS** and keep the
+general Qwen3.8 chat-inference claim unadmitted.
+
+Machine-readable compact receipt:
+`benchmarks/results/qwen38_native_one_token_verified_compact_20261120.json`.
+The previous failed receipt remains in the repository for regression history.
 
 ## Absolute acceptance rules
 

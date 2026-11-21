@@ -111,26 +111,44 @@ training/distillation experiment requiring held-out language quality.
   aggregate receipts, no GGUF model files
 - `tests/`: full QIN suite, including exact-shape and negative gates
 
-The native arithmetic is **not yet independently proven bit/token/logit
-equivalent to the original model**. The next gate requires end-to-end
-prompt-tokenization and model-logit verification against an independent
-same-weight reference, with carefully controlled template and BOS.
+## Complete native first-token parity — corrected head mapping
+
+The original QIN-native 64-layer candidate produced a wrong next-token
+prediction: token ID 100794 / `蒙古`, whereas the independent Ollama model
+predicted `ال` when its raw prompt processed exactly one input token.
+
+Inspection of the independent llama.cpp CUDA recurrence showed the
+required query/key-head index mapping is `value_head % 16`; the original
+QIN code incorrectly repeated Q/K heads in consecutive groups of three.
+After correcting the head mapping and adding a regression test, QIN
+recomputed all 64 main layers and 248,320 output logits using the same
+staged model, exactly the same token ID151644, and **no Ollama inference**.
+Its corrected top-1 became **ID30350 / `ال`**, identical to the
+independent reference. The GGUF byte token for input ID151644 is
+unique, and the Ollama raw prompt reported one input and one output
+token. Corrected full cold execution: **503.6985 seconds**.
+
+**Acceptance: PASS one independent next-token behavioral match.**
+This is *not* yet independent full-logits parity, multi-token model
+quality, practical throughput, or trained SubBit/Tripair improvement.
+See [one-token parity diagnosis](QWEN38_NATIVE_TOKEN_PARITY_DIAGNOSIS_20261121.md)
+and the compact evidence receipt in
+`benchmarks/results/qwen38_native_one_token_verified_compact_20261120.json`.
 
 ## QIN release requirements
 
-1. Finish the 64-block, full-output-head single-token receipt and test
-   numerical finiteness, actual argmax and no source weight writes.
-2. Match the exact tokenization and prompt context, then compare with
-   Ollama or llama.cpp's independent reference. A same-token comparison
-   must verify prompt token count and hidden special-token treatment.
-3. If numerical parity fails, correct only the mismatched stage using
-   documented layer math; do not hide mismatch behind another model.
-4. Build a measured per-layer streaming/cache plan for sustained
-   generation. The current per-layer cold read is *not* viable steady
-   tokens/sec and resident FP16 cache of all 64 layers is not feasible.
-5. Only after token-level parity, train and test original SubBit/Tripair
-   adapters or structured experts against the checkpoint, enforcing a
-   fail-closed fidelity gate and real held-out language quality.
+1. **Completed:** full native single-token forward and 248,320 logits.
+2. **Completed, limited:** original failed native token; corrected cyclic
+   Q/K mapping now matches one independently generated reference token.
+3. **Remaining:** compare additional tokens and recurrent/KV-cache state
+   against an independent trusted backend. One matching top-1 token is
+   not a full logits or general-language parity proof.
+4. **Remaining:** measured per-layer streaming/cache plan for sustainable
+   autoregressive generation. Cold ~504 seconds/token is not viable
+   production throughput; FP16 residence for all layers exceeds 16 GB.
+5. **Remaining:** train and evaluate SubBit/Tripair adapters or structured
+   experts with held-out perplexity/task quality and fail-closed
+   weight/activation fidelity gates; preserve original model fallback.
 
 ## Repository boundaries
 
