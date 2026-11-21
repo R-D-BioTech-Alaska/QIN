@@ -1,0 +1,22 @@
+{
+  "schema": "qin.qwen38_uncorrected_head_layout_parity_receipt.v1",
+  "model": "huihui_ai/Qwen3.8-abliterated:27b",
+  "native_source_token_id": 151644,
+  "native_main_layers": 64,
+  "native_delta_layers": 48,
+  "native_attn_layers": 16,
+  "native_vocab_size": 248320,
+  "native_argmax_token_id": 100794,
+  "native_argmax_text": "\u8499\u53e4",
+  "native_elapsed_sec": 503.6663,
+  "reference_engine": "local Ollama",
+  "reference_prompt_eval_count": 1,
+  "reference_output_eval_count": 1,
+  "reference_response": "\u0627\u0644",
+  "same_input_token_evidence": "QIN staged GGUF ID151644 exact unique byte-string, Ollama raw prompt reports 1 token",
+  "one_token_output_match": false,
+  "full_logits_parity_claimed": false,
+  "result_status": "FAILED_OLD_INCORRECT_HEAD_MAPPING",
+  "root_error": "QIN used repeat_interleave(3); ggml independent CUDA uses qk_head=h_idx%16",
+  "source_gguf_modified": false
+}

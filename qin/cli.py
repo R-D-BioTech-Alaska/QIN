@@ -27,6 +27,10 @@ def main(argv=None):
     target=sub.add_parser("qwen38-reference",help="Evaluate exact Qwen3.8 baseline through local Ollama (NOT native QIN)")
     target.add_argument("--prompt",default="What is 17 multiplied by 19? Answer with the integer only.")
     target.add_argument("--max-tokens",type=int,default=24)
+    native=sub.add_parser("qwen38-native-token",help="EXPERIMENT: run real staged Qwen3.8 token ID through native layer prefix / output head")
+    native.add_argument("--token-id",type=int,default=151644)
+    native.add_argument("--layers",type=int,default=4)
+    native.add_argument("--device",choices=("cpu","cuda"),default="cuda")
     args=cli.parse_args(argv)
     if args.command=="status":
         print(json.dumps({"version":__version__,"subbit_mpo":True,
@@ -54,6 +58,51 @@ def main(argv=None):
         print(json.dumps(report,indent=2))
         if args.probe_row and not report["model_gguf_indices_ready"]:
             cli.error("Qwen3.8 native probe requires exact copied and valid model blobs")
+        return
+    if args.command=="qwen38-native-token":
+        from .qwen35_checkpoint import inspect_staging
+        if not 1<=args.layers<=64:
+            cli.error("native Qwen3.8 layer prefix must be 1..64")
+        gate=inspect_staging(verify_sha256=False)
+        if not gate.get("model_gguf_indices_ready"):
+            cli.error("staged pretrained GGUF not complete or not indexed")
+        from .qwen35_text_decoder import Qwen35NativeTextDecoder
+        from .gguf_token_labels import token_id_labels
+        from .qwen35_checkpoint import STAGING_ROOT,EXPECTED_BLOB_DIGESTS
+        import torch,time
+        if args.device=="cuda" and not torch.cuda.is_available():
+            cli.error("CUDA unavailable")
+        engine=Qwen35NativeTextDecoder(device=args.device)
+        start=time.perf_counter()
+        checkpoints=[]
+        def progress(i,x,kind):
+            if i%4==3 or i==args.layers-1:
+                checkpoints.append({"layer":i,"kind":kind,"hidden_l2":float(x.norm().item())})
+                print("NATIVE_BLOCK "+json.dumps(checkpoints[-1]),flush=True)
+        with torch.inference_mode():
+            y,states,logits=engine.forward_token(args.token_id,
+                max_layers=args.layers,on_block=progress,include_logits=True)
+        if args.device=="cuda":torch.cuda.synchronize()
+        labels=token_id_labels(
+            STAGING_ROOT/("sha256-"+EXPECTED_BLOB_DIGESTS[0]),[args.token_id])
+        result={"model":"huihui_ai/Qwen3.8-abliterated:27b",
+                "qin_native_math_used":True,"ollama_inference_used":False,
+                "token_id":args.token_id,
+                "token_label":labels["tokens"][str(args.token_id)]["decoded_utf8"],
+                "layers_computed":args.layers,"time_s":round(time.perf_counter()-start,4),
+                "output_hidden_l2":float(y.norm().item()),
+                "checkpoint_modified":False,
+                "full_model_reference_parity_verified":False,
+                "language_quality_verified":False}
+        if logits is not None:
+            values,ids=torch.topk(logits,5)
+            result["argmax_id"]=int(ids[0])
+            result["top5_token_ids"]=[int(i) for i in ids.tolist()]
+            result["top5_logits"]=[float(v) for v in values.tolist()]
+            result["top5_decoded"]=token_id_labels(
+                STAGING_ROOT/("sha256-"+EXPECTED_BLOB_DIGESTS[0]),
+                result["top5_token_ids"])["tokens"]
+        print(json.dumps(result,indent=2,ensure_ascii=True))
         return
     if args.command=="qwen38-reference":
         from .qwen38_reference import identify,generate_reference

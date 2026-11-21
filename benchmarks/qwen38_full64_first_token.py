@@ -8,13 +8,18 @@ Runtime can be long because streamed CPU GGUF dequantization occurs per
 layer; a one-time diagnosis, not steady-state tokens/sec.
 """
 from __future__ import annotations
-import sys,json,time,statistics
+import sys,json,time,statistics,argparse
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import torch
 from qin.qwen35_text_decoder import Qwen35NativeTextDecoder
 
 def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--output",default="qwen38_real_full64_native_first_token_20261120.json")
+    args=parser.parse_args()
+    if "/" in args.output or "\\" in args.output or not args.output.endswith(".json"):
+        parser.error("output must be a local JSON filename, not a path")
     device="cuda" if torch.cuda.is_available() else "cpu"
     torch.set_num_threads(4)
     torch.manual_seed(20261120)
@@ -82,8 +87,10 @@ def main():
         "recurrent_state_persisted_for_one_token":True,
         "per_block_diagnostics":checkpoints,
     }
-    path=Path(__file__).resolve().parent/"results"/"qwen38_real_full64_native_first_token_20261120.json"
+    path=Path(__file__).resolve().parent/"results"/args.output
     path.parent.mkdir(parents=True,exist_ok=True)
+    if path.exists():
+        raise FileExistsError("refusing to overwrite previous native experiment receipt: "+str(path))
     path.write_text(json.dumps(result,indent=2),encoding="utf8")
     print("NATIVE_FINISHED "+json.dumps({k:v for k,v in result.items()
         if k!="per_block_diagnostics"}),flush=True)

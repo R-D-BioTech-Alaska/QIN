@@ -1,0 +1,14 @@
+{
+  "model": "huihui_ai/Qwen3.8-abliterated:27b",
+  "reference_backend": "Ollama, not native QIN",
+  "input_native_token_id": 151644,
+  "raw_decoded_prompt": " \u0627\u0644\u0645\u0637",
+  "reference_prompt_eval_count": 1,
+  "reference_output_eval_count": 1,
+  "reference_response": "\u0627\u0644",
+  "reference_done_reason": "length",
+  "reference_duration_sec": 12.663,
+  "single_token_tokenization_proven": true,
+  "comparable_to_QIN_native_next_logit": true,
+  "checkpoint_modified": false
+}

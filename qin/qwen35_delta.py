@@ -71,6 +71,19 @@ def delta_rule_step(q,k,v,beta,decay,memory):
     result=torch.einsum("hkv,hk->hv",s,q)/math.sqrt(q.shape[1])
     return result,s
 
+def map_recurrent_qk_to_value_heads(q,k,value_heads=HEADS_V):
+    """Map recurrent query/key heads by the GGML GatedDeltaNet contract.
+
+    The independent llama.cpp CUDA implementation indexes q/k with
+    fastmodulo(h_idx, neqk1_magic): head_index % qk_head_count.
+    This is cyclic repetition, NOT consecutive repeat_interleave.
+    """
+    import torch
+    if q.ndim!=2 or k.shape!=q.shape or q.shape[0]<1 or value_heads%q.shape[0]:
+        raise GGUFWeightError("invalid recurrent head-mapping dimensions")
+    indices=torch.arange(value_heads,device=q.device)%q.shape[0]
+    return q.index_select(0,indices),k.index_select(0,indices)
+
 def causal_depthwise_step(qkv,weights,conv_state):
     """One-token causal depthwise convolution, oldest to newest."""
     import torch
@@ -140,15 +153,14 @@ class Qwen35NativeDeltaBlock:
             raise GGUFWeightError("invalid decay factors")
         conv=self.conv_weights(layer,device=device)
         mixed,new_conv=causal_depthwise_step(qkv,conv,state.conv)
-        # GGUF Q, K occupy 16 groups of 128 channels each. The 48 V
-        # heads use 128 channels each, each K group is shared across 3 V.
+        # GGUF Q and K have 16 heads; 48 V heads reuse them cyclically.
+        # llama.cpp CUDA reference: iq1 = h_idx % neqk1.
         raw_q=mixed[:2048].reshape(HEADS_K,HEAD_WIDTH)
         raw_k=mixed[2048:4096].reshape(HEADS_K,HEAD_WIDTH)
         v=mixed[4096:].reshape(HEADS_V,HEAD_WIDTH)
         q=F.normalize(raw_q,p=2,dim=-1,eps=1e-6)
         k=F.normalize(raw_k,p=2,dim=-1,eps=1e-6)
-        q=q.repeat_interleave(3,dim=0)
-        k=k.repeat_interleave(3,dim=0)
+        q,k=map_recurrent_qk_to_value_heads(q,k,HEADS_V)
         result,new_memory=delta_rule_step(q,k,v,beta,g,state.memory)
         norm_v=self.vector(root+"ssm_norm.weight",HEAD_WIDTH,device=device)
         normalized=result*torch.rsqrt(result.square().mean(dim=-1,keepdim=True)+RMS_EPS)*norm_v

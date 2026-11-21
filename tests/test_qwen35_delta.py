@@ -2,7 +2,7 @@
 import pytest
 torch=pytest.importorskip("torch")
 from qin.qwen35_delta import (
-    delta_rule_step,causal_depthwise_step,Qwen35DeltaState,
+    delta_rule_step,causal_depthwise_step,map_recurrent_qk_to_value_heads,Qwen35DeltaState,
     Qwen35NativeDeltaBlock
 )
 from qin.gguf_native import GGUFWeightError
@@ -41,6 +41,23 @@ def test_first_token_causal_conv_uses_latest_slot():
     y=torch.linspace(1,-1,10240)
     second,_=causal_depthwise_step(y,weights,next_conv)
     torch.testing.assert_close(second,torch.nn.functional.silu(.5*x+2*y))
+
+def test_recurrent_head_mapping_matches_llama_cuda_modulo_contract():
+    # GGML CUDA q_t/k_t selects iq1=fastmodulo(h_idx, neqk1_magic).
+    # A wrong repeat_interleave(3) would map head 1 to qk group 0;
+    # the reference requires group 1.
+    import torch
+    q=torch.arange(16,dtype=torch.float64).view(16,1).repeat(1,128)
+    k=(100+torch.arange(16,dtype=torch.float64)).view(16,1).repeat(1,128)
+    full_q,full_k=map_recurrent_qk_to_value_heads(q,k,48)
+    expected=[i%16 for i in range(48)]
+    assert full_q.shape==(48,128)
+    assert full_k.shape==(48,128)
+    assert full_q[:,0].tolist()==expected
+    assert full_k[:,0].tolist()==[100+i for i in expected]
+    assert full_q[1,0]==1  # regression gate against 3x interleaved
+    assert full_q[16,0]==0
+    assert full_q[32,0]==0
 
 def test_recurrent_state_shape_and_device_gate():
     state=Qwen35DeltaState.zero()
