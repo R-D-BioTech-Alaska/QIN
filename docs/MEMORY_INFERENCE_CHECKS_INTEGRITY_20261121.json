@@ -1,0 +1,130 @@
+{
+  "schema": "qin.memory_inference_checks_integrity.v1",
+  "created_utc": "2026-11-21T10:59:28.005Z",
+  "authoritative_workspace": "N:\\QIN",
+  "writable_repository": "R-D-BioTech-Alaska/QIN",
+  "preserved_production_base_commit": "b8f024a0e7e2794e4079c8de60523210976b037f",
+  "source_bearing_diagnostic_commit": "9fbceae10fe434177083193c27f9e77bfc36f31c",
+  "project_contract_sha256": "697873a5ec76724b069f89fd98416b515a87d2cbf2a66caf0e29165c20af2e27",
+  "checkpoint": {
+    "size_bytes": 16810714400,
+    "mtime_ns_decimal": "1793849725911920700",
+    "previously_verified_staging_sha256": "6c2c13cef89238c3604d756b07b3ef5fafebbd61095feb8553ff449c95e4c1c6",
+    "full_sha256_recomputed_this_continuation": false,
+    "modified": false
+  },
+  "files": {
+    "benchmarks/probe_request_thread_environment_20261121.py": {
+      "sha256": "83f8d8f922497f23290733c99fde5b8781b6d410a2199724035d212d78019de2",
+      "size_bytes": 4051
+    },
+    "benchmarks/results/qin_request_thread_environment_20261121.json": {
+      "sha256": "e01bd60b41f6a5a8d85229e702a680fcdade1f1c2fc43e9a1a005f91cae34cce",
+      "size_bytes": 4791
+    },
+    "benchmarks/diagnose_request_thread_latency_20261121.py": {
+      "sha256": "0647f12ac8a73bd01e58e411512bb380cdb41a6fa88b7b53878c9fbfafe02643",
+      "size_bytes": 15631
+    },
+    "benchmarks/results/qin_request_thread_latency_20261121_r1.json": {
+      "sha256": "37edd91922d2123df0d0d0e932037fdd37118a932d7693a63804ade86565b3ed",
+      "size_bytes": 118482
+    },
+    "benchmarks/diagnose_subbit_shared_cut_20261121.py": {
+      "sha256": "2e1ae3ac09ac2af8885c56a308a063b7169657c6db3f448ad8576b9a5185fa20",
+      "size_bytes": 21078
+    },
+    "tests/test_subbit_shared_cut_diagnostic.py": {
+      "sha256": "07d714cdf0192985dc1dcb47e0e9f0ad95c85a19cec5eae4813bff1df5516b2f",
+      "size_bytes": 6855
+    },
+    "benchmarks/verify_subbit_capacity_20261121.py": {
+      "sha256": "8c99fc44138a06c03d86de3ea94d00cb342ca06e2c1c0069d92d22052a09775a",
+      "size_bytes": 6706
+    },
+    "benchmarks/results/qin_subbit_capacity_verification_20261121_r1.json": {
+      "sha256": "6f293b8e8e27f03883c0604b0722dbc58f8585ce1a79070a0a9a3145309e6363",
+      "size_bytes": 10407
+    },
+    "benchmarks/results/qin_subbit_shared_cut_capacity_20261121_r1.json": {
+      "sha256": "c2a2a5dc78f113dc64399ac8a7216729c6a0e30a311ea2822eab19d44f46dca4",
+      "size_bytes": 34167
+    },
+    "benchmarks/results/qin_live_postdiagnostic_service_acceptance_20261121_r1.json": {
+      "sha256": "616bc8e5c3c35eb6817b57a79633fbff0e90a7d0943cb95a7c429562187063c0",
+      "size_bytes": 42224
+    },
+    "benchmarks/capture_cpu_reference_20261121.py": {
+      "sha256": "b98fe137410b1a640406bfa95e2d86037d073dfae1eef789e2dedf4ddc5c8e4a",
+      "size_bytes": 29672
+    },
+    "tests/test_cpu_reference_control.py": {
+      "sha256": "da077307822386aa0bb62494c0d5482b85074e08a763831a45911fd7cc8dc800",
+      "size_bytes": 13609
+    },
+    "benchmarks/capture_current_arabic_api_baseline_20261121.py": {
+      "sha256": "72dd9c2319f604c34828edcbfd67aa5903e7941dc7bf534f8b09ddcc816b1b7c",
+      "size_bytes": 12286
+    },
+    "README.md": {
+      "sha256": "ee720b18e8beeb74a3f658708509b8d0705054394a17ef67d109f1a2639aaa65",
+      "size_bytes": 17067
+    },
+    "docs/RECTANGULAR_SUBBIT_CAPABILITY.md": {
+      "sha256": "a51c04b9d0c1d46b16d436d02e5a4bfc09eabae0d9a07e6a1100c17a8d36051d",
+      "size_bytes": 7074
+    },
+    "docs/MEMORY_INFERENCE_CHECKS_20261121.md": {
+      "sha256": "ba135851efb6d83272fcdcd589f2efef1725f3c07007e5dee09a4e087df0eead",
+      "size_bytes": 20052
+    },
+    "benchmarks/results/qin_browser_chat_acceptance_20261121_r1.json": {
+      "sha256": "52d3ae3a86bf2a98a260bcb3fadef2d1224824ba76b1a6085739ad3a3d56a878",
+      "size_bytes": 13919
+    },
+    "benchmarks/results/qin_cpu_arabic_reference_20261121_r1.json": {
+      "sha256": "6f081ebcc95323aae0244b8766fa21e66b9162fa97ed9f0b344b594e01b3e99c",
+      "size_bytes": 54326
+    },
+    "benchmarks/results/qin_current_arabic_api_baseline_20261121_r1.json": {
+      "sha256": "aade62f20da21667c1da63d0e85a44287901e72ca1d74c294bd1fa27fdd755a2",
+      "size_bytes": 29667
+    }
+  },
+  "screenshot": {
+    "path": "docs/assets/qin_chat_verified_20261121.jpg",
+    "origin": "Observed owner-connected Chrome page; published repository evidence",
+    "size_bytes": 39285,
+    "sha256": "417e0a635fc63b29b6ac97cae401e15ac9ed463ce0a0dcd4e81de197aee6c94b",
+    "git_blob_sha1": "44ce1fe8fea6ab7429c77ae1d4c5895b5089130d"
+  },
+  "ci": {
+    "commit": "9fbceae10fe434177083193c27f9e77bfc36f31c",
+    "workflow_run_id": 44895921278,
+    "job_id": 136821427139,
+    "conclusion": "success",
+    "passed": 376,
+    "skipped": 61,
+    "subtests_passed": 59,
+    "elapsed_seconds": 4.37,
+    "scope": "CPU CI; separate CUDA qualification is preserved in original receipts"
+  },
+  "recorded_results": {
+    "thread_comparison_gates_passed": 13,
+    "capacity_unit_tests_passed": 16,
+    "native_arabic_api_gates_passed": 12,
+    "live_api_acceptance_gates_passed": 18,
+    "browser_checks_passed": 15,
+    "arabic_cpu_reference_selected_token_byte_arrays_match": 8,
+    "previous_gpu_resident_reference_first_divergence": 6,
+    "production_arithmetic_modified": false,
+    "learned_replacement_admitted": false
+  },
+  "preservation_notes": [
+    "Existing local source was read before editing; README and capability-document changes used expected-SHA exact replacements with snapshots.",
+    "New diagnostic sources and original raw execution receipts are preserved; no pretrained weight or candidate parameter values are published.",
+    "Receipt contents are published byte-for-byte without parsing/reserializing or normalizing line endings.",
+    "The browser receipt is an observation record with the exact raw manager status embedded; its timing-scope description was clarified before publication, without changing observations.",
+    "The final commit adds documentation and receipts to the already tested source-bearing commit; final publication CI is visible on the published head."
+  ]
+}

@@ -13,8 +13,10 @@ QIN's native chat/API service has passed **18 live acceptance gates** with
 persistent packed SSD/RAM/VRAM inference and eight-token CUDA prompt chunks.
 It returned the reference answer `323`, reused five prompt-prefix tokens,
 retained weight caches across requests, and returned to idle after
-cancellation. The latest cold-cache request took **45.672 seconds to first
-visible text and 51.703 seconds client wall time**. Cold-start latency remains
+cancellation. The latest API cold-cache request took **45.131 seconds to first
+visible text and 51.150 seconds client wall time**. An additional real browser
+chat returned `323`, completed normally, and retained 14.73 GiB of packed
+host weights and 6.00 GiB of packed GPU weights. Cold-start latency remains
 a limitation.
 
 The original memory provider now shares packed windows across prompt rows
@@ -33,7 +35,7 @@ bytes identical and observed an 8.22% prefill reduction in one ordered pair;
 repeatable speedup is not established. Timings from the separate runs should
 not be combined into a larger claimed improvement.
 
-The latest candidate passed **351 CPU CI tests and 40 subtests**, with 61
+The latest source-bearing candidate passed **376 CPU CI tests and 59 subtests**, with 61
 device/optional checks skipped there. The separate workstation selection
 passed **59 tests with zero skips: 16 CPU contract cases and 43 CUDA cases**.
 The full-model launch qualification passed all 17 gates. The earlier
@@ -43,9 +45,17 @@ overlap and are not summed.
 The SubBit/Tripair adapter completed **12 learned shadow evaluations** inside
 batched native inference with exact outputs and zero learned replacements.
 Its saved candidate still fails held-out fidelity. The optional rectangular
-operator is tested but untrained. English eight-token reference generation
-remains verified; Arabic independent-reference parity still diverges at the
-sixth token.
+operator is tested but untrained. A full-teacher diagnostic found that removing
+padding preserves a restrictive rank cut shared by both layouts; it does not
+justify repeating the same rank-4 fit.
+
+English eight-token reference generation remains verified. A new explicitly
+CPU-placed independent reference matches all eight Arabic selected-token byte
+arrays from the preserved native run, and the current CUDA API reproduces the
+same complete eight-token text. The earlier reference with GPU residency still
+diverges at token six. This demonstrates reference placement/backend sensitivity
+on that prompt, not complete numerical or general language equivalence.
+[Current execution evidence](docs/MEMORY_INFERENCE_CHECKS_20261121.md)
 
 The preceding **17.70 to 9.28 second (1.91×)** warm eight-token improvement,
 its numerical controls and the original learned-operator evidence remain in
@@ -302,8 +312,11 @@ authoritative. [Training and shadow evidence](docs/MEMORY_ENGINE_VERIFICATION_20
 The optional [rectangular SubBit operator](docs/RECTANGULAR_SUBBIT_CAPABILITY.md)
 now supports an exact 5120-input, 48-output layout without square padding.
 Its CPU numerical, gradient and compatibility tests passed. It has not been
-trained or admitted as a replacement. The saved square artifact and its
-quality gates remain unchanged.
+trained or admitted as a replacement. A subsequent full-teacher capacity check
+measured a shared rank bottleneck and limited calibration coverage; a capacity
+and calibration improvement must precede another learned fit. The saved square
+artifact and its quality gates remain unchanged.
+[Capacity evidence](docs/MEMORY_INFERENCE_CHECKS_20261121.md#subbittripair-measured-capacity-boundary)
 
 A compact operator can address a very large set of virtual coefficients.
 That count is distinct from independently stored or trained parameters and

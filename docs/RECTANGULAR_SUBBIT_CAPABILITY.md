@@ -109,11 +109,26 @@ exact native outputs and admitted zero replacements. The optional rectangular
 representation was not fitted or used in those model runs.
 [Prompt-memory verification](PROMPT_MEMORY_VERIFICATION_20261121.md)
 
-The next learned-operator task is one declared, bounded rectangular-bank
-fitting experiment: specify its student/serialization path, training and
-held-out split, stored parameter count, and coherent/classical routing
-controls. Apply the existing source-binding, activation-fidelity and
-model-quality gates before any replacement. The exact-shape implementation
-and passing operator tests establish a usable experimental representation;
-they do not establish learned language quality or acceleration.
+A subsequent full-teacher capacity diagnostic found that the old square
+layout's ninth cut and this rectangular layout's seventh cut share the same
+960-by-256 unfolding and rank-4 constraint. The single-bank global relative
+Frobenius error floor was 0.956354. A constant two-bank mixture has rank at most
+8 at that cut, with a 0.919305 floor; this fixed-mixture bound does not apply to
+activation-dependent Tripair routing. The relaxed SVD reconstructions are not
+deployable operators, and their observed activation errors are not activation
+lower bounds.
+
+The diagnostic also found limited coverage of validation inputs by the
+original training span. These results do not justify a repeat of the same
+shared rank-4 fit based on padding removal alone. The next learned-operator
+task must address capacity and calibration coverage before fitting a declared
+candidate. One output-local SubBit layout has been proposed but is not
+implemented or qualified. Existing coherent/classical routing controls,
+source-binding, storage, activation-fidelity and model-quality gates remain
+unchanged, including both 0.02 activation-error limits.
+
+The exact-shape implementation and passing operator tests establish an
+experimental representation; they do not establish learned language quality
+or acceleration. No learned replacement has been admitted.
+[Executed capacity evidence](MEMORY_INFERENCE_CHECKS_20261121.md#subbittripair-measured-capacity-boundary)
 
