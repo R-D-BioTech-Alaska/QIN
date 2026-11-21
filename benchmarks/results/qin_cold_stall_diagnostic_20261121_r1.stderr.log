@@ -1,0 +1,97 @@
+Timeout (0:00:25)!
+Thread 0x00003ff0 (most recent call first):
+  File "C:\Users\inser\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 331 in wait
+  File "C:\Users\inser\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 629 in wait
+  File "C:\Users\inser\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1399 in run
+  File "C:\Users\inser\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1045 in _bootstrap_inner
+  File "C:\Users\inser\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1002 in _bootstrap
+
+Thread 0x00004704 (most recent call first):
+  File "N:\QIN\qin\weight_memory.py", line 264 in _source_bytes
+  File "N:\QIN\benchmarks\diagnose_cold_inference_stall_20261121.py", line 120 in source
+  File "N:\QIN\qin\weight_memory.py", line 293 in _host_tensor
+  File "N:\QIN\qin\weight_memory.py", line 385 in _prepare
+  File "N:\QIN\benchmarks\diagnose_cold_inference_stall_20261121.py", line 112 in prepare
+  File "N:\QIN\qin\weight_memory.py", line 457 in projection
+  File "N:\QIN\qin\qwen35_ffn.py", line 84 in projection
+  File "N:\QIN\qin\qwen35_ffn.py", line 116 in forward
+  File "N:\QIN\qin\qwen35_attention.py", line 146 in forward_step
+  File "N:\QIN\qin\qwen35_text_decoder.py", line 146 in forward_token
+  File "N:\QIN\qin\validation.py", line 96 in checked
+  File "N:\QIN\benchmarks\diagnose_cold_inference_stall_20261121.py", line 204 in forward
+  File "N:\QIN\qin\runtime.py", line 137 in stream
+  File "N:\QIN\qin\runtime.py", line 213 in generate
+  File "N:\QIN\benchmarks\diagnose_cold_inference_stall_20261121.py", line 209 in worker
+  File "N:\QIN\benchmarks\diagnose_cold_inference_stall_20261121.py", line 310 in main
+  File "N:\QIN\benchmarks\diagnose_cold_inference_stall_20261121.py", line 394 in <module>
+Timeout (0:00:25)!
+Thread 0x00003ff0 (most recent call first):
+  File "C:\Users\inser\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 331 in wait
+  File "C:\Users\inser\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 629 in wait
+  File "C:\Users\inser\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1399 in run
+  File "C:\Users\inser\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1045 in _bootstrap_inner
+  File "C:\Users\inser\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1002 in _bootstrap
+
+Thread 0x00004704 (most recent call first):
+  File "N:\QIN\qin\weight_memory.py", line 264 in _source_bytes
+  File "N:\QIN\benchmarks\diagnose_cold_inference_stall_20261121.py", line 120 in source
+  File "N:\QIN\qin\weight_memory.py", line 293 in _host_tensor
+  File "N:\QIN\qin\weight_memory.py", line 385 in _prepare
+  File "N:\QIN\benchmarks\diagnose_cold_inference_stall_20261121.py", line 112 in prepare
+  File "N:\QIN\qin\weight_memory.py", line 457 in projection
+  File "N:\QIN\qin\qwen35_ffn.py", line 84 in projection
+  File "N:\QIN\qin\qwen35_delta.py", line 182 in attention_step
+  File "N:\QIN\qin\qwen35_delta.py", line 186 in forward_step
+  File "N:\QIN\qin\qwen35_text_decoder.py", line 143 in forward_token
+  File "N:\QIN\qin\validation.py", line 96 in checked
+  File "N:\QIN\benchmarks\diagnose_cold_inference_stall_20261121.py", line 204 in forward
+  File "N:\QIN\qin\runtime.py", line 137 in stream
+  File "N:\QIN\qin\runtime.py", line 213 in generate
+  File "N:\QIN\benchmarks\diagnose_cold_inference_stall_20261121.py", line 209 in worker
+  File "N:\QIN\benchmarks\diagnose_cold_inference_stall_20261121.py", line 310 in main
+  File "N:\QIN\benchmarks\diagnose_cold_inference_stall_20261121.py", line 394 in <module>
+Timeout (0:00:25)!
+Thread 0x00003ff0 (most recent call first):
+  File "C:\Users\inser\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 331 in wait
+  File "C:\Users\inser\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 629 in wait
+  File "C:\Users\inser\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1399 in run
+  File "C:\Users\inser\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1045 in _bootstrap_inner
+  File "C:\Users\inser\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1002 in _bootstrap
+
+Thread 0x00004704 (most recent call first):
+  File "N:\QIN\qin\weight_memory.py", line 264 in _source_bytes
+  File "N:\QIN\benchmarks\diagnose_cold_inference_stall_20261121.py", line 120 in source
+  File "N:\QIN\qin\weight_memory.py", line 293 in _host_tensor
+  File "N:\QIN\qin\weight_memory.py", line 385 in _prepare
+  File "N:\QIN\benchmarks\diagnose_cold_inference_stall_20261121.py", line 112 in prepare
+  File "N:\QIN\qin\weight_memory.py", line 457 in projection
+  File "N:\QIN\qin\qwen35_ffn.py", line 84 in projection
+  File "N:\QIN\qin\qwen35_ffn.py", line 121 in forward
+  File "N:\QIN\qin\qwen35_delta.py", line 187 in forward_step
+  File "N:\QIN\qin\qwen35_text_decoder.py", line 143 in forward_token
+  File "N:\QIN\qin\validation.py", line 96 in checked
+  File "N:\QIN\benchmarks\diagnose_cold_inference_stall_20261121.py", line 204 in forward
+  File "N:\QIN\qin\runtime.py", line 137 in stream
+  File "N:\QIN\qin\runtime.py", line 213 in generate
+  File "N:\QIN\benchmarks\diagnose_cold_inference_stall_20261121.py", line 209 in worker
+  File "N:\QIN\benchmarks\diagnose_cold_inference_stall_20261121.py", line 310 in main
+  File "N:\QIN\benchmarks\diagnose_cold_inference_stall_20261121.py", line 394 in <module>
+Timeout (0:00:25)!
+Thread 0x00004704 (most recent call first):
+  File "N:\QIN\qin\weight_memory.py", line 264 in _source_bytes
+  File "N:\QIN\benchmarks\diagnose_cold_inference_stall_20261121.py", line 120 in source
+  File "N:\QIN\qin\weight_memory.py", line 293 in _host_tensor
+  File "N:\QIN\qin\weight_memory.py", line 385 in _prepare
+  File "N:\QIN\benchmarks\diagnose_cold_inference_stall_20261121.py", line 112 in prepare
+  File "N:\QIN\qin\weight_memory.py", line 457 in projection
+  File "N:\QIN\qin\qwen35_ffn.py", line 84 in projection
+  File "N:\QIN\qin\qwen35_ffn.py", line 118 in forward
+  File "N:\QIN\qin\qwen35_delta.py", line 187 in forward_step
+  File "N:\QIN\qin\qwen35_text_decoder.py", line 143 in forward_token
+  File "N:\QIN\qin\validation.py", line 96 in checked
+  File "N:\QIN\benchmarks\diagnose_cold_inference_stall_20261121.py", line 204 in forward
+  File "N:\QIN\qin\runtime.py", line 137 in stream
+  File "N:\QIN\qin\runtime.py", line 213 in generate
+  File "N:\QIN\benchmarks\diagnose_cold_inference_stall_20261121.py", line 209 in worker
+  File "N:\QIN\benchmarks\diagnose_cold_inference_stall_20261121.py", line 310 in main
+  File "N:\QIN\benchmarks\diagnose_cold_inference_stall_20261121.py", line 394 in <module>
