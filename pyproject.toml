@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qin-inference"
-version = "0.3.0"
+version = "0.3.1"
 description = "QIN: original tensorized SubBit and Tripair virtual-weight inference"
 requires-python = ">=3.10"
 dependencies = []

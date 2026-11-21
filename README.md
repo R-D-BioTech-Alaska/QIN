@@ -64,3 +64,20 @@ this experimental branch without explicit model-parity tests.
    independent trainable scalars.
 
 Read docs/ARCHITECTURE.md for sources and the exact acceptance boundaries.
+
+
+## Recursive unbounded logical address layer
+
+QIN recursive SubBit allows a finite procedural rule to define weight values
+at every nonnegative integer coordinate pair. Its zero-padding identity
+condition ensures each finite binary truncation yields exactly the same
+coefficient at any shared address. QIN checks this against its MPO engine
+up to the tested finite windows. A three-qubit Tripair state can control
+which unbounded generator is active.
+
+Example: querying row=column=2^4096 requires only a small number of stored
+factors plus finite computation over a 4097-bit index, rather than a
+2^4096-dimensional matrix. This is a meaningful form of unlimited logical
+addressability, not infinite independent finite-precision model information.
+These generated coefficients still require training and validation before
+being promoted as meaningful language-model parameters.

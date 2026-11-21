@@ -93,3 +93,23 @@ def test_qwen_shaped_moe_operator():
     scores=torch.tensor([[1.],[1.]],dtype=torch.float64)
     got=routed_structured_moe(x,ids,scores,lambda layer,expert_idx:expert,0)
     assert torch.allclose(got,expected,atol=1e-12)
+
+
+def test_recursive_unbounded_addresses_and_tripair_selection():
+    from qin.recursive_subbit import RecursiveSubBitField,TripairRecursiveBank
+    patterns=(((1.,.25),(.5,.97)),((1.,.2),(.1,1.03)))
+    field=RecursiveSubBitField(patterns)
+    assert field.report()["unbounded_address_queries"]
+    assert field.coefficient(0,0)==1.
+    assert field.coefficient(1<<4096,1<<4096)==pytest.approx(.97)
+    for bits in (1,2,5,7):
+        mpo=field.as_finite_mpo(bits)
+        addresses=[0,1,1<<(bits-1),(1<<bits)-1]
+        for r in addresses:
+            for c in addresses:
+                assert field.coefficient(r,c)==pytest.approx(mpo.coefficient(r,c).item(),rel=1e-12)
+    other=RecursiveSubBitField([((1.,.1),(.3,1.1))])
+    bank=TripairRecursiveBank([field,other],TripairRoutingHead([[0.]*14,[0.]*14]))
+    result=bank.coefficient(1<<4096,1<<4096,(0,0,0),(0,0,0),(0.,1.))
+    assert result["bank"]==1
+    assert result["coefficient"]==pytest.approx(1.1)
