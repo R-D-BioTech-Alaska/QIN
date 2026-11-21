@@ -81,3 +81,16 @@ factors plus finite computation over a 4097-bit index, rather than a
 addressability, not infinite independent finite-precision model information.
 These generated coefficients still require training and validation before
 being promoted as meaningful language-model parameters.
+
+
+## Measured capability and safe compression
+
+See [QIN Capability Gate 2026-11-20](docs/QIN_CAPABILITY_GATE_20261120.md)
+for local RTX 4080 trillion-coefficient contraction, structured training
+with held-out vectors, Tripair ablation, and actual Qwen3-MoE pretrained
+router-weight compression results. The result is **conditional structured
+representation**, not a currently functional trillion-trained-parameter
+language model.
+
+\`qin/admission.py\` preserves dense weights unless the bounded MPO
+reconstruction error and stored-scalar savings **both** pass.

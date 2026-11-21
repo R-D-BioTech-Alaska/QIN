@@ -120,3 +120,48 @@ virtual-coefficient counter alone.
 
 Only the R-D-BioTech-Alaska/QIN repository is writable in this initiative.
 QSA and Brain were consulted read-only.
+
+
+## 2026-11-20: real pretrained Qwen3-MoE router matrix samples
+
+A separate experiment opened the **existing local Qwen3-Coder 30B-A3B
+fine-tuned GGUF** in read-only mode. The file's F32 router tensors were
+decoded directly from their GGUF catalog offsets; the quantized expert
+tensors and the original model file were not changed. The experiment
+examined 12 deterministic 32x32 patches taken from distinct
+\`blk.N.ffn_gate_inp.weight\` tensors across layers 0 through 44.
+These are actual pretrained router-weight **patches**, not Qwen4 weights.
+
+| Rank cap | Stored-scalar reduction | Median weight relative error | Median activation output relative error |
+|---|---:|---:|---:|
+| 1 | 51.20x | 0.779617 | 0.779256 |
+| 4 | 4.571x | 0.564020 | 0.564738 |
+| 8 | 1.882x | 0.387871 | 0.383320 |
+| 16 | 0.653x (larger than original) | approximately 0 | approximately 0 |
+
+All 12 patches failed the <10% weight-error threshold at ranks
+1, 4 and 8. Rank 16 reproduces the patches but requires 1.53x as many
+stored scalars as the original 32x32 matrices. **This directly rules out
+promoting these particular real pretrained router patches to current
+low-rank QIN without large numerical error.** No model-level language
+metric or full model weight reconstruction was tested.
+
+The machine-readable layer-by-layer summaries are stored at
+\`benchmarks/results/qwen_router_compression_summary_20261120.json\`.
+The complete 48-run diagnostics remain locally at
+\`N:\QIN\benchmarks\results\qwen_router_weight_compression_20261120.json\`.
+Source weight tensors were **not** checked into GitHub.
+
+### Fail-closed gate
+
+\`qin/admission.py\` adds \`admit_subbit_tensor()\`. It evaluates
+whole-matrix reconstruction relative error *and* stored-scalar savings
+over an ordered rank ladder. If no candidate meets **both** thresholds,
+it returns \`selected="dense"\` and preserves the original representation.
+This gate passed dedicated tests for an exactly structured teacher,
+an unstructured matrix, and invalid admission settings.
+
+The next meaningful experiment is training or distilling QIN-native
+structured MoE expert weights using real language losses, with independent
+held-out perplexity and tokens/sec controls. Arbitrary pretrained matrix
+patches should not be silently replaced by low-rank approximations.

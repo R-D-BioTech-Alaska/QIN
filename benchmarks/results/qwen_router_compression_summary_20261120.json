@@ -1,0 +1,229 @@
+{
+  "schema": "qin.qwen_pretrained_router_compression_summary.v1",
+  "model_name": "Huihui Qwen3 Coder 30B A3B Instruct Abliterated",
+  "source_kind": "read-only local Qwen3-MoE GGUF unquantized FP32 routers",
+  "raw_weights_or_model_files_in_report": false,
+  "layers_tested": 12,
+  "patch_shape": [
+    32,
+    32
+  ],
+  "full_model_parity_verified": false,
+  "rank_summary": [
+    {
+      "rank_cap": 1,
+      "samples": 12,
+      "median_weight_relative_l2_error": 0.779617,
+      "median_output_relative_l2_error": 0.779256,
+      "scalar_storage_compression_ratio": 51.2,
+      "samples_under_10pct_weight_error": 0
+    },
+    {
+      "rank_cap": 4,
+      "samples": 12,
+      "median_weight_relative_l2_error": 0.56402,
+      "median_output_relative_l2_error": 0.564738,
+      "scalar_storage_compression_ratio": 4.57143,
+      "samples_under_10pct_weight_error": 0
+    },
+    {
+      "rank_cap": 8,
+      "samples": 12,
+      "median_weight_relative_l2_error": 0.387871,
+      "median_output_relative_l2_error": 0.38332,
+      "scalar_storage_compression_ratio": 1.88235,
+      "samples_under_10pct_weight_error": 0
+    },
+    {
+      "rank_cap": 16,
+      "samples": 12,
+      "median_weight_relative_l2_error": 0.0,
+      "median_output_relative_l2_error": 0.0,
+      "scalar_storage_compression_ratio": 0.65306,
+      "samples_under_10pct_weight_error": 12
+    }
+  ],
+  "layer_results": [
+    {
+      "layer": 0,
+      "weight_relative_l2_error": {
+        "1": 0.89290694,
+        "4": 0.66220119,
+        "8": 0.49641291,
+        "16": 0.0
+      },
+      "output_relative_l2_error": {
+        "1": 0.9132821,
+        "4": 0.67940345,
+        "8": 0.51142691,
+        "16": 0.0
+      }
+    },
+    {
+      "layer": 4,
+      "weight_relative_l2_error": {
+        "1": 0.77375959,
+        "4": 0.50964445,
+        "8": 0.36833163,
+        "16": 0.0
+      },
+      "output_relative_l2_error": {
+        "1": 0.77726242,
+        "4": 0.51737193,
+        "8": 0.36901124,
+        "16": 0.0
+      }
+    },
+    {
+      "layer": 8,
+      "weight_relative_l2_error": {
+        "1": 0.78547381,
+        "4": 0.49523092,
+        "8": 0.32487813,
+        "16": 0.0
+      },
+      "output_relative_l2_error": {
+        "1": 0.78124929,
+        "4": 0.48493535,
+        "8": 0.31689333,
+        "16": 0.0
+      }
+    },
+    {
+      "layer": 12,
+      "weight_relative_l2_error": {
+        "1": 0.85775716,
+        "4": 0.66110443,
+        "8": 0.4738791,
+        "16": 0.0
+      },
+      "output_relative_l2_error": {
+        "1": 0.84959283,
+        "4": 0.6543376,
+        "8": 0.45424053,
+        "16": 0.0
+      }
+    },
+    {
+      "layer": 16,
+      "weight_relative_l2_error": {
+        "1": 0.92675756,
+        "4": 0.71884811,
+        "8": 0.53018581,
+        "16": 0.0
+      },
+      "output_relative_l2_error": {
+        "1": 0.96695494,
+        "4": 0.76179592,
+        "8": 0.54969038,
+        "16": 0.0
+      }
+    },
+    {
+      "layer": 20,
+      "weight_relative_l2_error": {
+        "1": 0.57322961,
+        "4": 0.46871116,
+        "8": 0.33734636,
+        "16": 0.0
+      },
+      "output_relative_l2_error": {
+        "1": 0.5348162,
+        "4": 0.4339377,
+        "8": 0.31078362,
+        "16": 0.0
+      }
+    },
+    {
+      "layer": 24,
+      "weight_relative_l2_error": {
+        "1": 0.8066838,
+        "4": 0.62237005,
+        "8": 0.38020086,
+        "16": 0.0
+      },
+      "output_relative_l2_error": {
+        "1": 0.80226303,
+        "4": 0.61044179,
+        "8": 0.37520851,
+        "16": 0.0
+      }
+    },
+    {
+      "layer": 28,
+      "weight_relative_l2_error": {
+        "1": 0.68909192,
+        "4": 0.47275425,
+        "8": 0.29650801,
+        "16": 0.0
+      },
+      "output_relative_l2_error": {
+        "1": 0.7052486,
+        "4": 0.49695839,
+        "8": 0.3129474,
+        "16": 0.0
+      }
+    },
+    {
+      "layer": 32,
+      "weight_relative_l2_error": {
+        "1": 0.70909097,
+        "4": 0.54373105,
+        "8": 0.3955403,
+        "16": 0.0
+      },
+      "output_relative_l2_error": {
+        "1": 0.70926278,
+        "4": 0.53662423,
+        "8": 0.39143235,
+        "16": 0.0
+      }
+    },
+    {
+      "layer": 36,
+      "weight_relative_l2_error": {
+        "1": 0.74870068,
+        "4": 0.51547967,
+        "8": 0.34965646,
+        "16": 0.0
+      },
+      "output_relative_l2_error": {
+        "1": 0.75068665,
+        "4": 0.52839926,
+        "8": 0.35966889,
+        "16": 0.0
+      }
+    },
+    {
+      "layer": 40,
+      "weight_relative_l2_error": {
+        "1": 0.82476935,
+        "4": 0.63533469,
+        "8": 0.45839526,
+        "16": 0.0
+      },
+      "output_relative_l2_error": {
+        "1": 0.82415669,
+        "4": 0.64136307,
+        "8": 0.46304568,
+        "16": 0.0
+      }
+    },
+    {
+      "layer": 44,
+      "weight_relative_l2_error": {
+        "1": 0.77265243,
+        "4": 0.58430942,
+        "8": 0.39933082,
+        "16": 0.0
+      },
+      "output_relative_l2_error": {
+        "1": 0.7628785,
+        "4": 0.59285209,
+        "8": 0.40143651,
+        "16": 0.0
+      }
+    }
+  ],
+  "method": "Deterministic cropped FP32 router weights; TT-SVD MPO; 128 random activation vectors per crop."
+}
