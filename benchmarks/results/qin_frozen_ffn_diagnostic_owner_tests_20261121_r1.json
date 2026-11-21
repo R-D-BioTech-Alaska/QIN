@@ -1,0 +1,35 @@
+{
+  "schema": "qin.frozen_ffn_diagnostic_owner_tests.v1",
+  "passed": true,
+  "test_count": 15,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "scope": "Independent small numerical, oracle boundary, training coverage and read-only checkpoint-reader fixtures; no installed-model execution or training",
+  "sources_sha256": {
+    "benchmarks/diagnose_frozen_full_ffn_20261121.py": "81a05bd3131e4ee10e46325b0e590dcb71481d1004035a8a79b1a0a1e58f606e",
+    "tests/test_frozen_full_ffn_diagnostic.py": "c74d6e32fad745d200cfa6a72f210021c51c11d87273514d7d5433914200fe56"
+  },
+  "observed_execution": {
+    "profile": "python_script",
+    "argv": [
+      "C:\\Users\\inser\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "tests/test_frozen_full_ffn_diagnostic.py",
+      "-v"
+    ],
+    "cwd": "N:\\QIN",
+    "started_at": "2026-11-21T21:47:23.076Z",
+    "duration_seconds": 0.703,
+    "return_code": 0,
+    "timed_out": false,
+    "stdout": "",
+    "stderr": "test_actual_checkpoint_reader_preserves_all_current_previous_pending_bytes (__main__.FrozenCheckpointReaderTests.test_actual_checkpoint_reader_preserves_all_current_previous_pending_bytes) ... ok\ntest_actual_checkpoint_reader_rejects_pointer_or_arrays_without_cleanup (__main__.FrozenCheckpointReaderTests.test_actual_checkpoint_reader_rejects_pointer_or_arrays_without_cleanup) ... ok\ntest_chunked_metrics_equal_full_vector_reference (__main__.FrozenCoverageTests.test_chunked_metrics_equal_full_vector_reference) ... ok\ntest_rank_deficiency_and_outside_span_are_measured (__main__.FrozenCoverageTests.test_rank_deficiency_and_outside_span_are_measured) ... ok\ntest_training_only_baseline_matches_independent_pseudoinverse (__main__.FrozenCoverageTests.test_training_only_baseline_matches_independent_pseudoinverse) ... ok\ntest_training_tree_snapshot_preserves_pending_files (__main__.FrozenCoverageTests.test_training_tree_snapshot_preserves_pending_files) ... ok\ntest_zero_gram_and_excessive_dimensions_rejected (__main__.FrozenCoverageTests.test_zero_gram_and_excessive_dimensions_rejected) ... ok\ntest_direction_sign_swap_preserves_prediction_and_feasibility (__main__.FrozenOracleTests.test_direction_sign_swap_preserves_prediction_and_feasibility) ... ok\ntest_disjoint_coordinate_intervals_are_infeasible (__main__.FrozenOracleTests.test_disjoint_coordinate_intervals_are_infeasible) ... ok\ntest_identical_banks_and_zero_target (__main__.FrozenOracleTests.test_identical_banks_and_zero_target) ... ok\ntest_interior_and_endpoint_l2_optima (__main__.FrozenOracleTests.test_interior_and_endpoint_l2_optima) ... ok\ntest_l2_optimum_against_independent_dense_alpha_grid (__main__.FrozenOracleTests.test_l2_optimum_against_independent_dense_alpha_grid) ... ok\ntest_l2_oracle_absolute_failure_is_not_joint_infeasibility (__main__.FrozenOracleTests.test_l2_oracle_absolute_failure_is_not_joint_infeasibility) ... ok\ntest_nonfinite_values_and_invalid_limits_rejected (__main__.FrozenOracleTests.test_nonfinite_values_and_invalid_limits_rejected) ... ok\ntest_tangent_relative_boundary_is_not_falsely_proved_impossible (__main__.FrozenOracleTests.test_tangent_relative_boundary_is_not_falsely_proved_impossible) ... ok\n\n----------------------------------------------------------------------\nRan 15 tests in 0.273s\n\nOK\n",
+    "stdout_truncated": false,
+    "stderr_truncated": false,
+    "success": true
+  },
+  "installed_checkpoint_loaded": false,
+  "training_run_changed": false,
+  "quality_qualified": false,
+  "production_enabled": false
+}
