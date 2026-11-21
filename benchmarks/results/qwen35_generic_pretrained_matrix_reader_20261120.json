@@ -1,0 +1,13 @@
+{
+  "model": "different existing Qwen3-Coder legacy checkpoint",
+  "source": "original pretrained GGUF FP32 router tensor",
+  "tensor": "blk.0.ffn_gate_inp.weight",
+  "rows": 7,
+  "cols": 2048,
+  "max_abs_row_difference": 0.0,
+  "max_abs_cpu_matvec_difference": 0.0,
+  "native_Qwen38_generation": false,
+  "weights_modified": false,
+  "cuda_ms": 139.671,
+  "cuda_max_abs_diff": 1.6689300537109375e-06
+}

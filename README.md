@@ -160,3 +160,16 @@ full 48-layer attention/normalization stack, KV cache and sampling.
 Do not claim language-model parity, quality or tokens/sec from this
 single-layer test. See
 `docs/LOCAL_ABLITERATED_QWEN3_NATIVE_GATE_20261120.md`.
+
+
+### Copy exactly two selected Qwen3.8 blobs, not the whole Ollama store
+
+Do **not** copy `I:\AI\Q3_K-GGUF`: it contains unrelated models and may be hundreds of gigabytes. The approved transfer script selects **only the two SHA-256-named files** in Ollama's verified `Qwen3.8-abliterated:27b` Modelfile and preserves the original installation. Its target is `B:\QELM-Training\Brain\QIN_MODEL_STAGING\Qwen38Abliterated`, with about 84 GB of verified free space on `B:`.
+
+Run exactly:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "N:\QIN\scripts\COPY_QWEN38_TO_QIN_STAGING.ps1"
+```
+
+See [the exact two-blob staging handoff](docs/QWEN38_MODEL_STAGING_HANDOFF.md) for integrity gates and QIN's follow-up native matrix-row test. This does not establish a complete native qwen35 decoder or SubBit language-quality improvement.

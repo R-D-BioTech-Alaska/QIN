@@ -20,6 +20,10 @@ def main(argv=None):
     expert.add_argument("--device",choices=("cpu","cuda"),default="cpu")
     expert.add_argument("--blob",default=None)
     target=sub.add_parser("qwen38-model-info",help="Verify exact installed Qwen3.8 abliterated reference target")
+    stage=sub.add_parser("qwen38-checkpoint",help="Verify staged exact Qwen3.8 GGUF blobs and optionally run native tensor probe")
+    stage.add_argument("--directory",default=None)
+    stage.add_argument("--verify-sha256",action="store_true")
+    stage.add_argument("--probe-row",action="store_true")
     target=sub.add_parser("qwen38-reference",help="Evaluate exact Qwen3.8 baseline through local Ollama (NOT native QIN)")
     target.add_argument("--prompt",default="What is 17 multiplied by 19? Answer with the integer only.")
     target.add_argument("--max-tokens",type=int,default=24)
@@ -38,6 +42,18 @@ def main(argv=None):
         from dataclasses import asdict
         identity,info=identify()
         print(json.dumps({"identity":asdict(identity),"details":info},indent=2))
+        return
+    if args.command=="qwen38-checkpoint":
+        from .qwen35_checkpoint import STAGING_ROOT, inspect_staging
+        directory=args.directory or STAGING_ROOT
+        report=inspect_staging(directory,verify_sha256=args.verify_sha256)
+        if args.probe_row and report["model_gguf_indices_ready"]:
+            from .qwen35_native_probe import probe_staged_tensor
+            report["native_weight_probe"]=probe_staged_tensor(
+                directory,verify_sha256=False)
+        print(json.dumps(report,indent=2))
+        if args.probe_row and not report["model_gguf_indices_ready"]:
+            cli.error("Qwen3.8 native probe requires exact copied and valid model blobs")
         return
     if args.command=="qwen38-reference":
         from .qwen38_reference import identify,generate_reference
