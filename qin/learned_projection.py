@@ -291,11 +291,47 @@ class GuardedStructuredMemory:
         return getattr(self.base, name)
 
     def projection(self, name, x, **kwargs):
-        import torch
         # Original provider owns device, source, shape, workspace and finite checks.
         exact = self.base.projection(name, x, **kwargs)
         if name != self.artifact["source"]["tensor_name"]:
             return exact
+        return self._audit_projection(x, exact)
+
+    def projection_batch(self, name, inputs, *, device=None):
+        """Reuse one exact batch while preserving every row's learned gate.
+
+        An explicit method prevents attribute delegation from bypassing the
+        shadow/admission path during bounded prompt prefill. Shadow returns
+        the original batch object unchanged, including when a candidate fails.
+        """
+        import torch
+        batch = getattr(self.base, "projection_batch", None)
+        if callable(batch):
+            exact = batch(name, inputs, device=device)
+        else:
+            vectors = torch.as_tensor(inputs)
+            if vectors.ndim != 2 or not 1 <= vectors.shape[0] <= 16:
+                raise LearnedProjectionError("projection batch must contain 1..16 rows")
+            exact = torch.stack([self.base.projection(name, row, device=device)
+                                 for row in vectors])
+        if name != self.artifact["source"]["tensor_name"]:
+            return exact
+        vectors = torch.as_tensor(inputs)
+        if (vectors.ndim != 2 or not 1 <= vectors.shape[0] <= 16
+                or exact.ndim != 2 or exact.shape[0] != vectors.shape[0]):
+            raise LearnedProjectionError("learned projection batch shape mismatch")
+        result = exact
+        for index, vector in enumerate(vectors):
+            expected = exact[index]
+            audited = self._audit_projection(vector, expected)
+            if audited is not expected:
+                if result is exact:
+                    result = exact.clone()
+                result[index] = audited
+        return result
+
+    def _audit_projection(self, x, exact):
+        import torch
         self._counts["attempts"] += 1
         try:
             vector = torch.as_tensor(x, dtype=torch.float32, device="cpu")

@@ -18,6 +18,7 @@ import math
 from .gguf_native import NativeGGUF,GGUFWeightError
 from .validation import require_finite, require_true
 from .qwen35_ffn import Qwen35NativeFFN,qwen35_rmsnorm,MODEL_WIDTH,RMS_EPS
+from .qwen35_ffn import qwen35_batch_hidden
 from .qwen35_checkpoint import STAGING_ROOT,EXPECTED_BLOB_DIGESTS
 from .qwen35_topology import Qwen35Topology
 
@@ -185,4 +186,50 @@ class Qwen35NativeDeltaBlock:
         after_attention,next_state=self.attention_step(hidden,state,layer,device=device)
         out=self.base.forward(after_attention,layer,device=device)
         return out,next_state
+
+    def forward_batch(self,hidden,state,layer=0,*,device="cpu"):
+        """Batch independent projections, then advance the original recurrence."""
+        import torch
+        import torch.nn.functional as F
+        if self.topology.block_kind(layer)!="gated_deltanet":
+            raise GGUFWeightError("use Gated DeltaNet only on recurrent layers")
+        x=qwen35_batch_hidden(hidden,device=device)
+        state.validate(x.device)
+        root=f"blk.{layer}."
+        norm=self.vector(root+"attn_norm.weight",MODEL_WIDTH,device=device)
+        pre=torch.stack([qwen35_rmsnorm(row,norm) for row in x],dim=0)
+        qkv=self.base.projection_batch(root+"attn_qkv.weight",pre,device=device)
+        z=self.base.projection_batch(root+"attn_gate.weight",pre,device=device)
+        alpha=self.base.projection_batch(root+"ssm_alpha.weight",pre,device=device)
+        beta=self.base.projection_batch(root+"ssm_beta.weight",pre,device=device)
+        A=self.vector(root+"ssm_a",HEADS_V,device=device)
+        dt=self.vector(root+"ssm_dt.bias",HEADS_V,device=device)
+        conv=self.conv_weights(layer,device=device)
+        norm_v=self.vector(root+"ssm_norm.weight",HEAD_WIDTH,device=device)
+        current=state
+        gated_rows=[]
+        for index in range(x.shape[0]):
+            if index:
+                current.validate(x.device)
+            g=torch.exp(F.softplus(alpha[index]+dt)*A)
+            beta_row=torch.sigmoid(beta[index])
+            require_true((g>=0).all(), "invalid decay factors")
+            require_finite(g, "invalid decay factors")
+            mixed,new_conv=causal_depthwise_step(qkv[index],conv,current.conv)
+            raw_q=mixed[:2048].reshape(HEADS_K,HEAD_WIDTH)
+            raw_k=mixed[2048:4096].reshape(HEADS_K,HEAD_WIDTH)
+            v=mixed[4096:].reshape(HEADS_V,HEAD_WIDTH)
+            q=gdn_l2_norm(raw_q)
+            k=gdn_l2_norm(raw_k)
+            q,k=map_recurrent_qk_to_value_heads(q,k,HEADS_V)
+            result,new_memory=delta_rule_step(q,k,v,beta_row,g,current.memory)
+            normalized=result*torch.rsqrt(result.square().mean(dim=-1,keepdim=True)+RMS_EPS)*norm_v
+            gated=normalized*F.silu(z[index].reshape(HEADS_V,HEAD_WIDTH))
+            gated_rows.append(gated.reshape(-1))
+            current=Qwen35DeltaState(new_conv,new_memory)
+        projected=self.base.projection_batch(root+"ssm_out.weight",torch.stack(gated_rows),device=device)
+        after_attention=torch.stack([x[index]+projected[index] for index in range(x.shape[0])],dim=0)
+        output=self.base.forward_batch(after_attention,layer,device=device)
+        current.validate(x.device)
+        return output,current
 

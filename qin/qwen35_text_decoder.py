@@ -21,6 +21,11 @@ from .qwen35_attention import Qwen35AttentionCache,Qwen35NativeAttentionBlock
 from .qwen35_topology import Qwen35Topology
 
 LANGUAGE_BLOCKS=64
+MAX_PREFILL_TOKENS=16
+
+
+class QINPrefillCancelled(RuntimeError):
+    """A bounded prompt chunk was discarded before publishing its state."""
 
 @dataclass
 class Qwen35NativeTextState:
@@ -150,6 +155,70 @@ class Qwen35NativeTextDecoder:
                 self.checkpoint_key,max_layers),None
         output_logits=self.logits(x) if include_logits else None
         return x,Qwen35NativeTextState(updates,state.position+1,
+            self.checkpoint_key,LANGUAGE_BLOCKS),output_logits
+
+    @validate_cuda_before_return
+    def forward_tokens(self,token_ids,state=None,*,include_logits=True,
+                       cancel=None,on_block=None):
+        """Process at most 16 causal prompt tokens while sharing weight windows.
+
+        Each layer consumes the complete bounded chunk before the next layer.
+        Recurrent updates and KV insertion remain sequential within the layer;
+        only independent packed-weight projections share their transfer. The
+        existing single-token method remains the decode and reference path.
+        No partial chunk state is published on cancellation or failure.
+        """
+        import torch
+        if not isinstance(token_ids,(list,tuple)) or not 1<=len(token_ids)<=MAX_PREFILL_TOKENS:
+            raise GGUFWeightError("prompt chunk must contain 1..16 token IDs")
+        if any(type(token)!=int or not 0<=token<self.vocab_size for token in token_ids):
+            raise GGUFWeightError("token ID outside Qwen35 vocabulary")
+        if cancel is not None and not callable(cancel):
+            raise GGUFWeightError("prompt cancellation must be callable")
+        def check_cancel():
+            if cancel is not None and cancel():
+                raise QINPrefillCancelled("prompt processing cancelled at a layer boundary")
+        check_cancel()
+        if state is None:
+            state=self.new_state()
+        if not isinstance(state,Qwen35NativeTextState) or len(state.layers)!=LANGUAGE_BLOCKS:
+            raise GGUFWeightError("invalid native Qwen35 layer state")
+        if state.checkpoint_key!=self.checkpoint_key:
+            raise GGUFWeightError("decoder state belongs to a different checkpoint")
+        if state.completed_layers!=LANGUAGE_BLOCKS:
+            raise GGUFWeightError("a partial layer probe cannot resume as a complete sequence")
+        if type(state.position)!=int or state.position<0 or state.position+len(token_ids)>2048:
+            raise GGUFWeightError("sequence position exceeds the bounded context")
+        for layer in range(LANGUAGE_BLOCKS):
+            if self.topology.block_kind(layer)=="causal_attention":
+                if state.layers[layer].length!=state.position:
+                    raise GGUFWeightError("attention cache length differs from sequence position")
+        if self.weight_memory is not None:
+            self.weight_memory.assert_source()
+        x=torch.stack([self.embed_token(token) for token in token_ids])
+        updates=list(state.layers)
+        for layer in range(LANGUAGE_BLOCKS):
+            check_cancel()
+            # Refresh physical headroom at every layer because a chunk spans
+            # several native tokens. All existing per-projection guards remain.
+            if self.weight_memory is not None:
+                begin_token=getattr(self.weight_memory,"begin_token",None)
+                if callable(begin_token):
+                    begin_token()
+                else:
+                    self.weight_memory.assert_source()
+            kind=self.topology.block_kind(layer)
+            block=self.delta if kind=="gated_deltanet" else self.attention
+            x,updates[layer]=block.forward_batch(x,updates[layer],layer,device=self.device)
+            if on_block is not None:
+                validate_pending()
+                on_block(layer,x,kind)
+            check_cancel()
+        output_logits=self.logits(x[-1]) if include_logits else None
+        if self.weight_memory is not None:
+            self.weight_memory.assert_source()
+        check_cancel()
+        return x[-1],Qwen35NativeTextState(updates,state.position+len(token_ids),
             self.checkpoint_key,LANGUAGE_BLOCKS),output_logits
 
     def close(self):

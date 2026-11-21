@@ -14,6 +14,7 @@ from pathlib import Path
 from .gguf_native import GGUFWeightError
 from .validation import require_finite
 from .qwen35_ffn import Qwen35NativeFFN,qwen35_rmsnorm,MODEL_WIDTH,RMS_EPS
+from .qwen35_ffn import qwen35_batch_hidden
 from .qwen35_checkpoint import STAGING_ROOT,EXPECTED_BLOB_DIGESTS
 from .qwen35_topology import Qwen35Topology
 
@@ -143,4 +144,42 @@ class Qwen35NativeAttentionBlock:
     def forward_step(self,hidden,cache,layer=3,*,device="cpu"):
         attention_out,updated=self.attention_step(hidden,cache,layer,device=device)
         return self.model.forward(attention_out,layer,device=device),updated
+
+    def forward_batch(self,hidden,cache,layer=3,*,device="cpu"):
+        """Share projection windows while inserting causal K/V rows in order."""
+        import torch
+        if self.topology.block_kind(layer)!="causal_attention":
+            raise GGUFWeightError("Qwen35 attention called on non-attention block")
+        x=qwen35_batch_hidden(hidden,device=device)
+        cache.validate(x.device)
+        if cache.length+x.shape[0]>MAX_NATIVE_CONTEXT:
+            raise GGUFWeightError("QIN attention context allocation cap exceeded")
+        root=f"blk.{layer}."
+        norm=self._vector(root+"attn_norm.weight",MODEL_WIDTH,device)
+        pre=torch.stack([qwen35_rmsnorm(row,norm) for row in x],dim=0)
+        joint=self.model.projection_batch(root+"attn_q.weight",pre,device=device)
+        keys=self.model.projection_batch(root+"attn_k.weight",pre,device=device)
+        values=self.model.projection_batch(root+"attn_v.weight",pre,device=device)
+        qweight=self._vector(root+"attn_q_norm.weight",HEAD_DIM,device)
+        kweight=self._vector(root+"attn_k_norm.weight",HEAD_DIM,device)
+        current=cache
+        contexts=[]
+        for index in range(x.shape[0]):
+            if index:
+                current.validate(x.device)
+            q_and_gate=joint[index].reshape(Q_HEADS,2,HEAD_DIM)
+            q=q_and_gate[:,0,:]
+            gate=q_and_gate[:,1,:]
+            k=keys[index].reshape(KV_HEADS,HEAD_DIM)
+            v=values[index].reshape(KV_HEADS,HEAD_DIM)
+            q=q*torch.rsqrt(q.square().mean(dim=1,keepdim=True)+RMS_EPS)*qweight
+            k=k*torch.rsqrt(k.square().mean(dim=1,keepdim=True)+RMS_EPS)*kweight
+            q=partial_rope(q,current.length)
+            k=partial_rope(k,current.length)
+            context,current=gqa_attention_step(q,k,v,gate,current)
+            contexts.append(context.reshape(-1))
+        projected=self.model.projection_batch(root+"attn_output.weight",torch.stack(contexts),device=device)
+        output=torch.stack([x[index]+projected[index] for index in range(x.shape[0])],dim=0)
+        require_finite(output, "nonfinite real pretrained full attention")
+        return self.model.forward_batch(output,layer,device=device),current
 

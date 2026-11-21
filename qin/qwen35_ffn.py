@@ -21,6 +21,16 @@ MODEL_WIDTH=5120
 FFN_WIDTH=17408
 RMS_EPS=1e-6
 MAX_BLOCK_ROWS=256
+MAX_BATCH_TOKENS=16
+
+def qwen35_batch_hidden(hidden,*,device="cpu"):
+    """Validate one bounded, ordered group of hidden vectors."""
+    import torch
+    x=torch.as_tensor(hidden,dtype=torch.float32,device=device)
+    if x.ndim!=2 or not 1<=x.shape[0]<=MAX_BATCH_TOKENS or x.shape[1]!=MODEL_WIDTH:
+        raise GGUFWeightError("expected 1..16 finite hidden vectors of size 5120")
+    require_finite(x, "nonfinite hidden batch")
+    return x
 
 def qwen35_rmsnorm(x,gamma,eps=RMS_EPS):
     import torch
@@ -112,6 +122,45 @@ class Qwen35NativeFFN:
                                device=device,block_rows=block_rows)
         if add_residual:
             result=result+x
+        require_finite(result, "qwen35 FFN output nonfinite")
+        return result
+
+    def projection_batch(self,name,inputs,*,device="cpu",block_rows=MAX_BLOCK_ROWS):
+        """Share packed weight windows while retaining per-vector matvec math."""
+        import torch
+        rows=torch.as_tensor(inputs,dtype=torch.float32,device=device)
+        if rows.ndim!=2 or not 1<=rows.shape[0]<=MAX_BATCH_TOKENS or rows.shape[1]<1:
+            raise GGUFWeightError("projection batch requires 1..16 nonempty vectors")
+        require_finite(rows, "nonfinite projection batch input")
+        rows=rows.contiguous()
+        batched=getattr(self.weight_memory,"projection_batch",None)
+        if callable(batched):
+            result=batched(name,rows,device=device)
+        else:
+            result=torch.stack([self.projection(name,row,device=device,block_rows=block_rows)
+                                for row in rows],dim=0)
+        if result.ndim!=2 or result.shape[0]!=rows.shape[0] or result.shape[1]<1:
+            raise GGUFWeightError("projection batch returned an invalid shape")
+        return result
+
+    def forward_batch(self,hidden,layer=0,*,device="cpu",block_rows=MAX_BLOCK_ROWS,
+                      add_residual=True):
+        """Bounded FFN prefill; normalization and nonlinear math stay per row."""
+        import torch
+        if type(layer)!=int or not 0<=layer<64:
+            raise GGUFWeightError("only 64 main text layers supported")
+        x=qwen35_batch_hidden(hidden,device=device)
+        gamma=self.norm_vector(f"blk.{layer}.post_attention_norm.weight",device=device)
+        normed=torch.stack([qwen35_rmsnorm(row,gamma) for row in x],dim=0)
+        gate=self.projection_batch(f"blk.{layer}.ffn_gate.weight",normed,
+                                   device=device,block_rows=block_rows)
+        up=self.projection_batch(f"blk.{layer}.ffn_up.weight",normed,
+                                 device=device,block_rows=block_rows)
+        joined=torch.stack([swiglu(gate[index],up[index]) for index in range(x.shape[0])],dim=0)
+        result=self.projection_batch(f"blk.{layer}.ffn_down.weight",joined,
+                                     device=device,block_rows=block_rows)
+        if add_residual:
+            result=torch.stack([result[index]+x[index] for index in range(x.shape[0])],dim=0)
         require_finite(result, "qwen35 FFN output nonfinite")
         return result
 

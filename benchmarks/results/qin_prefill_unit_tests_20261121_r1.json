@@ -1,0 +1,33 @@
+{
+  "schema": "qin.prefill_unit_verification.v1",
+  "job_id": "job_f49a6d390c17af6fe01478eb",
+  "python": "3.11.9",
+  "compile_exit_code": 0,
+  "pytest": {
+    "exit_code": 0,
+    "passed": 332,
+    "skipped": 15,
+    "seconds": 44.23
+  },
+  "synthetic_demo_exit_code": 0,
+  "real_cuda_batch_gate_pending": true,
+  "full_model_qualification_pending": true,
+  "prefill_default": 1,
+  "source_hashes": {
+    "qin/weight_memory.py": "e0376c82220140adb59404d79b999a144c5780951659e01815f295c47528718c",
+    "qin/qwen35_ffn.py": "30bc032c02397a9275141849027dbe0346574fd1bcc142b9f7ecdddd51f5d174",
+    "qin/qwen35_delta.py": "2d25c49d2b1473291b1e4da8491e6370470ffd679b4e5edff81aadc0c4a49142",
+    "qin/qwen35_attention.py": "12a01c22653f33ebaed2e9fd3ff344ce7ce081f4a2fdf04f9139204509fc1ccb",
+    "qin/qwen35_text_decoder.py": "c076af19c3a37f22b4b537161707384bdf8d66bc142d27292c8806814dc8b1e7",
+    "qin/runtime.py": "1a7b8a6a12c01153f611751a5dcb8a171fd756abc28bfd079f61b183b1c5d482",
+    "qin/learned_projection.py": "ca43478f1f8108d0e1bb9c448dbcc39ff209f2d74a260632374dc014283a9d08",
+    "tests/test_weight_memory_batch.py": "618baffe1b6d332541bd7e0af9b46407c20f651d17c322cb5476c88bc30f9ee9",
+    "tests/test_qwen35_block_batch.py": "1df9b5663abd6680d79d4460bf8d1b1be06f2cee98558c86be18ca1607733e95",
+    "tests/test_text_decoder_prefill.py": "e5c403a361c6194a82b68b6179859eddc18450e99840604c3f52c26ad9f32e57",
+    "tests/test_runtime_prefill_batch.py": "7b15f9cb30cbfe95c4833b395d6af23f7adf9c7f6ef4a75d38f9e33b5be30520",
+    "benchmarks/qualify_prompt_batching_20261121.py": "afa354bc0a12bedf8c35b55c5f6f510d5ded84d2248f25c948f1c76507bae834"
+  },
+  "test_weight_memory_sha256": "6c26496638f5c3796a0eaafc59003438d2d8bbba8e714aa283a7d61418a10ec6",
+  "stdout": "QIN_LOCAL_ENV {\"root\": \"N:\\\\QIN\", \"python\": \"3.11.9\", \"torch\": true, \"pytest\": true}\r\nQIN_COMPILE {\"code\": 0, \"stderr\": \"\"}\r\nQIN_TEST {\"code\": 0, \"stdout\": \"....................................sssssssssss......................... [ 20%]\\n........................................................................ [ 41%]\\n........................................................................ [ 62%]\\n........................................................................ [ 82%]\\n.......................................................ssss              [100%]\\n332 passed, 15 skipped in 44.23s\\n\", \"stderr\": \"\"}\r\nQIN_DEMO {\"code\": 0, \"stdout\": \"{\\n  \\\"type\\\": \\\"exact_synthetic_structural_demo_not_pretrained_language\\\",\\n  \\\"logical_coefficients\\\": \\\"2199023255552\\\",\\n  \\\"stored_core_scalars\\\": 160,\\n  \\\"raw_core_bytes\\\": 1280,\\n  \\\"selected_bank\\\": 0,\\n  \\\"sample_coefficient\\\": 1.0,\\n  \\\"qwen4_language_parity_verified\\\": false\\n}\\n\", \"stderr\": \"\"}\r\n",
+  "stderr": ""
+}

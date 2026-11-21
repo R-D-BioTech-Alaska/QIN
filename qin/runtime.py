@@ -17,7 +17,7 @@ from .qwen35_checkpoint import MODEL_ID
 class QINRuntime:
     def __init__(self,checkpoint=None,*,device="cuda",host_budget_gib=24,
                  gpu_budget_gib=6,pinned_host_budget_gib=0,workspace_mib=256,
-                 max_context=2048):
+                 max_context=2048,prefill_chunk_size=1):
         import torch
         from .gguf_tokenizer import Qwen35GGUFTokenizer
         from .qwen35_text_decoder import Qwen35NativeTextDecoder
@@ -25,6 +25,8 @@ class QINRuntime:
             raise ValueError("device must be cpu or cuda")
         if type(max_context)!=int or not 1<=max_context<=2048:
             raise ValueError("context limit must be between 1 and 2048")
+        if type(prefill_chunk_size)!=int or not 1<=prefill_chunk_size<=16:
+            raise ValueError("prefill chunk size must be between 1 and 16")
         for value,label in ((host_budget_gib,"host"),(gpu_budget_gib,"GPU"),
                             (pinned_host_budget_gib,"pinned host")):
             if isinstance(value,bool) or not math.isfinite(value) or value<0:
@@ -50,6 +52,7 @@ class QINRuntime:
         self.model=MODEL_ID
         self.device=device
         self.max_context=max_context
+        self.prefill_chunk_size=prefill_chunk_size
         self._lock=threading.Lock()
         self._state=None
         self._logits=None
@@ -63,6 +66,7 @@ class QINRuntime:
         return {"model":self.model,"engine":"qin_native",
                 "device":self.device,"ready":not self._closed,
                 "busy":self._lock.locked(),"context_limit":self.max_context,
+                "prefill_chunk_size":getattr(self,"prefill_chunk_size",1),
                 "cached_sequence_tokens":len(self._processed_ids),
                 "initialization_seconds":self.initialization_seconds,
                 "weight_memory":self.decoder.weight_memory.stats(),
@@ -91,6 +95,7 @@ class QINRuntime:
         requests start a new sequence while retaining the shared weight cache.
         """
         import torch
+        from .qwen35_text_decoder import QINPrefillCancelled
         if self._closed:
             raise RuntimeError("QIN runtime is closed")
         if type(max_new_tokens)!=int or not 1<=max_new_tokens<=256:
@@ -120,13 +125,31 @@ class QINRuntime:
                 self.reset_sequence()
             reused=len(self._processed_ids)
             with torch.inference_mode():
-                for index in range(reused,len(ids)):
+                forward_tokens=getattr(self.decoder,"forward_tokens",None)
+                chunk_size=getattr(self,"prefill_chunk_size",1) if callable(forward_tokens) else 1
+                try:
+                    for index in range(reused,len(ids),chunk_size):
+                        if cancelled():
+                            raise QINPrefillCancelled("prefill cancelled")
+                        end=min(index+chunk_size,len(ids))
+                        chunk=ids[index:end]
+                        if len(chunk)==1:
+                            _,state,logits=self.decoder.forward_token(
+                                chunk[0],self._state,include_logits=end==len(ids))
+                        else:
+                            _,state,logits=forward_tokens(chunk,self._state,
+                                include_logits=end==len(ids),cancel=cancelled)
+                        if cancelled():
+                            raise QINPrefillCancelled("prefill cancelled")
+                        # A failed or interrupted chunk never becomes a reusable
+                        # prefix. The decoder does not mutate the incoming state.
+                        self._state,self._logits=state,logits
+                        self._processed_ids.extend(chunk)
                     if cancelled():
-                        finish_reason="cancelled"
-                        break
-                    _,self._state,self._logits=self.decoder.forward_token(
-                        ids[index],self._state,include_logits=index==len(ids)-1)
-                    self._processed_ids.append(ids[index])
+                        raise QINPrefillCancelled("prefill cancelled")
+                except QINPrefillCancelled:
+                    self.reset_sequence()
+                    finish_reason="cancelled"
                 prefill_seconds=time.perf_counter()-started
                 if finish_reason!="cancelled":
                     for step in range(max_new_tokens):

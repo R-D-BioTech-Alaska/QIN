@@ -130,7 +130,7 @@ class WeightMemory:
         self._physical_memory_note = None
         self._closed = False
         self._counts = dict(
-            projections=0, row_requests=0, small_tensor_requests=0,
+            projections=0, projection_batches=0, row_requests=0, small_tensor_requests=0,
             source_fetches=0, source_fetch_bytes=0, host_hits=0, host_misses=0,
             gpu_hits=0, gpu_misses=0, host_admission_rejections=0,
             gpu_admission_rejections=0, host_to_device_bytes=0,
@@ -410,6 +410,76 @@ class WeightMemory:
         require_finite(result, "nonfinite memory projection output")
         self._counts["projections"] += 1
         self._counts["fused_projections"] += int(use_fused)
+        return result
+
+    def projection_batch(self, name, inputs, *, device=None):
+        """Project 1..16 input vectors, sharing each bounded packed window.
+
+        Each vector uses the existing matvec reduction independently. Packed
+        weights transfer once per window; the portable path decodes that
+        window once. No batched GEMM or new weight representation is used.
+        ``projections``/``fused_projections`` count logical input vectors,
+        ``projection_batches`` counts calls, and byte/decode counters count
+        actual packed-weight transfers and decoded elements, without a batch
+        multiplier. This entry point is inference-only.
+        """
+        import torch
+
+        self._target(device)
+        self.assert_source()
+        self._check_workspace()
+        info = self.reader.tensor_info(name)
+        # Inspect shape before converting or copying activations onto CUDA.
+        values = torch.as_tensor(inputs)
+        if (values.ndim != 2 or not 1 <= values.shape[0] <= 16
+                or values.shape[1] != info["input_width"]):
+            raise GGUFWeightError("memory projection batch requires 1..16 width-matched vectors")
+        if values.layout != torch.strided or values.requires_grad:
+            raise GGUFWeightError("memory projection batch requires strided inference activations")
+        batch, width = values.shape
+        output_width = info["output_width"]
+        # Include the complete FP32 activation/output arrays, a potential
+        # contiguous vector copy inside the existing fused kernel, and an
+        # FP32-sized allowance for finite-check scratch. Caller-owned model
+        # state and allocator overhead remain outside the provider budget.
+        fixed_bytes = (4 * (batch * width + batch * output_width + width)
+                       + 4 * max(batch * width, batch * output_width))
+        use_fused = self._fused_backend is not None and info["ggml_type"] in (12, 14)
+        bytes_per_row = (info["row_bytes"] + 4 if use_fused else
+                         16 * width + info["row_bytes"] + 4)
+        rows = (self.workspace_bytes - fixed_bytes) // bytes_per_row
+        if rows < 1:
+            raise GGUFWeightError("projection batch and one row exceed decode workspace")
+        vectors = values.to(dtype=torch.float32, device=self.device)
+        require_finite(vectors, "nonfinite memory projection batch activation")
+        spec, absolute, host, gpu = self._prepare(name)
+        result = torch.empty((batch, output_width), dtype=torch.float32, device=self.device)
+        for begin in range(0, output_width, rows):
+            count = min(rows, output_width - begin)
+            packed = self._window(absolute, begin * info["row_bytes"],
+                                  count * info["row_bytes"], host, gpu)
+            if use_fused:
+                for index in range(batch):
+                    projected = self._fused_backend.matvec(
+                        packed, vectors[index], spec.ggml_type, count, width)
+                    result[index, begin:begin + count] = projected
+                    self._counts["fused_rows"] += count
+                    del projected
+            else:
+                decoded = decode_packed(packed, spec.ggml_type, check_finite=False)
+                matrix = decoded.reshape(count, width)
+                for index in range(batch):
+                    result[index, begin:begin + count] = matrix @ vectors[index]
+                self._counts["decoded_elements"] += decoded.numel()
+                del matrix, decoded
+            estimate = fixed_bytes + count * bytes_per_row
+            self._counts["peak_decode_workspace_estimate"] = max(
+                self._counts["peak_decode_workspace_estimate"], estimate)
+            del packed
+        require_finite(result, "nonfinite memory projection batch output")
+        self._counts["projections"] += batch
+        self._counts["projection_batches"] += 1
+        self._counts["fused_projections"] += batch * int(use_fused)
         return result
 
     def row(self, name, index, *, device=None):
