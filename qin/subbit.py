@@ -127,10 +127,27 @@ class SubBitOperator:
         return output[0] if x.ndim==1 else output
 
     def dense(self,*,max_bits=9):
-        torch=_torch()
-        if self.bits>max_bits:raise SubBitError("dense expansion prohibited")
-        size=1<<self.bits
-        return torch.stack([torch.stack([self.coefficient(r,c) for c in range(size)]) for r in range(size)])
+        """Bounded vectorized MPO reconstruction for numerical fidelity tests.
+
+        This is never used at trillion-coefficient scale. The explicit
+        reference expansion has a hard memory cap even when callers set
+        an overly permissive max_bits.
+        """
+        if self.bits>min(max_bits,10):
+            raise SubBitError("dense expansion prohibited")
+        # Contract one bond at a time, keeping binary (out,in) modes
+        # interleaved. Convert them to [all outputs, all inputs] at end.
+        state=self.cores[0].new_ones((1,1))
+        for core in self.cores:
+            next_elems=state.shape[0]*4*core.shape[3]
+            if next_elems>16_777_216:
+                raise SubBitError("dense reference staging memory cap exceeded")
+            state=state.matmul(core.reshape(core.shape[0],-1))
+            state=state.reshape(-1,core.shape[3])
+        interleaved=state[:,0].reshape(*((2,2)*self.bits))
+        outputs=list(range(0,2*self.bits,2))
+        inputs=list(range(1,2*self.bits,2))
+        return interleaved.permute(*(outputs+inputs)).reshape(1<<self.bits,1<<self.bits)
 
 def compress_dense_mpo(weight,*,max_rank=16,tolerance=1e-6,allow_lossy=False,max_bits=8):
     """Reference TT-SVD with full-element reconstruction check on bounded input."""

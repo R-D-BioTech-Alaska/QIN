@@ -173,3 +173,46 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "N:\QIN\scripts\COPY_QWEN38_
 ```
 
 See [the exact two-blob staging handoff](docs/QWEN38_MODEL_STAGING_HANDOFF.md) for integrity gates and QIN's follow-up native matrix-row test. This does not establish a complete native qwen35 decoder or SubBit language-quality improvement.
+
+
+## QIN v0.6 — Native staged Qwen3.8 research decoder
+
+The owner has **successfully staged and SHA-256 verified both exact files**
+from their existing abliterated Qwen3.8 27B checkpoint on approved
+`B:\QELM-Training\Brain\QIN_MODEL_STAGING\Qwen38Abliterated`.
+
+QIN's new code directly reads the model's real Q4_K/Q6_K tensors and
+executes its pretrained components without Ollama inference:
+- Complete 5,120→17,408→5,120 SwiGLU feedforward sublayer
+- Real 48-head Gated DeltaNet recurrence with convolution and state
+- Real gated 24-query/4-KV head full attention with 64-d partial RoPE
+- Input token-embedding lookup and multi-block decoder integration
+- Bounded direct real-weight SubBit fidelity/admission experiments
+- Optional **one-layer** FP16 CUDA cache, warm 1.84 ms measured
+- GGUF token-ID labels, including actual special-token numbering
+
+Both layer types passed CPU/CUDA numerical checks on the actual staged
+weights; the first four consecutive pretrained layers ran on the RTX 4080.
+The verified component results and the **failed post-hoc SubBit
+compression** tests are documented in
+[the native real-model engineering report](docs/QWEN38_NATIVE_REAL_EXECUTION_20261121.md).
+
+A **64-main-layer + output-head decoder candidate** is being numerically
+investigated, but **independent same-weight token/logit parity has not been
+established**. The current raw GGUF reader is research-grade, and a
+trained SubBit/Tripair improvement to Qwen's language quality has not
+yet been demonstrated. Do not describe existing synthetic virtual-weight
+scale as verified trained language-model capacity.
+
+Run with the existing staged model:
+
+```powershell
+cd N:\QIN
+py -3 -m pytest -q
+py -3 .\benchmarks\run_qwen35_delta_block.py
+py -3 .\benchmarks\run_qwen35_attention_block.py
+py -3 .\benchmarks\qwen38_four_block_probe.py
+```
+
+Only QIN source and result receipts are written. The original Ollama
+store, Brain, QSA, and staged GGUF checkpoints remain untouched.

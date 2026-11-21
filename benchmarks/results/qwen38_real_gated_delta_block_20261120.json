@@ -1,0 +1,31 @@
+{
+  "schema": "qin.qwen38_real_gated_delta_block.v1",
+  "model": "huihui_ai/Qwen3.8-abliterated:27b",
+  "architecture": "qwen35",
+  "layer": 0,
+  "true_staged_pretrained_gguf": true,
+  "qkv_and_convolution": true,
+  "delta_state_channels": [
+    48,
+    128,
+    128
+  ],
+  "rmsnorm_gated_projection": true,
+  "swiglu_ffn": true,
+  "stored_weights_modified": false,
+  "ollama_native_inference_used": false,
+  "reference_layer_activation_parity_verified": false,
+  "whole_model_text_generation": false,
+  "cpu_seconds_including_dequant_reads": 7.2314,
+  "cpu_output_norm": 108.48179626464844,
+  "cpu_state_norm": 0.7965540289878845,
+  "cpu_conv_norm": 107.2828598022461,
+  "cpu_finite": true,
+  "cuda_seconds_including_dequant_reads": 7.793,
+  "cuda_output_norm": 108.4817886352539,
+  "cuda_state_norm": 0.7965968251228333,
+  "cuda_conv_norm": 107.28284454345703,
+  "cuda_finite": true,
+  "cpu_cuda_relative_output_error": 3.5324245573065127e-07,
+  "cpu_cuda_relative_delta_state_error": 1.229807139679906e-06
+}

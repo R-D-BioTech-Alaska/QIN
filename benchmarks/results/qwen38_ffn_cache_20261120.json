@@ -1,0 +1,29 @@
+{
+  "model": "huihui_ai/Qwen3.8-abliterated:27b",
+  "sublayer": "layer0 post-attention RMSNorm + SwiGLU + residual",
+  "source_model_gguf_read_only": true,
+  "cache_only_layer0": true,
+  "dtype": "float16",
+  "cpu_streamed_fp32_reference_elapsed_s": 4.94788,
+  "gpu_cache_build_s_including_dequant_and_transfer": 5.04663,
+  "gpu_cached_warm_median_ms": 1.8419,
+  "gpu_cached_timings_ms": [
+    394.6575,
+    1.9309,
+    1.862,
+    1.8516,
+    1.8224,
+    1.8322,
+    1.8954,
+    1.8222,
+    1.7991
+  ],
+  "gpu_model_cached_weight_bytes": 534794240,
+  "gpu_free_bytes_before_cache": 15806234624,
+  "gpu_total_bytes": 17170956288,
+  "cpu_vs_gpu_cache_max_abs_error": 0.01871490478515625,
+  "cpu_vs_gpu_cache_relative_l2_error": 0.0002158412680728361,
+  "checkpoint_weight_modified": false,
+  "full_model_native_decoder": false,
+  "subbit_weights_used": false
+}

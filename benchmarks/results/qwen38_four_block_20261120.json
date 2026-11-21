@@ -1,0 +1,43 @@
+{
+  "schema": "qin.qwen38_four_block_real_pretrained.v1",
+  "model": "huihui_ai/Qwen3.8-abliterated:27b",
+  "device": "cuda",
+  "test_token_id": 151644,
+  "run": [
+    {
+      "index": 0,
+      "kind": "gated_deltanet",
+      "hidden_norm": 14.37202262878418,
+      "hidden_finite": true,
+      "elapsed_cumulative_sec": 7.9323
+    },
+    {
+      "index": 1,
+      "kind": "gated_deltanet",
+      "hidden_norm": 19.055978775024414,
+      "hidden_finite": true,
+      "elapsed_cumulative_sec": 16.3616
+    },
+    {
+      "index": 2,
+      "kind": "gated_deltanet",
+      "hidden_norm": 24.43113136291504,
+      "hidden_finite": true,
+      "elapsed_cumulative_sec": 24.6251
+    },
+    {
+      "index": 3,
+      "kind": "causal_attention",
+      "hidden_norm": 32.33778762817383,
+      "hidden_finite": true,
+      "elapsed_cumulative_sec": 32.2476
+    }
+  ],
+  "elapsed_seconds": 32.2548,
+  "all_model_weights_real": true,
+  "original_gguf_read_only": true,
+  "ollama_inference_used": false,
+  "full_64_block_model_completed": false,
+  "native_text_token_predicted": false,
+  "reference_model_parity": false
+}
