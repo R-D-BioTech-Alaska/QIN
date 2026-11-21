@@ -1,0 +1,405 @@
+{
+  "schema": "qin.mpo_rank_scaling.v1",
+  "all_synthetic": true,
+  "ranks": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "bits": [
+    8,
+    12,
+    16,
+    20
+  ],
+  "cuda_device": "NVIDIA GeForce RTX 4080",
+  "results": [
+    {
+      "bits": 8,
+      "rank": 1,
+      "virtual_coefficients": "65536",
+      "stored_scalars": 32,
+      "cpu_median_ms": 0.7186,
+      "cpu_samples_ms": [
+        0.7186,
+        0.7375,
+        0.7031,
+        0.7021,
+        0.7197
+      ],
+      "gpu_median_ms": 1.6257,
+      "gpu_samples_ms": [
+        1.6541,
+        1.6257,
+        1.6228,
+        1.8182,
+        1.6011
+      ],
+      "gpu_peak_allocated_bytes": 8528896,
+      "cpu_cuda_max_abs_error": 0.0
+    },
+    {
+      "bits": 8,
+      "rank": 2,
+      "virtual_coefficients": "65536",
+      "stored_scalars": 112,
+      "cpu_median_ms": 0.7825,
+      "cpu_samples_ms": [
+        0.8412,
+        0.7825,
+        0.7737,
+        0.7912,
+        0.7701
+      ],
+      "gpu_median_ms": 2.3849,
+      "gpu_samples_ms": [
+        2.3031,
+        2.7056,
+        2.4983,
+        2.3849,
+        2.3634
+      ],
+      "gpu_peak_allocated_bytes": 8535552,
+      "cpu_cuda_max_abs_error": 3.725290298461914e-08
+    },
+    {
+      "bits": 8,
+      "rank": 4,
+      "virtual_coefficients": "65536",
+      "stored_scalars": 416,
+      "cpu_median_ms": 0.8645,
+      "cpu_samples_ms": [
+        0.8363,
+        1.159,
+        0.8645,
+        0.8807,
+        0.8316
+      ],
+      "gpu_median_ms": 2.2587,
+      "gpu_samples_ms": [
+        2.2587,
+        2.2518,
+        2.2575,
+        2.5908,
+        2.3195
+      ],
+      "gpu_peak_allocated_bytes": 8543744,
+      "cpu_cuda_max_abs_error": 3.725290298461914e-08
+    },
+    {
+      "bits": 8,
+      "rank": 8,
+      "virtual_coefficients": "65536",
+      "stored_scalars": 1600,
+      "cpu_median_ms": 0.9662,
+      "cpu_samples_ms": [
+        1.0391,
+        1.3547,
+        0.9662,
+        0.9655,
+        0.928
+      ],
+      "gpu_median_ms": 2.3759,
+      "gpu_samples_ms": [
+        2.3198,
+        2.3148,
+        2.9218,
+        2.4386,
+        2.3759
+      ],
+      "gpu_peak_allocated_bytes": 8563712,
+      "cpu_cuda_max_abs_error": 2.9802322387695312e-08
+    },
+    {
+      "bits": 12,
+      "rank": 1,
+      "virtual_coefficients": "16777216",
+      "stored_scalars": 48,
+      "cpu_median_ms": 1.2973,
+      "cpu_samples_ms": [
+        1.2955,
+        1.3032,
+        1.3019,
+        1.2973,
+        1.2696
+      ],
+      "gpu_median_ms": 2.4902,
+      "gpu_samples_ms": [
+        2.5776,
+        2.53,
+        2.4586,
+        2.4568,
+        2.4902
+      ],
+      "gpu_peak_allocated_bytes": 8608768,
+      "cpu_cuda_max_abs_error": 0.0
+    },
+    {
+      "bits": 12,
+      "rank": 2,
+      "virtual_coefficients": "16777216",
+      "stored_scalars": 176,
+      "cpu_median_ms": 3.109,
+      "cpu_samples_ms": [
+        3.109,
+        3.1096,
+        3.6917,
+        2.9879,
+        2.9519
+      ],
+      "gpu_median_ms": 3.402,
+      "gpu_samples_ms": [
+        4.1349,
+        3.402,
+        3.3648,
+        3.3627,
+        3.7477
+      ],
+      "gpu_peak_allocated_bytes": 8706560,
+      "cpu_cuda_max_abs_error": 1.7881393432617188e-07
+    },
+    {
+      "bits": 12,
+      "rank": 4,
+      "virtual_coefficients": "16777216",
+      "stored_scalars": 672,
+      "cpu_median_ms": 5.1198,
+      "cpu_samples_ms": [
+        5.295,
+        5.0777,
+        5.2123,
+        5.1198,
+        4.9948
+      ],
+      "gpu_median_ms": 3.43,
+      "gpu_samples_ms": [
+        3.43,
+        3.348,
+        3.3192,
+        3.6068,
+        3.5515
+      ],
+      "gpu_peak_allocated_bytes": 8837632,
+      "cpu_cuda_max_abs_error": 1.7881393432617188e-07
+    },
+    {
+      "bits": 12,
+      "rank": 8,
+      "virtual_coefficients": "16777216",
+      "stored_scalars": 2624,
+      "cpu_median_ms": 7.3594,
+      "cpu_samples_ms": [
+        7.2223,
+        7.8163,
+        7.3594,
+        7.8324,
+        7.3454
+      ],
+      "gpu_median_ms": 3.4318,
+      "gpu_samples_ms": [
+        3.4318,
+        3.4089,
+        3.3823,
+        3.8255,
+        3.4323
+      ],
+      "gpu_peak_allocated_bytes": 9105408,
+      "cpu_cuda_max_abs_error": 3.5762786865234375e-07
+    },
+    {
+      "bits": 16,
+      "rank": 1,
+      "virtual_coefficients": "4294967296",
+      "stored_scalars": 64,
+      "cpu_median_ms": 7.7393,
+      "cpu_samples_ms": [
+        7.8847,
+        7.4614,
+        7.069,
+        7.7393,
+        7.8538
+      ],
+      "gpu_median_ms": 3.1987,
+      "gpu_samples_ms": [
+        3.1834,
+        3.136,
+        3.3655,
+        3.4945,
+        3.1987
+      ],
+      "gpu_peak_allocated_bytes": 9854976,
+      "cpu_cuda_max_abs_error": 1.1920928955078125e-07
+    },
+    {
+      "bits": 16,
+      "rank": 2,
+      "virtual_coefficients": "4294967296",
+      "stored_scalars": 240,
+      "cpu_median_ms": 26.6455,
+      "cpu_samples_ms": [
+        26.6455,
+        25.8097,
+        24.8595,
+        27.2447,
+        28.5753
+      ],
+      "gpu_median_ms": 4.5505,
+      "gpu_samples_ms": [
+        4.5505,
+        4.4768,
+        4.4622,
+        4.8469,
+        4.5921
+      ],
+      "gpu_peak_allocated_bytes": 11411968,
+      "cpu_cuda_max_abs_error": 1.6391277313232422e-07
+    },
+    {
+      "bits": 16,
+      "rank": 4,
+      "virtual_coefficients": "4294967296",
+      "stored_scalars": 928,
+      "cpu_median_ms": 36.2164,
+      "cpu_samples_ms": [
+        38.4538,
+        38.0554,
+        36.2164,
+        34.8297,
+        35.3978
+      ],
+      "gpu_median_ms": 4.5416,
+      "gpu_samples_ms": [
+        4.2906,
+        5.8418,
+        4.645,
+        4.5416,
+        4.4182
+      ],
+      "gpu_peak_allocated_bytes": 13509120,
+      "cpu_cuda_max_abs_error": 1.9371509552001953e-07
+    },
+    {
+      "bits": 16,
+      "rank": 8,
+      "virtual_coefficients": "4294967296",
+      "stored_scalars": 3648,
+      "cpu_median_ms": 42.0638,
+      "cpu_samples_ms": [
+        52.2661,
+        42.0638,
+        39.6141,
+        43.5942,
+        39.1823
+      ],
+      "gpu_median_ms": 4.6023,
+      "gpu_samples_ms": [
+        4.5779,
+        4.9265,
+        4.7834,
+        4.6023,
+        4.3776
+      ],
+      "gpu_peak_allocated_bytes": 17711104,
+      "cpu_cuda_max_abs_error": 8.940696716308594e-08
+    },
+    {
+      "bits": 20,
+      "rank": 1,
+      "virtual_coefficients": "1099511627776",
+      "stored_scalars": 80,
+      "cpu_median_ms": 31.0337,
+      "cpu_samples_ms": [
+        35.9189,
+        31.7315,
+        27.3718,
+        30.1146,
+        31.0337
+      ],
+      "gpu_median_ms": 4.0751,
+      "gpu_samples_ms": [
+        4.1589,
+        4.0751,
+        3.9746,
+        4.003,
+        4.4568
+      ],
+      "gpu_peak_allocated_bytes": 29763584,
+      "cpu_cuda_max_abs_error": 0.0
+    },
+    {
+      "bits": 20,
+      "rank": 2,
+      "virtual_coefficients": "1099511627776",
+      "stored_scalars": 304,
+      "cpu_median_ms": 273.1106,
+      "cpu_samples_ms": [
+        260.5384,
+        273.1106,
+        273.4906,
+        279.0202,
+        259.5328
+      ],
+      "gpu_median_ms": 5.3699,
+      "gpu_samples_ms": [
+        5.3699,
+        6.0025,
+        5.2118,
+        5.2461,
+        5.4609
+      ],
+      "gpu_peak_allocated_bytes": 54667776,
+      "cpu_cuda_max_abs_error": 1.6391277313232422e-07
+    },
+    {
+      "bits": 20,
+      "rank": 4,
+      "virtual_coefficients": "1099511627776",
+      "stored_scalars": 1184,
+      "cpu_median_ms": 363.4672,
+      "cpu_samples_ms": [
+        401.8379,
+        370.3559,
+        363.4672,
+        358.7505,
+        358.8191
+      ],
+      "gpu_median_ms": 5.4235,
+      "gpu_samples_ms": [
+        5.5183,
+        5.4235,
+        5.1901,
+        5.4566,
+        5.324
+      ],
+      "gpu_peak_allocated_bytes": 88222208,
+      "cpu_cuda_max_abs_error": 1.7136335372924805e-07
+    },
+    {
+      "bits": 20,
+      "rank": 8,
+      "virtual_coefficients": "1099511627776",
+      "stored_scalars": 4672,
+      "cpu_median_ms": 677.5261,
+      "cpu_samples_ms": [
+        669.4331,
+        677.5261,
+        716.5469,
+        701.864,
+        659.1304
+      ],
+      "gpu_median_ms": 6.1556,
+      "gpu_samples_ms": [
+        83.393,
+        50.0207,
+        5.9342,
+        5.9263,
+        6.1556
+      ],
+      "gpu_peak_allocated_bytes": 155340800,
+      "cpu_cuda_max_abs_error": 7.450580596923828e-08
+    }
+  ],
+  "no_dense_trillion_matrix": true,
+  "not_language_generation_benchmark": true
+}

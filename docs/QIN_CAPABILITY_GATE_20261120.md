@@ -165,3 +165,35 @@ The next meaningful experiment is training or distilling QIN-native
 structured MoE expert weights using real language losses, with independent
 held-out perplexity and tokens/sec controls. Arbitrary pretrained matrix
 patches should not be silently replaced by low-rank approximations.
+
+
+## GPU bond-rank scaling across the trillion-coefficient operator
+
+The rank-scaling benchmark exercised synthetic (not pretrained) full-rank
+bond-2/bond-4/bond-8 MPO cores at the same 20-site, 2^40 logical coefficient
+shape. The following RTX 4080 measurements are warm medians of five independent
+matvec timings at each rank:
+
+| MPO bond rank | Stored FP32 core values | GPU median | CPU median | CUDA peak allocated |
+|---:|---:|---:|---:|---:|
+| 1 | 80 | 4.0751 ms | 31.0337 ms | 29.8 MB |
+| 2 | 304 | 5.3699 ms | 273.1106 ms | 54.7 MB |
+| 4 | 1,184 | 5.4235 ms | 363.4672 ms | 88.2 MB |
+| 8 | 4,672 | 6.1556 ms | 677.5261 ms | 155.3 MB |
+
+All measured CPU/CUDA outputs passed a relative numerical parity gate of
+5e-4 or better. Peak allocated bytes are PyTorch process-level measurements,
+not model-wide resident-memory claims. These numbers support the RTX 4080
+execution potential of higher-bond structured operators, but do not
+establish model quality, SSD streaming efficiency, or tokens/sec.
+
+The complete method and 16 CPU/GPU combinations are in:
+- `benchmarks/rank_scaling_probe.py`
+- `benchmarks/results/rank_scaling_20261120.json`
+
+The overall admission conclusion is unchanged: there is a real performance
+benefit **when mathematical structure exists**, but arbitrary pretrained
+router patches in the measured Qwen3-MoE checkpoint did not meet fidelity
+and storage gates. The most valuable next gate is quality-preserving
+native structured training or real-activation distillation with
+source-disjoint language evaluation.
