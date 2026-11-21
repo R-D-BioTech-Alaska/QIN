@@ -1,0 +1,21 @@
+﻿{
+    "schema":  "qin.qwen38_staging_receipt.v1",
+    "status":  "complete",
+    "utc":  "2026-11-21T05:25:44.5540561Z",
+    "target_model":  "huihui_ai/Qwen3.8-abliterated:27b",
+    "destination":  "B:\\QELM-Training\\Brain\\QIN_MODEL_STAGING\\Qwen38Abliterated",
+    "files":  [
+                  {
+                      "file":  "sha256-6c2c13cef89238c3604d756b07b3ef5fafebbd61095feb8553ff449c95e4c1c6",
+                      "bytes":  16810714400,
+                      "sha256":  "6c2c13cef89238c3604d756b07b3ef5fafebbd61095feb8553ff449c95e4c1c6"
+                  },
+                  {
+                      "file":  "sha256-c9a09064683620bea3d3bfed5d4462e1a97a7d2fff7e5045d6862a0a85eeb5b5",
+                      "bytes":  931145888,
+                      "sha256":  "c9a09064683620bea3d3bfed5d4462e1a97a7d2fff7e5045d6862a0a85eeb5b5"
+                  }
+              ],
+    "original_model_preserved":  true,
+    "changed_other_repositories":  false
+}

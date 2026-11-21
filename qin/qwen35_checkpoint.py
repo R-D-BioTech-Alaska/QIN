@@ -5,7 +5,9 @@ QIN. Two exact sha256-named blobs are copied to an approved B: root by the
 owner-side helper script. QIN can inspect their GGUF tensor directories and
 stream independently selected matrix rows, without using Ollama inference.
 
-This does not implement the qwen35 full transformer/Gated DeltaNet decoder.
+This module checks checkpoint files only. The native qwen35 decoder and
+memory inference runtime are implemented separately; live runtime readiness
+is reported by the running server's /api/status endpoint.
 """
 from __future__ import annotations
 
@@ -114,8 +116,7 @@ def inspect_staging(
     if complete and not architecture_ok:reasons.append("NO_QWEN35_GGUF_IN_STAGING")
     if not complete and all(x["exists"] for x in files):reasons.append("GGUF_INTEGRITY_OR_COMPLETENESS_FAILED")
     if not verify_sha256:reasons.append("FULL_SHA256_NOT_REQUESTED")
-    if staged:
-        reasons.append("NATIVE_64_LAYER_QWEN35_DECODER_NOT_YET_IMPLEMENTED")
+    reasons.append("LIVE_RUNTIME_READINESS_NOT_CHECKED")
     return {
         "model":MODEL_ID,
         "staging_directory":str(root),
@@ -126,11 +127,17 @@ def inspect_staging(
         "full_blob_hashes_verified":verify_sha256 and all(x["hash_verified"] for x in files),
         "expected_architecture_present":architecture_ok,
         "declared_total_tensor_elements":logical_parameters,
-        "full_qwen35_decoder_ready":False,
-        "language_generation_ready":False,
+        "inspection_scope":"checkpoint_files_only",
+        "full_qwen35_decoder_implemented":True,
+        "memory_inference_implemented":True,
+        "full_qwen35_decoder_ready":None,
+        "language_generation_ready":None,
+        "live_runtime_checked":False,
+        "live_runtime_ready":None,
+        "live_status_url":"http://127.0.0.1:8261/api/status",
         "expected_format":"GGUF v3 Q4_K_M mix (actual per-tensor types checked at read)",
         "no_model_data_modified":True,
-        "next_native_gate":"tensor catalog + pretrained matrix-row execution",
+        "next_native_gate":"live runtime status at /api/status",
         "reasons":reasons,
     }
 
@@ -153,3 +160,4 @@ def indexed_weight_matrices(directory: str | Path = STAGING_ROOT, *, limit=80):
                 })
                 if len(found)>=limit:return found
     return found
+

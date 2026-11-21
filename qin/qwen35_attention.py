@@ -4,8 +4,7 @@ Implements the 16 full-attention qwen35 layers with interleaved Q/output
 gating, Q/K RMSNorm, partial RoPE on 64 dimensions, GQA, causal key/value
 cache, attention output projection, residual, and real pretrained SwiGLU.
 
-Candidate decoder component; independent llama.cpp layer-activation parity
-and complete 64-layer token generation are NOT yet established.
+The shared runtime retains the KV state and weight cache between tokens.
 """
 from __future__ import annotations
 from dataclasses import dataclass
@@ -13,6 +12,7 @@ import math
 from pathlib import Path
 
 from .gguf_native import GGUFWeightError
+from .validation import require_finite
 from .qwen35_ffn import Qwen35NativeFFN,qwen35_rmsnorm,MODEL_WIDTH,RMS_EPS
 from .qwen35_checkpoint import STAGING_ROOT,EXPECTED_BLOB_DIGESTS
 from .qwen35_topology import Qwen35Topology
@@ -66,8 +66,8 @@ class Qwen35AttentionCache:
             raise GGUFWeightError("QIN attention context allocation cap exceeded")
         if str(self.keys.device)!=str(device) or str(self.values.device)!=str(device):
             raise GGUFWeightError("attention KV cache device mismatch")
-        if not bool(torch.isfinite(self.keys).all()) or not bool(torch.isfinite(self.values).all()):
-            raise GGUFWeightError("nonfinite attention cache")
+        require_finite(self.keys, "nonfinite attention cache")
+        require_finite(self.values, "nonfinite attention cache")
 
 def gqa_attention_step(q,k,v,gate,cache):
     """Causal GQA at the current token, with optional past KV cache."""
@@ -103,6 +103,8 @@ class Qwen35NativeAttentionBlock:
         spec=self.gguf.tensors.get(name)
         if spec is None or spec.dims!=(size,) or spec.ggml_type!=0:
             raise GGUFWeightError("missing Qwen35 real FP32 norm vector "+name)
+        if self.model.weight_memory is not None:
+            return self.model.weight_memory.tensor(name,device=device)
         raw=self.gguf._read(self.gguf.data_start+spec.offset,size*4)
         return torch.from_numpy(
             np.frombuffer(raw,dtype="<f4").copy()
@@ -113,8 +115,9 @@ class Qwen35NativeAttentionBlock:
         if self.topology.block_kind(layer)!="causal_attention":
             raise GGUFWeightError("Qwen35 attention called on non-attention block")
         x=torch.as_tensor(hidden,dtype=torch.float32,device=device)
-        if x.shape!=(MODEL_WIDTH,) or not bool(torch.isfinite(x).all()):
+        if x.shape!=(MODEL_WIDTH,):
             raise GGUFWeightError("Qwen35 attention expects finite width-5120 vector")
+        require_finite(x, "Qwen35 attention expects finite width-5120 vector")
         cache.validate(x.device)
         root=f"blk.{layer}."
         norm=self._vector(root+"attn_norm.weight",MODEL_WIDTH,device)
@@ -134,10 +137,10 @@ class Qwen35NativeAttentionBlock:
         context,newcache=gqa_attention_step(q,k,v,gate,cache)
         z=self.model.projection(root+"attn_output.weight",context.reshape(-1),device=device)
         output=x+z
-        if not bool(torch.isfinite(output).all()):
-            raise GGUFWeightError("nonfinite real pretrained full attention")
+        require_finite(output, "nonfinite real pretrained full attention")
         return output,newcache
 
     def forward_step(self,hidden,cache,layer=3,*,device="cpu"):
         attention_out,updated=self.attention_step(hidden,cache,layer,device=device)
         return self.model.forward(attention_out,layer,device=device),updated
+

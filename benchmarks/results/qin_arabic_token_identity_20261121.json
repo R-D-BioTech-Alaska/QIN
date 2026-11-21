@@ -1,0 +1,98 @@
+{
+  "schema": "qin.arabic_reference_token_identity.v1",
+  "utc": "2026-11-21T08:38:53.349462+00:00",
+  "model": "huihui_ai/Qwen3.8-abliterated:27b",
+  "first_byte_divergence": 6,
+  "positions": [
+    {
+      "position": 1,
+      "qin_token_id": 30350,
+      "qin_raw_hex": "d8a7d984",
+      "ollama_label": "\u0627\u0644",
+      "same_utf8_bytes": true
+    },
+    {
+      "position": 2,
+      "qin_token_id": 148461,
+      "qin_raw_hex": "d8b9d8a9",
+      "ollama_label": "\u0639\u0629",
+      "same_utf8_bytes": true
+    },
+    {
+      "position": 3,
+      "qin_token_id": 66459,
+      "qin_raw_hex": "d88c",
+      "ollama_label": "\u060c",
+      "same_utf8_bytes": true
+    },
+    {
+      "position": 4,
+      "qin_token_id": 172006,
+      "qin_raw_hex": "20d988d987d98a",
+      "ollama_label": " \u0648\u0647\u064a",
+      "same_utf8_bytes": true
+    },
+    {
+      "position": 5,
+      "qin_token_id": 189594,
+      "qin_raw_hex": "20d982d8b1d8a7d8a1d8a9",
+      "ollama_label": " \u0642\u0631\u0627\u0621\u0629",
+      "same_utf8_bytes": true
+    },
+    {
+      "position": 6,
+      "qin_token_id": 182191,
+      "qin_raw_hex": "20d8a7d984d983d8aad8a7d8a8",
+      "ollama_label": "\u064c",
+      "same_utf8_bytes": false
+    }
+  ],
+  "sixth_alternatives": [
+    {
+      "rank": 1,
+      "api_label": "\u064c",
+      "api_logprob": -2.6571125984191895,
+      "GGUF_ids_matching_label_bytes": [
+        154876
+      ]
+    },
+    {
+      "rank": 2,
+      "api_label": " \u0627\u0644\u0643\u062a\u0627\u0628",
+      "api_logprob": -2.679588556289673,
+      "GGUF_ids_matching_label_bytes": [
+        182191
+      ]
+    },
+    {
+      "rank": 3,
+      "api_label": " \u0643\u062a\u0627\u0628",
+      "api_logprob": -2.6878788471221924,
+      "GGUF_ids_matching_label_bytes": [
+        175334
+      ]
+    },
+    {
+      "rank": 4,
+      "api_label": " \u0627\u0644\u0643\u062a\u0628",
+      "api_logprob": -2.7498908042907715,
+      "GGUF_ids_matching_label_bytes": [
+        209509
+      ]
+    },
+    {
+      "rank": 5,
+      "api_label": " \u0645\u0627",
+      "api_logprob": -3.06081223487854,
+      "GGUF_ids_matching_label_bytes": [
+        155025
+      ]
+    }
+  ],
+  "qin_sixth_id": 182191,
+  "qin_sixth_in_gguf_by_bytes": [
+    182191
+  ],
+  "sixth_reference_top2_margin": 0.0224759578704834,
+  "limitation": "Reference API text alone does not establish its raw token ID; the GGUF byte lookup is a conditional mapping."
+}

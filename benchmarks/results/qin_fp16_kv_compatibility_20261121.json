@@ -1,0 +1,1536 @@
+{
+  "schema": "qin.fp16_kv_compatibility.v1",
+  "status": "complete",
+  "started_utc": "2026-11-21T09:09:01.202375+00:00",
+  "model": "huihui_ai/Qwen3.8-abliterated:27b",
+  "parameters": {
+    "output": "qin_fp16_kv_compatibility_20261121.json",
+    "pinned_host_gib": 12,
+    "max_seconds": 600
+  },
+  "benchmark_sha256": "56560d374d0ef035eeccfad6be8e806e944026d4bdb4fff47924219d01f68ab3",
+  "preserved_fp32_receipt_sha256": "2c63c1dd9edd8e26229859bb8e74fccdcc7e58e3fccc6473d718663defe8fda4",
+  "reference_receipt_sha256": "2069476478733d2cd0640d40e3ac694effafe845c5e96a1ca1dd272e82fb6923",
+  "only_arithmetic_change": "FP32->FP16->FP32 K after RoPE and V at attention cache insertion",
+  "reference_cache_type_observed": false,
+  "precision_hypothesis": {
+    "llama_commit": "39febd2adb947b70da35e95f9351b3bf58ad170a",
+    "source": "src/llama-context.cpp: default type_k/type_v are F16",
+    "runner_evidence": "placement receipt has no explicit cache-type flags; actual cache type is unobserved"
+  },
+  "production_math_modified": false,
+  "ollama_called": false,
+  "trained_artifact_attached": false,
+  "full_reference_acceptance_passed": false,
+  "declared_checkpoint_sha256": "6c2c13cef89238c3604d756b07b3ef5fafebbd61095feb8553ff449c95e4c1c6",
+  "full_checkpoint_sha256_recomputed": false,
+  "budgets": {
+    "host_bytes": 25769803776,
+    "gpu_bytes": 6442450944,
+    "pinned_host_bytes": 12884901888,
+    "workspace_bytes": 268435456
+  },
+  "source_before": {
+    "qin_source_sha256": {
+      "qin\\__init__.py": "c04c4edf2a2d6e8023199a85f87304a63c1eaa470955a6dee1ce6e18e8a5e74a",
+      "qin\\__main__.py": "cf7390a2508a0fcad4777a4a629fc5212ab655cb45845975995f835676a834e3",
+      "qin\\admission.py": "d5888c5917bc263044d0b16cb6d75d4facc93494f7c28d6d4c28d3a8bec0b949",
+      "qin\\cli.py": "1f2109b1537f3dda6a38470cad46122ecc01698d1c1369113d168c210e765d49",
+      "qin\\device_memory.py": "87527bcc169a2c8e29f0ddaaf501ec1fc7d9a9db6e5d2f80a85fd1e127dba6c3",
+      "qin\\gguf_cuda.py": "fcb39c171c1a8926bca937ce38a195880628144ca880a3b07443cb3c36ea2691",
+      "qin\\gguf_index.py": "bb393fc629139e34c8490f762efdb9e3253288afbbc396da00c64d625a6963ac",
+      "qin\\gguf_matrix.py": "aaff91d477982f47c1238a18250642b91670981c30da3818cdf8a127b89d3d19",
+      "qin\\gguf_native.py": "8a4ece3110aab8d765aea249b591ccac47e63239a5512f0353c6a46704187782",
+      "qin\\gguf_token_labels.py": "ed8cef9689938dcab49f08880d765f9b24165e1eec5bc95f0c16020fe2de3e81",
+      "qin\\gguf_tokenizer.py": "938c580c915d26a8199f875ee4118d9eb627c8faaf718e8a5257f3613833c881",
+      "qin\\gguf_tokenizer_index.py": "e32274799d7683bef60c8f470267235962b6900316fac998986f116f88621067",
+      "qin\\gguf_torch.py": "6bd0408f1ace766efc338c091b49a3130527a0350712da7a16035a80ca97548c",
+      "qin\\learned_projection.py": "920427a3c6c7a32f285ac9d6941e3228aceecb96594c9ae932dccb6ce3fbf34f",
+      "qin\\lexical_subbit.py": "3de3ca258cc32e26e382405bbcebea6891d01ee9976917bdbcfad76bac3b53cd",
+      "qin\\model_catalog.py": "1aa8ca89618472782a552195311890dca93b2fcc2a53a8a2641711fc9ce56fe7",
+      "qin\\qwen35_attention.py": "a09ee29ad88cee8e21fb37ce9dfb7f5d8b6189344ff0e9fba4ca4e2aeb63abf9",
+      "qin\\qwen35_checkpoint.py": "8dba5d8db0ee9e13763776d3b09ba6dfc2fdf18a2d9bbc4b2065b43aafabf4b8",
+      "qin\\qwen35_delta.py": "a10e1ab470f7c21b393ff83ad0c225f516fa1016be722e83d1d7f059debc62ea",
+      "qin\\qwen35_ffn.py": "742674cfd6bd753e2623fa61e5273eecb6189ad3b3f87859a8c6bb4be575ad9f",
+      "qin\\qwen35_ffn_cache.py": "0bdbd26863084028ce1e768371c5649a99a1f1e3a5291a7768c0787f5e76d133",
+      "qin\\qwen35_native_probe.py": "e0d97916934facfb31a7833f35e9dc91e59a52406df02af556ddbda239a9113b",
+      "qin\\qwen35_text_decoder.py": "7d6ccbefd17c78179696572f2688eea05113f9f89a9534dce8bb13cadd15b859",
+      "qin\\qwen35_topology.py": "98c02457266d3715223b9656a721997e89a6575b4b16af7715d9df5fcd3f00ab",
+      "qin\\qwen38_reference.py": "83fc7ff74f6936be9f01f114b6113d61c6492b5b7c3f8d1ae181f9a201160bdd",
+      "qin\\recursive_subbit.py": "3991ffe6d17d225364cd833dfdfb4f2a234699673068351793ff188bcf10f192",
+      "qin\\runtime.py": "bd96ceda8a77da78cdbbfcfa7aa29f6b96eda93ddf9607ec6f3e32bc60126faf",
+      "qin\\server.py": "12b2e6d0ac0da4f9068eefdafd76719a0554299de32da6b4e1d2a930e888c68e",
+      "qin\\structured_moe.py": "7921352e52ec52c45c05f3477248bfc714a65d200185f1aeddadef096de46063",
+      "qin\\subbit.py": "4574057c8dbfbf2b7cf34951d3f1e7634f13c45d2324b3544f82c4f812e70652",
+      "qin\\tripair.py": "d52a34c4b46feb037027f9c51cf7b0fe845d1d5d1fc85e05e47686e3d0f2c7d2",
+      "qin\\validation.py": "60a75f5b66663af83e04492733bae4c7ee14e4326c3284784fa3f3651b9db647",
+      "qin\\weight_memory.py": "9a279e6c52e678074b20c4d113c20ef42373390d62c4ef19a28105df5dd66320"
+    },
+    "trained_artifact_sha256": "fa1915e14b8326c1967853bf8b0bbfade096370dd857ab1dc7b995c2c4de0d44",
+    "checkpoint_identity": {
+      "size_bytes": 16810714400,
+      "mtime_ns": 1793849725911920700,
+      "device": 1491965149,
+      "inode": 1125899908750800
+    },
+    "comparison_receipt_sha256": {
+      "qin_arabic_native_sixth_logits_20261121.json": "2c63c1dd9edd8e26229859bb8e74fccdcc7e58e3fccc6473d718663defe8fda4",
+      "nonspec_reference_20261121.json": "2069476478733d2cd0640d40e3ac694effafe845c5e96a1ca1dd272e82fb6923"
+    }
+  },
+  "nvml_before_runtime": {
+    "source": "nvml_device_global",
+    "gpu_uuid": "GPU-1b70f6a8-a9c7-bfab-84aa-316640513d45",
+    "total_bytes": 17171480576,
+    "free_bytes": 15587426304,
+    "used_bytes": 1584054272,
+    "driver_model": "WDDM",
+    "query_seconds": 5.3999945521354675e-05,
+    "is_reservation": false
+  },
+  "runtime_initialization_seconds": 17.321007300168276,
+  "rounding_wrapper": {
+    "calls": 96,
+    "k_elements": 98304,
+    "v_elements": 98304,
+    "restored": true
+  },
+  "sixth_token": {
+    "prefix": [
+      151644,
+      30350,
+      148461,
+      66459,
+      172006,
+      189594
+    ],
+    "timing": [
+      {
+        "position": 0,
+        "token_id": 151644,
+        "seconds": 23.818788399919868
+      },
+      {
+        "position": 1,
+        "token_id": 30350,
+        "seconds": 1.972117500146851
+      },
+      {
+        "position": 2,
+        "token_id": 148461,
+        "seconds": 1.874270300148055
+      },
+      {
+        "position": 3,
+        "token_id": 66459,
+        "seconds": 1.8672824001405388
+      },
+      {
+        "position": 4,
+        "token_id": 172006,
+        "seconds": 1.8962304000742733
+      },
+      {
+        "position": 5,
+        "token_id": 189594,
+        "seconds": 3.059889500029385
+      }
+    ],
+    "nvml_after_steps": [
+      {
+        "source": "nvml_device_global",
+        "gpu_uuid": "GPU-1b70f6a8-a9c7-bfab-84aa-316640513d45",
+        "total_bytes": 17171480576,
+        "free_bytes": 8269103104,
+        "used_bytes": 8902377472,
+        "driver_model": "WDDM",
+        "query_seconds": 5.439994856715202e-05,
+        "is_reservation": false
+      },
+      {
+        "source": "nvml_device_global",
+        "gpu_uuid": "GPU-1b70f6a8-a9c7-bfab-84aa-316640513d45",
+        "total_bytes": 17171480576,
+        "free_bytes": 8267005952,
+        "used_bytes": 8904474624,
+        "driver_model": "WDDM",
+        "query_seconds": 5.75000885874033e-05,
+        "is_reservation": false
+      },
+      {
+        "source": "nvml_device_global",
+        "gpu_uuid": "GPU-1b70f6a8-a9c7-bfab-84aa-316640513d45",
+        "total_bytes": 17171480576,
+        "free_bytes": 8267005952,
+        "used_bytes": 8904474624,
+        "driver_model": "WDDM",
+        "query_seconds": 5.08998055011034e-05,
+        "is_reservation": false
+      },
+      {
+        "source": "nvml_device_global",
+        "gpu_uuid": "GPU-1b70f6a8-a9c7-bfab-84aa-316640513d45",
+        "total_bytes": 17171480576,
+        "free_bytes": 8267005952,
+        "used_bytes": 8904474624,
+        "driver_model": "WDDM",
+        "query_seconds": 4.8900023102760315e-05,
+        "is_reservation": false
+      },
+      {
+        "source": "nvml_device_global",
+        "gpu_uuid": "GPU-1b70f6a8-a9c7-bfab-84aa-316640513d45",
+        "total_bytes": 17171480576,
+        "free_bytes": 8267005952,
+        "used_bytes": 8904474624,
+        "driver_model": "WDDM",
+        "query_seconds": 5.8300094678997993e-05,
+        "is_reservation": false
+      },
+      {
+        "source": "nvml_device_global",
+        "gpu_uuid": "GPU-1b70f6a8-a9c7-bfab-84aa-316640513d45",
+        "total_bytes": 17171480576,
+        "free_bytes": 7998570496,
+        "used_bytes": 9172910080,
+        "driver_model": "WDDM",
+        "query_seconds": 5.070003680884838e-05,
+        "is_reservation": false
+      }
+    ],
+    "memory_before": {
+      "projections": 0,
+      "row_requests": 0,
+      "small_tensor_requests": 0,
+      "source_fetches": 0,
+      "source_fetch_bytes": 0,
+      "host_hits": 0,
+      "host_misses": 0,
+      "gpu_hits": 0,
+      "gpu_misses": 0,
+      "host_admission_rejections": 0,
+      "gpu_admission_rejections": 0,
+      "host_to_device_bytes": 0,
+      "host_low_memory_rejections": 0,
+      "pinned_host_allocation_failures": 0,
+      "physical_gpu_queries": 1,
+      "decoded_elements": 0,
+      "fused_projections": 0,
+      "fused_rows": 0,
+      "peak_staging_bytes": 0,
+      "peak_decode_workspace_estimate": 0,
+      "checkpoint_path": "B:\\QELM-Training\\Brain\\QIN_MODEL_STAGING\\Qwen38Abliterated\\sha256-6c2c13cef89238c3604d756b07b3ef5fafebbd61095feb8553ff449c95e4c1c6",
+      "checkpoint_size_bytes": 16810714400,
+      "checkpoint_mtime_ns": 1793849725911920700,
+      "device": "cuda:0",
+      "host_budget_bytes": 25769803776,
+      "gpu_budget_bytes": 6442450944,
+      "workspace_budget_bytes": 268435456,
+      "host_free_reserve_bytes": 2147483648,
+      "host_resident_bytes": 0,
+      "gpu_resident_bytes": 0,
+      "pinned_host_budget_bytes": 12884901888,
+      "pinned_host_resident_bytes": 0,
+      "pinned_host_resident_tensors": 0,
+      "pinned_host_note": null,
+      "physical_gpu_memory": {
+        "source": "nvml_device_global",
+        "gpu_uuid": "GPU-1b70f6a8-a9c7-bfab-84aa-316640513d45",
+        "total_bytes": 17171480576,
+        "free_bytes": 15367962624,
+        "used_bytes": 1803517952,
+        "driver_model": "WDDM",
+        "query_seconds": 2.7999980375170708e-05,
+        "is_reservation": false,
+        "available_bound_bytes": 15367962624,
+        "observation_age_seconds": 5.922000000020489,
+        "note": null,
+        "policy": "startup_token_and_admission_observations_not_reservations"
+      },
+      "host_resident_tensors": 0,
+      "gpu_resident_tensors": 0,
+      "policy": "fixed_admission_nonpolluting_misses",
+      "packed_weights_preserved": true,
+      "source_counter_is_physical_disk_io": false,
+      "closed": false,
+      "kernel_backend": "qin_nvrtc_packed_q4k_q6k_fp32",
+      "backend_note": null
+    },
+    "memory_after": {
+      "projections": 2977,
+      "row_requests": 6,
+      "small_tensor_requests": 2113,
+      "source_fetches": 856,
+      "source_fetch_bytes": 15821261696,
+      "host_hits": 1910,
+      "host_misses": 850,
+      "gpu_hits": 2330,
+      "gpu_misses": 2760,
+      "host_admission_rejections": 0,
+      "gpu_admission_rejections": 2294,
+      "host_to_device_bytes": 57500407296,
+      "host_low_memory_rejections": 0,
+      "pinned_host_allocation_failures": 0,
+      "physical_gpu_queries": 473,
+      "decoded_elements": 15878144,
+      "fused_projections": 2977,
+      "fused_rows": 23672320,
+      "peak_staging_bytes": 268178400,
+      "peak_decode_workspace_estimate": 268433808,
+      "checkpoint_path": "B:\\QELM-Training\\Brain\\QIN_MODEL_STAGING\\Qwen38Abliterated\\sha256-6c2c13cef89238c3604d756b07b3ef5fafebbd61095feb8553ff449c95e4c1c6",
+      "checkpoint_size_bytes": 16810714400,
+      "checkpoint_mtime_ns": 1793849725911920700,
+      "device": "cuda:0",
+      "host_budget_bytes": 25769803776,
+      "gpu_budget_bytes": 6442450944,
+      "workspace_budget_bytes": 268435456,
+      "host_free_reserve_bytes": 2147483648,
+      "host_resident_bytes": 15821244416,
+      "gpu_resident_bytes": 6442450816,
+      "pinned_host_budget_bytes": 12884901888,
+      "pinned_host_resident_bytes": 9378793600,
+      "pinned_host_resident_tensors": 384,
+      "pinned_host_note": null,
+      "physical_gpu_memory": {
+        "source": "nvml_device_global",
+        "gpu_uuid": "GPU-1b70f6a8-a9c7-bfab-84aa-316640513d45",
+        "total_bytes": 17171480576,
+        "free_bytes": 8267005952,
+        "used_bytes": 8904474624,
+        "driver_model": "WDDM",
+        "query_seconds": 2.9199989512562752e-05,
+        "is_reservation": false,
+        "available_bound_bytes": 8267005952,
+        "observation_age_seconds": 3.1090000001713634,
+        "note": null,
+        "policy": "startup_token_and_admission_observations_not_reservations"
+      },
+      "host_resident_tensors": 850,
+      "gpu_resident_tensors": 466,
+      "policy": "fixed_admission_nonpolluting_misses",
+      "packed_weights_preserved": true,
+      "source_counter_is_physical_disk_io": false,
+      "closed": false,
+      "kernel_backend": "qin_nvrtc_packed_q4k_q6k_fp32",
+      "backend_note": null
+    },
+    "comparison": {
+      "fp32_top20": [
+        {
+          "rank": 1,
+          "id": 182191,
+          "text": " \u0627\u0644\u0643\u062a\u0627\u0628",
+          "logit": 14.555649757385254,
+          "logprob": -2.557019971104307
+        },
+        {
+          "rank": 2,
+          "id": 175334,
+          "text": " \u0643\u062a\u0627\u0628",
+          "logit": 14.453203201293945,
+          "logprob": -2.6594665271956157
+        },
+        {
+          "rank": 3,
+          "id": 154876,
+          "text": "\u064c",
+          "logit": 14.445260047912598,
+          "logprob": -2.6674096805769634
+        },
+        {
+          "rank": 4,
+          "id": 209509,
+          "text": " \u0627\u0644\u0643\u062a\u0628",
+          "logit": 14.183956146240234,
+          "logprob": -2.9287135822493267
+        },
+        {
+          "rank": 5,
+          "id": 182146,
+          "text": " \u0627\u0644\u0642\u0631\u0622\u0646",
+          "logit": 14.125020027160645,
+          "logprob": -2.9876497013289165
+        },
+        {
+          "rank": 6,
+          "id": 155025,
+          "text": " \u0645\u0627",
+          "logit": 14.11709213256836,
+          "logprob": -2.9955775959212017
+        },
+        {
+          "rank": 7,
+          "id": 74631,
+          "text": " \u0641\u064a",
+          "logit": 13.552597045898438,
+          "logprob": -3.5600726825911235
+        },
+        {
+          "rank": 8,
+          "id": 148950,
+          "text": " \u0645\u062a",
+          "logit": 13.53997802734375,
+          "logprob": -3.572691701145811
+        },
+        {
+          "rank": 9,
+          "id": 185840,
+          "text": " \u0643\u062a\u0628",
+          "logit": 13.019231796264648,
+          "logprob": -4.093437932224912
+        },
+        {
+          "rank": 10,
+          "id": 22639,
+          "text": " \u0645",
+          "logit": 12.880414009094238,
+          "logprob": -4.232255719395322
+        },
+        {
+          "rank": 11,
+          "id": 62422,
+          "text": "\u064f",
+          "logit": 12.70254135131836,
+          "logprob": -4.410128377171201
+        },
+        {
+          "rank": 12,
+          "id": 149805,
+          "text": " \u0627\u0644\u0645\u062a",
+          "logit": 12.699847221374512,
+          "logprob": -4.412822507115049
+        },
+        {
+          "rank": 13,
+          "id": 185076,
+          "text": " \u0627\u0644\u0646\u0635",
+          "logit": 12.667661666870117,
+          "logprob": -4.445008061619443
+        },
+        {
+          "rank": 14,
+          "id": 155114,
+          "text": " \u063a\u064a\u0631",
+          "logit": 12.609837532043457,
+          "logprob": -4.5028321964461036
+        },
+        {
+          "rank": 15,
+          "id": 169936,
+          "text": " \u0644\u0627",
+          "logit": 12.581493377685547,
+          "logprob": -4.531176350804014
+        },
+        {
+          "rank": 16,
+          "id": 48556,
+          "text": " \u0646",
+          "logit": 12.523475646972656,
+          "logprob": -4.589194081516904
+        },
+        {
+          "rank": 17,
+          "id": 148400,
+          "text": " \u0627\u0644\u0646",
+          "logit": 12.408210754394531,
+          "logprob": -4.704458974095029
+        },
+        {
+          "rank": 18,
+          "id": 148455,
+          "text": " \u0627\u0644\u0641",
+          "logit": 12.309965133666992,
+          "logprob": -4.802704594822568
+        },
+        {
+          "rank": 19,
+          "id": 51686,
+          "text": " \u0627\u0644\u0645",
+          "logit": 11.950679779052734,
+          "logprob": -5.161989949436826
+        },
+        {
+          "rank": 20,
+          "id": 159041,
+          "text": " \u0623\u0648",
+          "logit": 11.924835205078125,
+          "logprob": -5.187834523411436
+        }
+      ],
+      "reference_top20": [
+        {
+          "rank": 1,
+          "id": 154876,
+          "text": "\u064c",
+          "bytes_hex": "d98c",
+          "logprob": -2.6571125984191895
+        },
+        {
+          "rank": 2,
+          "id": 182191,
+          "text": " \u0627\u0644\u0643\u062a\u0627\u0628",
+          "bytes_hex": "20d8a7d984d983d8aad8a7d8a8",
+          "logprob": -2.679588556289673
+        },
+        {
+          "rank": 3,
+          "id": 175334,
+          "text": " \u0643\u062a\u0627\u0628",
+          "bytes_hex": "20d983d8aad8a7d8a8",
+          "logprob": -2.6878788471221924
+        },
+        {
+          "rank": 4,
+          "id": 209509,
+          "text": " \u0627\u0644\u0643\u062a\u0628",
+          "bytes_hex": "20d8a7d984d983d8aad8a8",
+          "logprob": -2.7498908042907715
+        },
+        {
+          "rank": 5,
+          "id": 155025,
+          "text": " \u0645\u0627",
+          "bytes_hex": "20d985d8a7",
+          "logprob": -3.06081223487854
+        },
+        {
+          "rank": 6,
+          "id": 182146,
+          "text": " \u0627\u0644\u0642\u0631\u0622\u0646",
+          "bytes_hex": "20d8a7d984d982d8b1d8a2d986",
+          "logprob": -3.37798810005188
+        },
+        {
+          "rank": 7,
+          "id": 148950,
+          "text": " \u0645\u062a",
+          "bytes_hex": "20d985d8aa",
+          "logprob": -3.3887572288513184
+        },
+        {
+          "rank": 8,
+          "id": 74631,
+          "text": " \u0641\u064a",
+          "bytes_hex": "20d981d98a",
+          "logprob": -3.7115044593811035
+        },
+        {
+          "rank": 9,
+          "id": 185840,
+          "text": " \u0643\u062a\u0628",
+          "bytes_hex": "20d983d8aad8a8",
+          "logprob": -3.930201768875122
+        },
+        {
+          "rank": 10,
+          "id": 22639,
+          "text": " \u0645",
+          "bytes_hex": "20d985",
+          "logprob": -4.202966213226318
+        },
+        {
+          "rank": 11,
+          "id": 48556,
+          "text": " \u0646",
+          "bytes_hex": "20d986",
+          "logprob": -4.237358570098877
+        },
+        {
+          "rank": 12,
+          "id": 155114,
+          "text": " \u063a\u064a\u0631",
+          "bytes_hex": "20d8bad98ad8b1",
+          "logprob": -4.311025142669678
+        },
+        {
+          "rank": 13,
+          "id": 185076,
+          "text": " \u0627\u0644\u0646\u0635",
+          "bytes_hex": "20d8a7d984d986d8b5",
+          "logprob": -4.326510906219482
+        },
+        {
+          "rank": 14,
+          "id": 62422,
+          "text": "\u064f",
+          "bytes_hex": "d98f",
+          "logprob": -4.432479381561279
+        },
+        {
+          "rank": 15,
+          "id": 169936,
+          "text": " \u0644\u0627",
+          "bytes_hex": "20d984d8a7",
+          "logprob": -4.456216335296631
+        },
+        {
+          "rank": 16,
+          "id": 148400,
+          "text": " \u0627\u0644\u0646",
+          "bytes_hex": "20d8a7d984d986",
+          "logprob": -4.462308406829834
+        },
+        {
+          "rank": 17,
+          "id": 149805,
+          "text": " \u0627\u0644\u0645\u062a",
+          "bytes_hex": "20d8a7d984d985d8aa",
+          "logprob": -4.471511363983154
+        },
+        {
+          "rank": 18,
+          "id": 148455,
+          "text": " \u0627\u0644\u0641",
+          "bytes_hex": "20d8a7d984d981",
+          "logprob": -4.919888973236084
+        },
+        {
+          "rank": 19,
+          "id": 199812,
+          "text": " \u0648\u0627\u0633\u0639\u0629",
+          "bytes_hex": "20d988d8a7d8b3d8b9d8a9",
+          "logprob": -4.963063716888428
+        },
+        {
+          "rank": 20,
+          "id": 159623,
+          "text": " \u0630\u0627\u062a",
+          "bytes_hex": "20d8b0d8a7d8aa",
+          "logprob": -5.013436794281006
+        }
+      ],
+      "fp16_kv_top20": [
+        {
+          "rank": 1,
+          "id": 182191,
+          "text": " \u0627\u0644\u0643\u062a\u0627\u0628",
+          "bytes_hex": "20d8a7d984d983d8aad8a7d8a8",
+          "logit": 14.555760383605957,
+          "logprob": -2.556889342736183
+        },
+        {
+          "rank": 2,
+          "id": 175334,
+          "text": " \u0643\u062a\u0627\u0628",
+          "bytes_hex": "20d983d8aad8a7d8a8",
+          "logit": 14.453245162963867,
+          "logprob": -2.659404563378273
+        },
+        {
+          "rank": 3,
+          "id": 154876,
+          "text": "\u064c",
+          "bytes_hex": "d98c",
+          "logit": 14.445201873779297,
+          "logprob": -2.667447852562843
+        },
+        {
+          "rank": 4,
+          "id": 209509,
+          "text": " \u0627\u0644\u0643\u062a\u0628",
+          "bytes_hex": "20d8a7d984d983d8aad8a8",
+          "logit": 14.18355941772461,
+          "logprob": -2.9290903086175306
+        },
+        {
+          "rank": 5,
+          "id": 182146,
+          "text": " \u0627\u0644\u0642\u0631\u0622\u0646",
+          "bytes_hex": "20d8a7d984d982d8b1d8a2d986",
+          "logit": 14.125133514404297,
+          "logprob": -2.987516211937843
+        },
+        {
+          "rank": 6,
+          "id": 155025,
+          "text": " \u0645\u0627",
+          "bytes_hex": "20d985d8a7",
+          "logit": 14.116913795471191,
+          "logprob": -2.9957359308709486
+        },
+        {
+          "rank": 7,
+          "id": 74631,
+          "text": " \u0641\u064a",
+          "bytes_hex": "20d981d98a",
+          "logit": 13.552694320678711,
+          "logprob": -3.559955405663429
+        },
+        {
+          "rank": 8,
+          "id": 148950,
+          "text": " \u0645\u062a",
+          "bytes_hex": "20d985d8aa",
+          "logit": 13.540044784545898,
+          "logprob": -3.5726049417962416
+        },
+        {
+          "rank": 9,
+          "id": 185840,
+          "text": " \u0643\u062a\u0628",
+          "bytes_hex": "20d983d8aad8a8",
+          "logit": 13.018964767456055,
+          "logprob": -4.093684958886085
+        },
+        {
+          "rank": 10,
+          "id": 22639,
+          "text": " \u0645",
+          "bytes_hex": "20d985",
+          "logit": 12.880239486694336,
+          "logprob": -4.232410239647804
+        },
+        {
+          "rank": 11,
+          "id": 62422,
+          "text": "\u064f",
+          "bytes_hex": "d98f",
+          "logit": 12.702272415161133,
+          "logprob": -4.410377311181007
+        },
+        {
+          "rank": 12,
+          "id": 149805,
+          "text": " \u0627\u0644\u0645\u062a",
+          "bytes_hex": "20d8a7d984d985d8aa",
+          "logit": 12.699732780456543,
+          "logprob": -4.412916945885597
+        },
+        {
+          "rank": 13,
+          "id": 185076,
+          "text": " \u0627\u0644\u0646\u0635",
+          "bytes_hex": "20d8a7d984d986d8b5",
+          "logit": 12.667823791503906,
+          "logprob": -4.444825934838233
+        },
+        {
+          "rank": 14,
+          "id": 155114,
+          "text": " \u063a\u064a\u0631",
+          "bytes_hex": "20d8bad98ad8b1",
+          "logit": 12.609683990478516,
+          "logprob": -4.502965735863624
+        },
+        {
+          "rank": 15,
+          "id": 169936,
+          "text": " \u0644\u0627",
+          "bytes_hex": "20d984d8a7",
+          "logit": 12.581604957580566,
+          "logprob": -4.531044768761573
+        },
+        {
+          "rank": 16,
+          "id": 48556,
+          "text": " \u0646",
+          "bytes_hex": "20d986",
+          "logit": 12.523021697998047,
+          "logprob": -4.589628028344093
+        },
+        {
+          "rank": 17,
+          "id": 148400,
+          "text": " \u0627\u0644\u0646",
+          "bytes_hex": "20d8a7d984d986",
+          "logit": 12.407646179199219,
+          "logprob": -4.705003547142921
+        },
+        {
+          "rank": 18,
+          "id": 148455,
+          "text": " \u0627\u0644\u0641",
+          "bytes_hex": "20d8a7d984d981",
+          "logit": 12.30989933013916,
+          "logprob": -4.802750396202979
+        },
+        {
+          "rank": 19,
+          "id": 51686,
+          "text": " \u0627\u0644\u0645",
+          "bytes_hex": "20d8a7d984d985",
+          "logit": 11.95057487487793,
+          "logprob": -5.16207485146421
+        },
+        {
+          "rank": 20,
+          "id": 159041,
+          "text": " \u0623\u0648",
+          "bytes_hex": "20d8a3d988",
+          "logit": 11.92505931854248,
+          "logprob": -5.187590407799659
+        }
+      ],
+      "chosen_id": 182191,
+      "common18_ids": [
+        22639,
+        48556,
+        62422,
+        74631,
+        148400,
+        148455,
+        148950,
+        149805,
+        154876,
+        155025,
+        155114,
+        169936,
+        175334,
+        182146,
+        182191,
+        185076,
+        185840,
+        209509
+      ],
+      "common18_rows": [
+        {
+          "id": 22639,
+          "reference_logprob": -4.202966213226318,
+          "fp32_logprob": -4.232255719395322,
+          "fp16_kv_logprob": -4.232410239647804,
+          "fp32_error": -0.029289506169003943,
+          "fp16_kv_error": -0.029444026421485248
+        },
+        {
+          "id": 48556,
+          "reference_logprob": -4.237358570098877,
+          "fp32_logprob": -4.589194081516904,
+          "fp16_kv_logprob": -4.589628028344093,
+          "fp32_error": -0.3518355114180274,
+          "fp16_kv_error": -0.3522694582452157
+        },
+        {
+          "id": 62422,
+          "reference_logprob": -4.432479381561279,
+          "fp32_logprob": -4.410128377171201,
+          "fp16_kv_logprob": -4.410377311181007,
+          "fp32_error": 0.02235100439007809,
+          "fp16_kv_error": 0.022102070380272565
+        },
+        {
+          "id": 74631,
+          "reference_logprob": -3.7115044593811035,
+          "fp32_logprob": -3.5600726825911235,
+          "fp16_kv_logprob": -3.559955405663429,
+          "fp32_error": 0.15143177678998,
+          "fp16_kv_error": 0.15154905371767446
+        },
+        {
+          "id": 148400,
+          "reference_logprob": -4.462308406829834,
+          "fp32_logprob": -4.704458974095029,
+          "fp16_kv_logprob": -4.705003547142921,
+          "fp32_error": -0.24215056726519535,
+          "fp16_kv_error": -0.2426951403130868
+        },
+        {
+          "id": 148455,
+          "reference_logprob": -4.919888973236084,
+          "fp32_logprob": -4.802704594822568,
+          "fp16_kv_logprob": -4.802750396202979,
+          "fp32_error": 0.11718437841351559,
+          "fp16_kv_error": 0.1171385770331046
+        },
+        {
+          "id": 148950,
+          "reference_logprob": -3.3887572288513184,
+          "fp32_logprob": -3.572691701145811,
+          "fp16_kv_logprob": -3.5726049417962416,
+          "fp32_error": -0.18393447229449267,
+          "fp16_kv_error": -0.1838477129449232
+        },
+        {
+          "id": 149805,
+          "reference_logprob": -4.471511363983154,
+          "fp32_logprob": -4.412822507115049,
+          "fp16_kv_logprob": -4.412916945885597,
+          "fp32_error": 0.05868885686810543,
+          "fp16_kv_error": 0.05859441809755772
+        },
+        {
+          "id": 154876,
+          "reference_logprob": -2.6571125984191895,
+          "fp32_logprob": -2.6674096805769634,
+          "fp16_kv_logprob": -2.667447852562843,
+          "fp32_error": -0.010297082157773918,
+          "fp16_kv_error": -0.01033525414365366
+        },
+        {
+          "id": 155025,
+          "reference_logprob": -3.06081223487854,
+          "fp32_logprob": -2.9955775959212017,
+          "fp16_kv_logprob": -2.9957359308709486,
+          "fp32_error": 0.06523463895733839,
+          "fp16_kv_error": 0.06507630400759146
+        },
+        {
+          "id": 155114,
+          "reference_logprob": -4.311025142669678,
+          "fp32_logprob": -4.5028321964461036,
+          "fp16_kv_logprob": -4.502965735863624,
+          "fp32_error": -0.19180705377642582,
+          "fp16_kv_error": -0.19194059319394619
+        },
+        {
+          "id": 169936,
+          "reference_logprob": -4.456216335296631,
+          "fp32_logprob": -4.531176350804014,
+          "fp16_kv_logprob": -4.531044768761573,
+          "fp32_error": -0.07496001550738285,
+          "fp16_kv_error": -0.07482843346494228
+        },
+        {
+          "id": 175334,
+          "reference_logprob": -2.6878788471221924,
+          "fp32_logprob": -2.6594665271956157,
+          "fp16_kv_logprob": -2.659404563378273,
+          "fp32_error": 0.028412319926576668,
+          "fp16_kv_error": 0.02847428374391958
+        },
+        {
+          "id": 182146,
+          "reference_logprob": -3.37798810005188,
+          "fp32_logprob": -2.9876497013289165,
+          "fp16_kv_logprob": -2.987516211937843,
+          "fp32_error": 0.3903383987229634,
+          "fp16_kv_error": 0.39047188811403677
+        },
+        {
+          "id": 182191,
+          "reference_logprob": -2.679588556289673,
+          "fp32_logprob": -2.557019971104307,
+          "fp16_kv_logprob": -2.556889342736183,
+          "fp32_error": 0.12256858518536573,
+          "fp16_kv_error": 0.1226992135534899
+        },
+        {
+          "id": 185076,
+          "reference_logprob": -4.326510906219482,
+          "fp32_logprob": -4.445008061619443,
+          "fp16_kv_logprob": -4.444825934838233,
+          "fp32_error": -0.11849715539996097,
+          "fp16_kv_error": -0.11831502861875087
+        },
+        {
+          "id": 185840,
+          "reference_logprob": -3.930201768875122,
+          "fp32_logprob": -4.093437932224912,
+          "fp16_kv_logprob": -4.093684958886085,
+          "fp32_error": -0.16323616334979008,
+          "fp16_kv_error": -0.1634831900109628
+        },
+        {
+          "id": 209509,
+          "reference_logprob": -2.7498908042907715,
+          "fp32_logprob": -2.9287135822493267,
+          "fp16_kv_logprob": -2.9290903086175306,
+          "fp32_error": -0.17882277795855517,
+          "fp16_kv_error": -0.17919950432675913
+        }
+      ],
+      "fp32_common18_error": {
+        "count": 18,
+        "rmse": 0.1740614081605038,
+        "mae": 0.1389466813639184,
+        "maximum_absolute_error": 0.3903383987229634
+      },
+      "fp16_kv_common18_error": {
+        "count": 18,
+        "rmse": 0.17420072576949763,
+        "mae": 0.1390257861295207,
+        "maximum_absolute_error": 0.39047188811403677
+      },
+      "fp16_kv_reference20_error": {
+        "count": 20,
+        "rmse": 0.18322825089825404,
+        "mae": 0.15011694182375623,
+        "maximum_absolute_error": 0.39047188811403677
+      },
+      "candidate_union": [
+        {
+          "id": 22639,
+          "fp32": {
+            "rank": 10,
+            "id": 22639,
+            "text": " \u0645",
+            "logit": 12.880414009094238,
+            "logprob": -4.232255719395322
+          },
+          "reference": {
+            "rank": 10,
+            "id": 22639,
+            "text": " \u0645",
+            "bytes_hex": "20d985",
+            "logprob": -4.202966213226318
+          },
+          "fp16_kv": {
+            "id": 22639,
+            "text": " \u0645",
+            "bytes_hex": "20d985",
+            "logit": 12.880239486694336,
+            "logprob": -4.232410239647804
+          }
+        },
+        {
+          "id": 48556,
+          "fp32": {
+            "rank": 16,
+            "id": 48556,
+            "text": " \u0646",
+            "logit": 12.523475646972656,
+            "logprob": -4.589194081516904
+          },
+          "reference": {
+            "rank": 11,
+            "id": 48556,
+            "text": " \u0646",
+            "bytes_hex": "20d986",
+            "logprob": -4.237358570098877
+          },
+          "fp16_kv": {
+            "id": 48556,
+            "text": " \u0646",
+            "bytes_hex": "20d986",
+            "logit": 12.523021697998047,
+            "logprob": -4.589628028344093
+          }
+        },
+        {
+          "id": 51686,
+          "fp32": {
+            "rank": 19,
+            "id": 51686,
+            "text": " \u0627\u0644\u0645",
+            "logit": 11.950679779052734,
+            "logprob": -5.161989949436826
+          },
+          "reference": null,
+          "fp16_kv": {
+            "id": 51686,
+            "text": " \u0627\u0644\u0645",
+            "bytes_hex": "20d8a7d984d985",
+            "logit": 11.95057487487793,
+            "logprob": -5.16207485146421
+          }
+        },
+        {
+          "id": 62422,
+          "fp32": {
+            "rank": 11,
+            "id": 62422,
+            "text": "\u064f",
+            "logit": 12.70254135131836,
+            "logprob": -4.410128377171201
+          },
+          "reference": {
+            "rank": 14,
+            "id": 62422,
+            "text": "\u064f",
+            "bytes_hex": "d98f",
+            "logprob": -4.432479381561279
+          },
+          "fp16_kv": {
+            "id": 62422,
+            "text": "\u064f",
+            "bytes_hex": "d98f",
+            "logit": 12.702272415161133,
+            "logprob": -4.410377311181007
+          }
+        },
+        {
+          "id": 74631,
+          "fp32": {
+            "rank": 7,
+            "id": 74631,
+            "text": " \u0641\u064a",
+            "logit": 13.552597045898438,
+            "logprob": -3.5600726825911235
+          },
+          "reference": {
+            "rank": 8,
+            "id": 74631,
+            "text": " \u0641\u064a",
+            "bytes_hex": "20d981d98a",
+            "logprob": -3.7115044593811035
+          },
+          "fp16_kv": {
+            "id": 74631,
+            "text": " \u0641\u064a",
+            "bytes_hex": "20d981d98a",
+            "logit": 13.552694320678711,
+            "logprob": -3.559955405663429
+          }
+        },
+        {
+          "id": 148400,
+          "fp32": {
+            "rank": 17,
+            "id": 148400,
+            "text": " \u0627\u0644\u0646",
+            "logit": 12.408210754394531,
+            "logprob": -4.704458974095029
+          },
+          "reference": {
+            "rank": 16,
+            "id": 148400,
+            "text": " \u0627\u0644\u0646",
+            "bytes_hex": "20d8a7d984d986",
+            "logprob": -4.462308406829834
+          },
+          "fp16_kv": {
+            "id": 148400,
+            "text": " \u0627\u0644\u0646",
+            "bytes_hex": "20d8a7d984d986",
+            "logit": 12.407646179199219,
+            "logprob": -4.705003547142921
+          }
+        },
+        {
+          "id": 148455,
+          "fp32": {
+            "rank": 18,
+            "id": 148455,
+            "text": " \u0627\u0644\u0641",
+            "logit": 12.309965133666992,
+            "logprob": -4.802704594822568
+          },
+          "reference": {
+            "rank": 18,
+            "id": 148455,
+            "text": " \u0627\u0644\u0641",
+            "bytes_hex": "20d8a7d984d981",
+            "logprob": -4.919888973236084
+          },
+          "fp16_kv": {
+            "id": 148455,
+            "text": " \u0627\u0644\u0641",
+            "bytes_hex": "20d8a7d984d981",
+            "logit": 12.30989933013916,
+            "logprob": -4.802750396202979
+          }
+        },
+        {
+          "id": 148950,
+          "fp32": {
+            "rank": 8,
+            "id": 148950,
+            "text": " \u0645\u062a",
+            "logit": 13.53997802734375,
+            "logprob": -3.572691701145811
+          },
+          "reference": {
+            "rank": 7,
+            "id": 148950,
+            "text": " \u0645\u062a",
+            "bytes_hex": "20d985d8aa",
+            "logprob": -3.3887572288513184
+          },
+          "fp16_kv": {
+            "id": 148950,
+            "text": " \u0645\u062a",
+            "bytes_hex": "20d985d8aa",
+            "logit": 13.540044784545898,
+            "logprob": -3.5726049417962416
+          }
+        },
+        {
+          "id": 149805,
+          "fp32": {
+            "rank": 12,
+            "id": 149805,
+            "text": " \u0627\u0644\u0645\u062a",
+            "logit": 12.699847221374512,
+            "logprob": -4.412822507115049
+          },
+          "reference": {
+            "rank": 17,
+            "id": 149805,
+            "text": " \u0627\u0644\u0645\u062a",
+            "bytes_hex": "20d8a7d984d985d8aa",
+            "logprob": -4.471511363983154
+          },
+          "fp16_kv": {
+            "id": 149805,
+            "text": " \u0627\u0644\u0645\u062a",
+            "bytes_hex": "20d8a7d984d985d8aa",
+            "logit": 12.699732780456543,
+            "logprob": -4.412916945885597
+          }
+        },
+        {
+          "id": 154876,
+          "fp32": {
+            "rank": 3,
+            "id": 154876,
+            "text": "\u064c",
+            "logit": 14.445260047912598,
+            "logprob": -2.6674096805769634
+          },
+          "reference": {
+            "rank": 1,
+            "id": 154876,
+            "text": "\u064c",
+            "bytes_hex": "d98c",
+            "logprob": -2.6571125984191895
+          },
+          "fp16_kv": {
+            "id": 154876,
+            "text": "\u064c",
+            "bytes_hex": "d98c",
+            "logit": 14.445201873779297,
+            "logprob": -2.667447852562843
+          }
+        },
+        {
+          "id": 155025,
+          "fp32": {
+            "rank": 6,
+            "id": 155025,
+            "text": " \u0645\u0627",
+            "logit": 14.11709213256836,
+            "logprob": -2.9955775959212017
+          },
+          "reference": {
+            "rank": 5,
+            "id": 155025,
+            "text": " \u0645\u0627",
+            "bytes_hex": "20d985d8a7",
+            "logprob": -3.06081223487854
+          },
+          "fp16_kv": {
+            "id": 155025,
+            "text": " \u0645\u0627",
+            "bytes_hex": "20d985d8a7",
+            "logit": 14.116913795471191,
+            "logprob": -2.9957359308709486
+          }
+        },
+        {
+          "id": 155114,
+          "fp32": {
+            "rank": 14,
+            "id": 155114,
+            "text": " \u063a\u064a\u0631",
+            "logit": 12.609837532043457,
+            "logprob": -4.5028321964461036
+          },
+          "reference": {
+            "rank": 12,
+            "id": 155114,
+            "text": " \u063a\u064a\u0631",
+            "bytes_hex": "20d8bad98ad8b1",
+            "logprob": -4.311025142669678
+          },
+          "fp16_kv": {
+            "id": 155114,
+            "text": " \u063a\u064a\u0631",
+            "bytes_hex": "20d8bad98ad8b1",
+            "logit": 12.609683990478516,
+            "logprob": -4.502965735863624
+          }
+        },
+        {
+          "id": 159041,
+          "fp32": {
+            "rank": 20,
+            "id": 159041,
+            "text": " \u0623\u0648",
+            "logit": 11.924835205078125,
+            "logprob": -5.187834523411436
+          },
+          "reference": null,
+          "fp16_kv": {
+            "id": 159041,
+            "text": " \u0623\u0648",
+            "bytes_hex": "20d8a3d988",
+            "logit": 11.92505931854248,
+            "logprob": -5.187590407799659
+          }
+        },
+        {
+          "id": 159623,
+          "fp32": null,
+          "reference": {
+            "rank": 20,
+            "id": 159623,
+            "text": " \u0630\u0627\u062a",
+            "bytes_hex": "20d8b0d8a7d8aa",
+            "logprob": -5.013436794281006
+          },
+          "fp16_kv": {
+            "id": 159623,
+            "text": " \u0630\u0627\u062a",
+            "bytes_hex": "20d8b0d8a7d8aa",
+            "logit": 11.861284255981445,
+            "logprob": -5.251365470360694
+          }
+        },
+        {
+          "id": 169936,
+          "fp32": {
+            "rank": 15,
+            "id": 169936,
+            "text": " \u0644\u0627",
+            "logit": 12.581493377685547,
+            "logprob": -4.531176350804014
+          },
+          "reference": {
+            "rank": 15,
+            "id": 169936,
+            "text": " \u0644\u0627",
+            "bytes_hex": "20d984d8a7",
+            "logprob": -4.456216335296631
+          },
+          "fp16_kv": {
+            "id": 169936,
+            "text": " \u0644\u0627",
+            "bytes_hex": "20d984d8a7",
+            "logit": 12.581604957580566,
+            "logprob": -4.531044768761573
+          }
+        },
+        {
+          "id": 175334,
+          "fp32": {
+            "rank": 2,
+            "id": 175334,
+            "text": " \u0643\u062a\u0627\u0628",
+            "logit": 14.453203201293945,
+            "logprob": -2.6594665271956157
+          },
+          "reference": {
+            "rank": 3,
+            "id": 175334,
+            "text": " \u0643\u062a\u0627\u0628",
+            "bytes_hex": "20d983d8aad8a7d8a8",
+            "logprob": -2.6878788471221924
+          },
+          "fp16_kv": {
+            "id": 175334,
+            "text": " \u0643\u062a\u0627\u0628",
+            "bytes_hex": "20d983d8aad8a7d8a8",
+            "logit": 14.453245162963867,
+            "logprob": -2.659404563378273
+          }
+        },
+        {
+          "id": 182146,
+          "fp32": {
+            "rank": 5,
+            "id": 182146,
+            "text": " \u0627\u0644\u0642\u0631\u0622\u0646",
+            "logit": 14.125020027160645,
+            "logprob": -2.9876497013289165
+          },
+          "reference": {
+            "rank": 6,
+            "id": 182146,
+            "text": " \u0627\u0644\u0642\u0631\u0622\u0646",
+            "bytes_hex": "20d8a7d984d982d8b1d8a2d986",
+            "logprob": -3.37798810005188
+          },
+          "fp16_kv": {
+            "id": 182146,
+            "text": " \u0627\u0644\u0642\u0631\u0622\u0646",
+            "bytes_hex": "20d8a7d984d982d8b1d8a2d986",
+            "logit": 14.125133514404297,
+            "logprob": -2.987516211937843
+          }
+        },
+        {
+          "id": 182191,
+          "fp32": {
+            "rank": 1,
+            "id": 182191,
+            "text": " \u0627\u0644\u0643\u062a\u0627\u0628",
+            "logit": 14.555649757385254,
+            "logprob": -2.557019971104307
+          },
+          "reference": {
+            "rank": 2,
+            "id": 182191,
+            "text": " \u0627\u0644\u0643\u062a\u0627\u0628",
+            "bytes_hex": "20d8a7d984d983d8aad8a7d8a8",
+            "logprob": -2.679588556289673
+          },
+          "fp16_kv": {
+            "id": 182191,
+            "text": " \u0627\u0644\u0643\u062a\u0627\u0628",
+            "bytes_hex": "20d8a7d984d983d8aad8a7d8a8",
+            "logit": 14.555760383605957,
+            "logprob": -2.556889342736183
+          }
+        },
+        {
+          "id": 185076,
+          "fp32": {
+            "rank": 13,
+            "id": 185076,
+            "text": " \u0627\u0644\u0646\u0635",
+            "logit": 12.667661666870117,
+            "logprob": -4.445008061619443
+          },
+          "reference": {
+            "rank": 13,
+            "id": 185076,
+            "text": " \u0627\u0644\u0646\u0635",
+            "bytes_hex": "20d8a7d984d986d8b5",
+            "logprob": -4.326510906219482
+          },
+          "fp16_kv": {
+            "id": 185076,
+            "text": " \u0627\u0644\u0646\u0635",
+            "bytes_hex": "20d8a7d984d986d8b5",
+            "logit": 12.667823791503906,
+            "logprob": -4.444825934838233
+          }
+        },
+        {
+          "id": 185840,
+          "fp32": {
+            "rank": 9,
+            "id": 185840,
+            "text": " \u0643\u062a\u0628",
+            "logit": 13.019231796264648,
+            "logprob": -4.093437932224912
+          },
+          "reference": {
+            "rank": 9,
+            "id": 185840,
+            "text": " \u0643\u062a\u0628",
+            "bytes_hex": "20d983d8aad8a8",
+            "logprob": -3.930201768875122
+          },
+          "fp16_kv": {
+            "id": 185840,
+            "text": " \u0643\u062a\u0628",
+            "bytes_hex": "20d983d8aad8a8",
+            "logit": 13.018964767456055,
+            "logprob": -4.093684958886085
+          }
+        },
+        {
+          "id": 199812,
+          "fp32": null,
+          "reference": {
+            "rank": 19,
+            "id": 199812,
+            "text": " \u0648\u0627\u0633\u0639\u0629",
+            "bytes_hex": "20d988d8a7d8b3d8b9d8a9",
+            "logprob": -4.963063716888428
+          },
+          "fp16_kv": {
+            "id": 199812,
+            "text": " \u0648\u0627\u0633\u0639\u0629",
+            "bytes_hex": "20d988d8a7d8b3d8b9d8a9",
+            "logit": 11.887639999389648,
+            "logprob": -5.225009726952491
+          }
+        },
+        {
+          "id": 209509,
+          "fp32": {
+            "rank": 4,
+            "id": 209509,
+            "text": " \u0627\u0644\u0643\u062a\u0628",
+            "logit": 14.183956146240234,
+            "logprob": -2.9287135822493267
+          },
+          "reference": {
+            "rank": 4,
+            "id": 209509,
+            "text": " \u0627\u0644\u0643\u062a\u0628",
+            "bytes_hex": "20d8a7d984d983d8aad8a8",
+            "logprob": -2.7498908042907715
+          },
+          "fp16_kv": {
+            "id": 209509,
+            "text": " \u0627\u0644\u0643\u062a\u0628",
+            "bytes_hex": "20d8a7d984d983d8aad8a8",
+            "logit": 14.18355941772461,
+            "logprob": -2.9290903086175306
+          }
+        }
+      ],
+      "candidate_top20_overlap_with_reference": 18,
+      "candidate_top20_overlap_with_fp32": 20,
+      "margins_reference_winner_minus_fp32_winner": {
+        "fp32": -0.11038970947265625,
+        "reference": 0.0224759578704834,
+        "fp16_kv": -0.11055850982666016
+      },
+      "error_scope": "Fixed 18-token FP32/reference intersection; no unavailable probabilities inferred",
+      "gates": {
+        "sixth_token_matches": false,
+        "common18_rmse_improves": false
+      },
+      "qualification_allowed": false
+    }
+  },
+  "rounding_calls_after_sixth": 96,
+  "qualification_allowed": false,
+  "qualification_cases": [],
+  "qualification_skipped_reason": "sixth choice and common18 RMSE gates did not both pass",
+  "nvml_after_runtime_plan": {
+    "source": "nvml_device_global",
+    "gpu_uuid": "GPU-1b70f6a8-a9c7-bfab-84aa-316640513d45",
+    "total_bytes": 17171480576,
+    "free_bytes": 7998570496,
+    "used_bytes": 9172910080,
+    "driver_model": "WDDM",
+    "query_seconds": 3.9899954572319984e-05,
+    "is_reservation": false
+  },
+  "runtime_closed": true,
+  "source_after": {
+    "qin_source_sha256": {
+      "qin\\__init__.py": "c04c4edf2a2d6e8023199a85f87304a63c1eaa470955a6dee1ce6e18e8a5e74a",
+      "qin\\__main__.py": "cf7390a2508a0fcad4777a4a629fc5212ab655cb45845975995f835676a834e3",
+      "qin\\admission.py": "d5888c5917bc263044d0b16cb6d75d4facc93494f7c28d6d4c28d3a8bec0b949",
+      "qin\\cli.py": "1f2109b1537f3dda6a38470cad46122ecc01698d1c1369113d168c210e765d49",
+      "qin\\device_memory.py": "87527bcc169a2c8e29f0ddaaf501ec1fc7d9a9db6e5d2f80a85fd1e127dba6c3",
+      "qin\\gguf_cuda.py": "fcb39c171c1a8926bca937ce38a195880628144ca880a3b07443cb3c36ea2691",
+      "qin\\gguf_index.py": "bb393fc629139e34c8490f762efdb9e3253288afbbc396da00c64d625a6963ac",
+      "qin\\gguf_matrix.py": "aaff91d477982f47c1238a18250642b91670981c30da3818cdf8a127b89d3d19",
+      "qin\\gguf_native.py": "8a4ece3110aab8d765aea249b591ccac47e63239a5512f0353c6a46704187782",
+      "qin\\gguf_token_labels.py": "ed8cef9689938dcab49f08880d765f9b24165e1eec5bc95f0c16020fe2de3e81",
+      "qin\\gguf_tokenizer.py": "938c580c915d26a8199f875ee4118d9eb627c8faaf718e8a5257f3613833c881",
+      "qin\\gguf_tokenizer_index.py": "e32274799d7683bef60c8f470267235962b6900316fac998986f116f88621067",
+      "qin\\gguf_torch.py": "6bd0408f1ace766efc338c091b49a3130527a0350712da7a16035a80ca97548c",
+      "qin\\learned_projection.py": "920427a3c6c7a32f285ac9d6941e3228aceecb96594c9ae932dccb6ce3fbf34f",
+      "qin\\lexical_subbit.py": "3de3ca258cc32e26e382405bbcebea6891d01ee9976917bdbcfad76bac3b53cd",
+      "qin\\model_catalog.py": "1aa8ca89618472782a552195311890dca93b2fcc2a53a8a2641711fc9ce56fe7",
+      "qin\\qwen35_attention.py": "a09ee29ad88cee8e21fb37ce9dfb7f5d8b6189344ff0e9fba4ca4e2aeb63abf9",
+      "qin\\qwen35_checkpoint.py": "8dba5d8db0ee9e13763776d3b09ba6dfc2fdf18a2d9bbc4b2065b43aafabf4b8",
+      "qin\\qwen35_delta.py": "a10e1ab470f7c21b393ff83ad0c225f516fa1016be722e83d1d7f059debc62ea",
+      "qin\\qwen35_ffn.py": "742674cfd6bd753e2623fa61e5273eecb6189ad3b3f87859a8c6bb4be575ad9f",
+      "qin\\qwen35_ffn_cache.py": "0bdbd26863084028ce1e768371c5649a99a1f1e3a5291a7768c0787f5e76d133",
+      "qin\\qwen35_native_probe.py": "e0d97916934facfb31a7833f35e9dc91e59a52406df02af556ddbda239a9113b",
+      "qin\\qwen35_text_decoder.py": "7d6ccbefd17c78179696572f2688eea05113f9f89a9534dce8bb13cadd15b859",
+      "qin\\qwen35_topology.py": "98c02457266d3715223b9656a721997e89a6575b4b16af7715d9df5fcd3f00ab",
+      "qin\\qwen38_reference.py": "83fc7ff74f6936be9f01f114b6113d61c6492b5b7c3f8d1ae181f9a201160bdd",
+      "qin\\recursive_subbit.py": "3991ffe6d17d225364cd833dfdfb4f2a234699673068351793ff188bcf10f192",
+      "qin\\runtime.py": "bd96ceda8a77da78cdbbfcfa7aa29f6b96eda93ddf9607ec6f3e32bc60126faf",
+      "qin\\server.py": "12b2e6d0ac0da4f9068eefdafd76719a0554299de32da6b4e1d2a930e888c68e",
+      "qin\\structured_moe.py": "7921352e52ec52c45c05f3477248bfc714a65d200185f1aeddadef096de46063",
+      "qin\\subbit.py": "4574057c8dbfbf2b7cf34951d3f1e7634f13c45d2324b3544f82c4f812e70652",
+      "qin\\tripair.py": "d52a34c4b46feb037027f9c51cf7b0fe845d1d5d1fc85e05e47686e3d0f2c7d2",
+      "qin\\validation.py": "60a75f5b66663af83e04492733bae4c7ee14e4326c3284784fa3f3651b9db647",
+      "qin\\weight_memory.py": "9a279e6c52e678074b20c4d113c20ef42373390d62c4ef19a28105df5dd66320"
+    },
+    "trained_artifact_sha256": "fa1915e14b8326c1967853bf8b0bbfade096370dd857ab1dc7b995c2c4de0d44",
+    "checkpoint_identity": {
+      "size_bytes": 16810714400,
+      "mtime_ns": 1793849725911920700,
+      "device": 1491965149,
+      "inode": 1125899908750800
+    },
+    "comparison_receipt_sha256": {
+      "qin_arabic_native_sixth_logits_20261121.json": "2c63c1dd9edd8e26229859bb8e74fccdcc7e58e3fccc6473d718663defe8fda4",
+      "nonspec_reference_20261121.json": "2069476478733d2cd0640d40e3ac694effafe845c5e96a1ca1dd272e82fb6923"
+    }
+  },
+  "source_and_artifact_unchanged": true,
+  "finished_utc": "2026-11-21T09:10:01.664163+00:00",
+  "elapsed_seconds": 60.46217410010286
+}

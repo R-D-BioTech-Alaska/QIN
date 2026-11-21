@@ -1,0 +1,495 @@
+"""Checkpoint-bound SSD -> packed RAM -> packed VRAM inference memory.
+
+Original GGUF bytes are mapped read-only. Fixed admission retains a hot set
+instead of cycling an undersized LRU through every layer of a dense model.
+Nonresident weights stream through a bounded workspace and are decoded on
+the execution device. No pretrained weight is rewritten or approximated.
+
+``source_fetch_bytes`` counts bytes copied from the mapping, not physical
+disk traffic: operating-system file caching is outside this process's view.
+The budgets cover provider-owned resident packed bytes and bounded decode
+workspace; model state, activations, and allocator overhead are separate.
+"""
+from __future__ import annotations
+
+import math
+import mmap
+import os
+import time
+from pathlib import Path
+
+from .gguf_native import GGUFWeightError
+from .gguf_torch import BLOCK_SCHEMES, decode_packed
+from .validation import require_finite
+
+
+def _host_available_bytes():
+    """Current available physical RAM; unknown platforms decline admission."""
+    try:
+        import psutil
+
+        return int(psutil.virtual_memory().available)
+    except (ImportError, OSError):
+        pass
+    if os.name == "nt":
+        import ctypes
+        from ctypes import wintypes
+
+        class MemoryStatus(ctypes.Structure):
+            _fields_ = [("length", wintypes.DWORD), ("load", wintypes.DWORD)] + [
+                (name, ctypes.c_ulonglong) for name in (
+                    "total_physical", "available_physical", "total_page_file",
+                    "available_page_file", "total_virtual", "available_virtual",
+                    "available_extended_virtual")
+            ]
+
+        status = MemoryStatus()
+        status.length = ctypes.sizeof(status)
+        function = ctypes.windll.kernel32.GlobalMemoryStatusEx
+        function.argtypes = [ctypes.POINTER(MemoryStatus)]
+        function.restype = wintypes.BOOL
+        return int(status.available_physical) if function(ctypes.byref(status)) else None
+    try:
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            if line.startswith("MemAvailable:"):
+                return int(line.split()[1]) * 1024
+    except (OSError, ValueError, IndexError):
+        pass
+    try:
+        return int(os.sysconf("SC_AVPHYS_PAGES") * os.sysconf("SC_PAGE_SIZE"))
+    except (AttributeError, OSError, ValueError):
+        return None
+
+
+def _physical_device_monitor(device):
+    """Resolve CUDA identity before opening its device-wide NVML monitor."""
+    from .device_memory import NvmlDeviceMemory, cuda_device_uuid
+
+    return NvmlDeviceMemory(cuda_device_uuid(device.index))
+
+
+class WeightMemory:
+    """One shared, explicitly budgeted weight provider per model session."""
+
+    def __init__(self, matrix_reader, *, device="cuda", host_budget_bytes=24 << 30,
+                 gpu_budget_bytes=6 << 30, workspace_bytes=64 << 20,
+                 reserve_free_bytes=768 << 20, reserve_host_free_bytes=2 << 30,
+                 kernel_backend="auto", pinned_host_budget_bytes=0):
+        import torch
+
+        for name, amount in (("host budget", host_budget_bytes),
+                             ("GPU budget", gpu_budget_bytes),
+                             ("workspace", workspace_bytes),
+                             ("GPU reserve", reserve_free_bytes),
+                             ("host reserve", reserve_host_free_bytes),
+                             ("pinned host budget", pinned_host_budget_bytes)):
+            if type(amount) is not int or amount < 0:
+                raise GGUFWeightError(name + " must be a nonnegative integer")
+        if pinned_host_budget_bytes > host_budget_bytes:
+            raise GGUFWeightError("pinned host budget exceeds host budget")
+        if workspace_bytes < 4096:
+            raise GGUFWeightError("decode workspace must be at least 4096 bytes")
+        target = torch.device(device)
+        if target.type not in ("cpu", "cuda"):
+            raise GGUFWeightError("weight memory supports CPU or CUDA")
+        if target.type == "cuda":
+            if not torch.cuda.is_available():
+                raise GGUFWeightError("CUDA weight memory requested without CUDA")
+            target = torch.device("cuda", target.index if target.index is not None
+                                  else torch.cuda.current_device())
+        self.device = target
+        if kernel_backend not in ("auto", "torch"):
+            raise GGUFWeightError("kernel backend must be auto or torch")
+        self._fused_backend = None
+        self._backend_note = None
+        if target.type == "cuda" and kernel_backend == "auto":
+            from .gguf_cuda import get_fused_backend, CUDABackendUnavailable
+
+            try:
+                self._fused_backend = get_fused_backend(target)
+            except CUDABackendUnavailable as exc:
+                self._backend_note = str(exc)
+        self.reader = matrix_reader
+        self.gguf = matrix_reader.gguf
+        self.path = Path(self.gguf.path).resolve()
+        self.host_budget_bytes = host_budget_bytes
+        self.pinned_host_budget_bytes = pinned_host_budget_bytes if target.type == "cuda" else 0
+        self._pinned_host_bytes = self._pinned_host_tensors = 0
+        self._pinning_note = None
+        self.gpu_budget_bytes = gpu_budget_bytes if target.type == "cuda" else 0
+        self.workspace_bytes = workspace_bytes
+        self.reserve_free_bytes = reserve_free_bytes
+        self.reserve_host_free_bytes = reserve_host_free_bytes
+        self._host = {}
+        self._gpu = {}
+        self._host_bytes = self._gpu_bytes = 0
+        self._physical_monitor = None
+        self._physical_sample = None
+        self._physical_free_bound = None
+        self._physical_observed_at = None
+        self._physical_memory_note = None
+        self._closed = False
+        self._counts = dict(
+            projections=0, row_requests=0, small_tensor_requests=0,
+            source_fetches=0, source_fetch_bytes=0, host_hits=0, host_misses=0,
+            gpu_hits=0, gpu_misses=0, host_admission_rejections=0,
+            gpu_admission_rejections=0, host_to_device_bytes=0,
+            host_low_memory_rejections=0, pinned_host_allocation_failures=0,
+            physical_gpu_queries=0,
+            decoded_elements=0, fused_projections=0, fused_rows=0,
+            peak_staging_bytes=0, peak_decode_workspace_estimate=0,
+        )
+        self._file = self.path.open("rb")
+        try:
+            self._identity = self._stat_identity(os.fstat(self._file.fileno()))
+            if self._identity[0] != self.gguf.file_bytes:
+                raise GGUFWeightError("checkpoint changed after GGUF indexing")
+            self._mapping = mmap.mmap(self._file.fileno(), 0, access=mmap.ACCESS_READ)
+            self.assert_source()
+            if self.device.type == "cuda":
+                from .device_memory import DeviceMemoryUnavailable
+
+                try:
+                    self._physical_monitor = _physical_device_monitor(self.device)
+                except DeviceMemoryUnavailable as exc:
+                    raise GGUFWeightError("global GPU memory accounting is unavailable: " + str(exc)) from exc
+                self._refresh_physical_memory()
+                self._check_workspace()
+        except Exception:
+            if hasattr(self, "_mapping"):
+                self._mapping.close()
+            self._file.close()
+            if self._physical_monitor is not None:
+                try:
+                    self._physical_monitor.close()
+                except Exception:
+                    pass  # Preserve the primary initialization failure.
+                self._physical_monitor = None
+            raise
+
+    @staticmethod
+    def _stat_identity(stat):
+        return (stat.st_size, stat.st_mtime_ns, stat.st_dev, stat.st_ino)
+
+    def _target(self, device):
+        import torch
+
+        target = self.device if device is None else torch.device(device)
+        if target.type == "cuda" and target.index is None:
+            target = torch.device("cuda", torch.cuda.current_device())
+        if target != self.device:
+            raise GGUFWeightError("weight provider cannot switch execution devices")
+        return target
+
+    def assert_source(self):
+        if self._closed:
+            raise GGUFWeightError("weight memory is closed")
+        try:
+            current = self._stat_identity(self.path.stat())
+            opened = self._stat_identity(os.fstat(self._file.fileno()))
+        except OSError as exc:
+            raise GGUFWeightError("checkpoint became unavailable") from exc
+        if current != self._identity or opened != self._identity:
+            raise GGUFWeightError("checkpoint identity changed; discard this memory session")
+
+    def _info(self, name):
+        spec = self.gguf.tensors.get(name)
+        if spec is None or spec.ggml_type not in BLOCK_SCHEMES:
+            raise GGUFWeightError("missing or unsupported GGUF tensor: " + name)
+        group, block_bytes = BLOCK_SCHEMES[spec.ggml_type]
+        elements = math.prod(spec.dims)
+        if not spec.dims or elements <= 0 or elements % group:
+            raise GGUFWeightError("GGUF tensor shape is not codec aligned")
+        size = elements // group * block_bytes
+        absolute = self.gguf.data_start + spec.offset
+        if absolute < self.gguf.data_start or absolute + size > self.gguf.file_bytes:
+            raise GGUFWeightError("GGUF tensor lies outside checkpoint")
+        key = (name, spec.offset, spec.ggml_type, spec.dims)
+        return spec, key, absolute, size
+
+    def _source_bytes(self, absolute, count, *, pin_memory=False):
+        import numpy as np
+        import torch
+
+        result = None
+        if pin_memory:
+            try:
+                result = torch.empty(count, dtype=torch.uint8, pin_memory=True)
+            except RuntimeError as exc:
+                self._counts["pinned_host_allocation_failures"] += 1
+                self._pinning_note = str(exc)[:512]
+            if result is not None:
+                # Copy directly from a read-only NumPy view into owned pinned
+                # storage. No writable tensor aliases mmap and no full-size
+                # second host allocation is retained or needed for staging.
+                source = np.frombuffer(self._mapping, dtype=np.uint8,
+                                       count=count, offset=absolute)
+                np.copyto(result.numpy(), source)
+                del source
+        if result is None:
+            values = np.frombuffer(self._mapping, dtype=np.uint8, count=count,
+                                   offset=absolute).copy()
+            result = torch.from_numpy(values)
+        self._counts["source_fetches"] += 1
+        self._counts["source_fetch_bytes"] += count
+        return result
+
+    def _host_tensor(self, key, absolute, size):
+        if key in self._host:
+            self._counts["host_hits"] += 1
+            return self._host[key]
+        self._counts["host_misses"] += 1
+        if size > self.host_budget_bytes - self._host_bytes:
+            self._counts["host_admission_rejections"] += 1
+            return None
+        available = _host_available_bytes()
+        if available is None or available < size + self.reserve_host_free_bytes:
+            self._counts["host_admission_rejections"] += 1
+            self._counts["host_low_memory_rejections"] += 1
+            return None
+        # Pin streamed packed weights first. Pinning host copies of already
+        # GPU-admissible weights would consume the budget without warm benefit.
+        pin = (self.device.type == "cuda"
+               and size <= self.pinned_host_budget_bytes - self._pinned_host_bytes
+               and (size > self.gpu_budget_bytes - self._gpu_bytes
+                    or self._cuda_available_bytes() < size + self.workspace_bytes + self.reserve_free_bytes))
+        value = self._source_bytes(absolute, size, pin_memory=pin)
+        if pin and value.is_pinned():
+            self._pinned_host_bytes += size
+            self._pinned_host_tensors += 1
+        self._host[key] = value
+        self._host_bytes += size
+        return value
+
+    def _refresh_physical_memory(self):
+        """Refresh global accounting, never substituting an unknown positive value."""
+        if self.device.type != "cuda":
+            return
+        from .device_memory import DeviceMemoryUnavailable
+
+        if self._physical_monitor is None:
+            raise GGUFWeightError("global GPU memory accounting is unavailable")
+        self._counts["physical_gpu_queries"] += 1
+        try:
+            observation = self._physical_monitor.read()
+        except DeviceMemoryUnavailable as exc:
+            self._physical_sample = self._physical_free_bound = None
+            self._physical_observed_at = None
+            self._physical_memory_note = str(exc)
+            raise GGUFWeightError("global GPU memory accounting is unavailable: " + str(exc)) from exc
+        self._physical_sample = observation
+        self._physical_free_bound = observation["free_bytes"]
+        self._physical_observed_at = time.monotonic()
+        self._physical_memory_note = None
+
+    def begin_token(self):
+        """One fresh global observation before native token execution."""
+        self.assert_source()
+        if self.device.type == "cuda":
+            self._refresh_physical_memory()
+            self._check_workspace()
+
+    def _cuda_available_bytes(self):
+        import torch
+
+        if self.device.type != "cuda":
+            return 0
+        if self._physical_free_bound is None:
+            raise GGUFWeightError("global GPU memory accounting is unavailable")
+        free, _ = torch.cuda.mem_get_info(self.device)
+        # Allocator reserves may be reusable in this context, but under WDDM
+        # they must not inflate device-wide physical free memory.
+        reusable = torch.cuda.memory_reserved(self.device) - torch.cuda.memory_allocated(self.device)
+        return min(int(free + max(0, reusable)), self._physical_free_bound)
+
+    def _gpu_tensor(self, key, absolute, size, host):
+        import torch
+
+        if self.device.type != "cuda":
+            return None
+        if key in self._gpu:
+            self._counts["gpu_hits"] += 1
+            return self._gpu[key]
+        self._counts["gpu_misses"] += 1
+        needed = size + self.workspace_bytes + self.reserve_free_bytes
+        if (size > self.gpu_budget_bytes - self._gpu_bytes
+                or self._cuda_available_bytes() < needed):
+            self._counts["gpu_admission_rejections"] += 1
+            return None
+        # Only plausible new admissions query NVML. Warm cache hits and
+        # budget/headroom misses use the conservative cached bound instead.
+        self._refresh_physical_memory()
+        if self._cuda_available_bytes() < needed:
+            self._counts["gpu_admission_rejections"] += 1
+            return None
+        value = torch.empty(size, dtype=torch.uint8, device=self.device)
+        # Avoid a full-size transient CPU copy if the host tier did not admit it.
+        step = max(4096, self.workspace_bytes // 4)
+        for begin in range(0, size, step):
+            count = min(step, size - begin)
+            source = host[begin:begin + count] if host is not None else self._source_bytes(absolute + begin, count)
+            value[begin:begin + count].copy_(source, non_blocking=False)
+            self._counts["host_to_device_bytes"] += count
+            self._counts["peak_staging_bytes"] = max(self._counts["peak_staging_bytes"], count)
+        self._gpu[key] = value
+        self._gpu_bytes += size
+        # A later admission cannot spend the same observation twice. This is
+        # deliberately conservative if this allocation reused allocator space.
+        self._physical_free_bound = max(0, self._physical_free_bound - size)
+        return value
+
+    def _prepare(self, name):
+        spec, key, absolute, size = self._info(name)
+        # A warm GPU resident does not need an additional host copy.
+        if key in self._gpu:
+            self._counts["gpu_hits"] += 1
+            return spec, absolute, self._host.get(key), self._gpu[key]
+        host = self._host_tensor(key, absolute, size)
+        gpu = self._gpu_tensor(key, absolute, size, host)
+        return spec, absolute, host, gpu
+
+    def _window(self, absolute, start, count, host=None, gpu=None):
+        if gpu is not None:
+            return gpu[start:start + count]
+        source = host[start:start + count] if host is not None else self._source_bytes(absolute + start, count)
+        if self.device.type == "cuda":
+            source = source.to(self.device, non_blocking=False)
+            self._counts["host_to_device_bytes"] += count
+        self._counts["peak_staging_bytes"] = max(self._counts["peak_staging_bytes"], count)
+        return source
+
+    def _check_workspace(self):
+        if (self.device.type == "cuda"
+                and self._cuda_available_bytes() < self.workspace_bytes + self.reserve_free_bytes):
+            raise GGUFWeightError("insufficient free CUDA memory for bounded decode workspace")
+
+    def projection(self, name, x, *, block_rows=None, device=None):
+        """Execute a real pretrained projection using the shared memory tiers."""
+        import torch
+
+        self._target(device)
+        self.assert_source()
+        self._check_workspace()
+        info = self.reader.tensor_info(name)
+        if block_rows is not None and (type(block_rows) is not int or block_rows < 1):
+            raise GGUFWeightError("projection row window must be a positive integer")
+        vector = torch.as_tensor(x, dtype=torch.float32, device=self.device)
+        if vector.ndim != 1 or vector.numel() != info["input_width"]:
+            raise GGUFWeightError("memory projection activation width mismatch")
+        require_finite(vector, "nonfinite memory projection activation")
+        # The fused kernel reads original packed bytes and writes one FP32
+        # value per row. The portable path bounds its decoded intermediates.
+        use_fused = self._fused_backend is not None and info["ggml_type"] in (12, 14)
+        bytes_per_row = info["row_bytes"] + 4 if use_fused else 16 * info["input_width"]
+        rows = self.workspace_bytes // bytes_per_row
+        if block_rows is not None:
+            rows = min(rows, block_rows)
+        if rows < 1:
+            raise GGUFWeightError("one projection row exceeds decode workspace")
+        spec, absolute, host, gpu = self._prepare(name)
+        result = torch.empty(info["output_width"], dtype=torch.float32, device=self.device)
+        for begin in range(0, info["output_width"], rows):
+            count = min(rows, info["output_width"] - begin)
+            packed = self._window(absolute, begin * info["row_bytes"],
+                                  count * info["row_bytes"], host, gpu)
+            if use_fused:
+                values = self._fused_backend.matvec(
+                    packed, vector, spec.ggml_type, count, info["input_width"])
+                result[begin:begin + count] = values
+                self._counts["fused_rows"] += count
+                del values
+            else:
+                decoded = decode_packed(packed, spec.ggml_type, check_finite=False)
+                result[begin:begin + count] = decoded.reshape(count, info["input_width"]) @ vector
+                self._counts["decoded_elements"] += decoded.numel()
+                del decoded
+            estimate = count * bytes_per_row
+            self._counts["peak_decode_workspace_estimate"] = max(
+                self._counts["peak_decode_workspace_estimate"], estimate)
+            del packed
+        require_finite(result, "nonfinite memory projection output")
+        self._counts["projections"] += 1
+        self._counts["fused_projections"] += int(use_fused)
+        return result
+
+    def row(self, name, index, *, device=None):
+        """Sparse embedding lookup; do not admit its whole table for one row."""
+        import torch
+
+        self._target(device)
+        self.assert_source()
+        info = self.reader.tensor_info(name)
+        if type(index) is not int or not 0 <= index < info["output_width"]:
+            raise GGUFWeightError("embedding row index outside tensor")
+        if info["input_width"] * 32 > self.workspace_bytes:
+            raise GGUFWeightError("embedding row exceeds decode workspace")
+        spec, key, absolute, _ = self._info(name)
+        packed = self._window(absolute, index * info["row_bytes"], info["row_bytes"],
+                              self._host.get(key), self._gpu.get(key))
+        result = decode_packed(packed, spec.ggml_type).clone()
+        self._counts["decoded_elements"] += result.numel()
+        self._counts["row_requests"] += 1
+        return result
+
+    def tensor(self, name, *, device=None):
+        """Return a small vector/conv tensor with GGUF axes reversed."""
+        self._target(device)
+        self.assert_source()
+        spec, _, _, _ = self._info(name)
+        if spec.ggml_type not in (0, 1):
+            raise GGUFWeightError("small tensor access supports F32/F16 only")
+        if math.prod(spec.dims) * 32 > self.workspace_bytes:
+            raise GGUFWeightError("small tensor exceeds decode workspace")
+        spec, absolute, host, gpu = self._prepare(name)
+        size = math.prod(spec.dims) * BLOCK_SCHEMES[spec.ggml_type][1]
+        packed = self._window(absolute, 0, size, host, gpu)
+        result = decode_packed(packed, spec.ggml_type).reshape(tuple(reversed(spec.dims))).clone()
+        self._counts["decoded_elements"] += result.numel()
+        self._counts["small_tensor_requests"] += 1
+        return result
+
+    def stats(self):
+        return dict(
+            self._counts,
+            checkpoint_path=str(self.path), checkpoint_size_bytes=self._identity[0],
+            checkpoint_mtime_ns=self._identity[1], device=str(self.device),
+            host_budget_bytes=self.host_budget_bytes, gpu_budget_bytes=self.gpu_budget_bytes,
+            workspace_budget_bytes=self.workspace_bytes,
+            host_free_reserve_bytes=self.reserve_host_free_bytes,
+            host_resident_bytes=self._host_bytes, gpu_resident_bytes=self._gpu_bytes,
+            pinned_host_budget_bytes=self.pinned_host_budget_bytes,
+            pinned_host_resident_bytes=self._pinned_host_bytes,
+            pinned_host_resident_tensors=self._pinned_host_tensors,
+            pinned_host_note=self._pinning_note,
+            physical_gpu_memory=dict(
+                self._physical_sample or {}, available_bound_bytes=self._physical_free_bound,
+                observation_age_seconds=(None if self._physical_observed_at is None else
+                                         max(0., time.monotonic() - self._physical_observed_at)),
+                note=self._physical_memory_note,
+                policy="startup_token_and_admission_observations_not_reservations"),
+            host_resident_tensors=len(self._host), gpu_resident_tensors=len(self._gpu),
+            policy="fixed_admission_nonpolluting_misses", packed_weights_preserved=True,
+            source_counter_is_physical_disk_io=False, closed=self._closed,
+            kernel_backend=self._fused_backend.name if self._fused_backend is not None else "torch_dequant_matvec",
+            backend_note=self._backend_note,
+        )
+
+    def close(self):
+        if self._closed:
+            return
+        self._gpu.clear()
+        self._host.clear()
+        self._gpu_bytes = self._host_bytes = 0
+        self._pinned_host_bytes = self._pinned_host_tensors = 0
+        self._mapping.close()
+        self._file.close()
+        self._closed = True
+        if self._physical_monitor is not None:
+            monitor, self._physical_monitor = self._physical_monitor, None
+            monitor.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, traceback):
+        self.close()

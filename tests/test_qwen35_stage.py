@@ -40,7 +40,8 @@ def _save_named_sha256(parent,blob):
 def test_staging_missing_model_is_an_explicit_blocker(tmp_path):
     result=inspect_staging(tmp_path)
     assert not result["model_gguf_indices_ready"]
-    assert not result["language_generation_ready"]
+    assert result["language_generation_ready"] is None
+    assert result["live_runtime_checked"] is False
     assert "WAITING_FOR_EXACT_MODEL_BLOBS" in result["reasons"]
     assert len(result["files"])==2
 
@@ -55,8 +56,13 @@ def test_exact_staged_blobs_are_hashed_and_indexed(tmp_path):
     assert report["declared_total_tensor_elements"]==1024
     assert all(x["all_spans_present"] for x in report["files"])
     assert report["expected_architecture_present"]
-    assert report["language_generation_ready"] is False
-    assert report["full_qwen35_decoder_ready"] is False
+    assert report["language_generation_ready"] is None
+    assert report["full_qwen35_decoder_ready"] is None
+    assert report["full_qwen35_decoder_implemented"] is True
+    assert report["memory_inference_implemented"] is True
+    assert report["live_runtime_checked"] is False
+    assert report["live_runtime_ready"] is None
+    assert "LIVE_RUNTIME_READINESS_NOT_CHECKED" in report["reasons"]
 
 def test_missing_partial_is_not_treated_as_verified(tmp_path):
     digest=EXPECTED_BLOB_DIGESTS[0]
@@ -116,3 +122,4 @@ def test_matrix_read_is_bounded_and_cannot_go_outside_data(tmp_path):
 def test_checkpoint_path_defaults_to_B_approved_root():
     assert str(STAGING_ROOT).lower().startswith("b:")
     assert "QIN_MODEL_STAGING" in str(STAGING_ROOT)
+

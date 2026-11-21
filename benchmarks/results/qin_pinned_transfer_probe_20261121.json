@@ -1,0 +1,280 @@
+{
+  "schema": "qin.pinned_transfer_probe.v1",
+  "passed": true,
+  "full_model_throughput_measured": false,
+  "tensor": {
+    "name": "blk.63.ffn_up.weight",
+    "input_width": 5120,
+    "output_width": 17408,
+    "ggml_type": 12,
+    "row_bytes": 2880,
+    "tensor_bytes": 50135040,
+    "offset": 16486250496
+  },
+  "checkpoint_size_bytes": 16810714400,
+  "checkpoint_mtime_ns": 1793849725911920700,
+  "checkpoint_sha256_from_verified_staging_name": "6c2c13cef89238c3604d756b07b3ef5fafebbd61095feb8553ff449c95e4c1c6",
+  "checkpoint_full_sha256_recomputed": false,
+  "weight_memory_source_sha256": "9eeebacc54c6dae119fcb33e1b5497a8ece5cee64bd031b966a65168b3acc8e4",
+  "probe_source_sha256": "460fb0f2fc0a141e071c977eb7c12e013c63943ef022783c447c2969e2ebd338",
+  "device_free_bytes_before": 15806234624,
+  "device_total_bytes": 17170956288,
+  "packed_sha256": "8e0a9772e414eaeae1c22b2f280ccd797e4682c8505f932e41556abb47131339",
+  "packed_storage_bytes_equal": true,
+  "full_projection_bitwise_equal": true,
+  "independent_fp64_row_check": {
+    "rows": 32,
+    "passed": true,
+    "max_abs_error": 1.0191664705228032e-07,
+    "max_forward_error_bound": 3.7440144961971484e-05
+  },
+  "measurement_order": [
+    "pageable",
+    "pinned",
+    "pinned",
+    "pageable",
+    "pageable",
+    "pinned",
+    "pinned",
+    "pageable",
+    "pageable",
+    "pinned",
+    "pinned",
+    "pageable",
+    "pageable",
+    "pinned",
+    "pinned",
+    "pageable",
+    "pageable",
+    "pinned",
+    "pinned",
+    "pageable"
+  ],
+  "samples": {
+    "pageable": {
+      "transfer": [
+        {
+          "wall_seconds": 0.008232800057157874,
+          "cuda_event_ms": 8.174271583557129,
+          "effective_gb_per_second": 6.089670543670122
+        },
+        {
+          "wall_seconds": 0.00785300019197166,
+          "cuda_event_ms": 7.800704002380371,
+          "effective_gb_per_second": 6.384189325661095
+        },
+        {
+          "wall_seconds": 0.00920649990439415,
+          "cuda_event_ms": 9.156864166259766,
+          "effective_gb_per_second": 5.4456134818478805
+        },
+        {
+          "wall_seconds": 0.009742399910464883,
+          "cuda_event_ms": 9.694656372070312,
+          "effective_gb_per_second": 5.1460667249090255
+        },
+        {
+          "wall_seconds": 0.009211399825289845,
+          "cuda_event_ms": 9.163104057312012,
+          "effective_gb_per_second": 5.442716736967006
+        },
+        {
+          "wall_seconds": 0.009376300033181906,
+          "cuda_event_ms": 9.32960033416748,
+          "effective_gb_per_second": 5.3469961309446665
+        },
+        {
+          "wall_seconds": 0.009169999975711107,
+          "cuda_event_ms": 9.119071960449219,
+          "effective_gb_per_second": 5.467289000304732
+        },
+        {
+          "wall_seconds": 0.010257299989461899,
+          "cuda_event_ms": 10.202431678771973,
+          "effective_gb_per_second": 4.887742393369359
+        },
+        {
+          "wall_seconds": 0.010052399942651391,
+          "cuda_event_ms": 10.002559661865234,
+          "effective_gb_per_second": 4.987370208708243
+        },
+        {
+          "wall_seconds": 0.009828400099650025,
+          "cuda_event_ms": 9.781984329223633,
+          "effective_gb_per_second": 5.101037757079633
+        }
+      ],
+      "projection": [
+        0.01358929998241365,
+        0.011533600045368075,
+        0.013659699819982052,
+        0.012675700010731816,
+        0.011682100128382444,
+        0.01131690014153719,
+        0.011414299951866269,
+        0.012670200085267425,
+        0.013011100003495812,
+        0.01287619979120791
+      ]
+    },
+    "pinned": {
+      "transfer": [
+        {
+          "wall_seconds": 0.0023987998720258474,
+          "cuda_event_ms": 2.3571200370788574,
+          "effective_gb_per_second": 20.900051140014313
+        },
+        {
+          "wall_seconds": 0.0022806001361459494,
+          "cuda_event_ms": 2.2357120513916016,
+          "effective_gb_per_second": 21.983266248823707
+        },
+        {
+          "wall_seconds": 0.002331000054255128,
+          "cuda_event_ms": 2.2865920066833496,
+          "effective_gb_per_second": 21.50795316734588
+        },
+        {
+          "wall_seconds": 0.0022586998529732227,
+          "cuda_event_ms": 2.2162559032440186,
+          "effective_gb_per_second": 22.196415311226552
+        },
+        {
+          "wall_seconds": 0.002363499952480197,
+          "cuda_event_ms": 2.3141438961029053,
+          "effective_gb_per_second": 21.212202668923076
+        },
+        {
+          "wall_seconds": 0.00227269995957613,
+          "cuda_event_ms": 2.227519989013672,
+          "effective_gb_per_second": 22.059682708557112
+        },
+        {
+          "wall_seconds": 0.002339799888432026,
+          "cuda_event_ms": 2.2916159629821777,
+          "effective_gb_per_second": 21.42706316376358
+        },
+        {
+          "wall_seconds": 0.0023040000814944506,
+          "cuda_event_ms": 2.2551040649414062,
+          "effective_gb_per_second": 21.759999230330216
+        },
+        {
+          "wall_seconds": 0.0023252000100910664,
+          "cuda_event_ms": 2.281791925430298,
+          "effective_gb_per_second": 21.561603209367124
+        },
+        {
+          "wall_seconds": 0.002277499996125698,
+          "cuda_event_ms": 2.2344961166381836,
+          "effective_gb_per_second": 22.013189938654552
+        }
+      ],
+      "projection": [
+        0.004227899946272373,
+        0.003977099899202585,
+        0.0043357000686228275,
+        0.004093999974429607,
+        0.004134499933570623,
+        0.0037797000259160995,
+        0.004553300095722079,
+        0.0038377000018954277,
+        0.004487999947741628,
+        0.0039097999688237906
+      ]
+    }
+  },
+  "summary": {
+    "pageable": {
+      "transfer_median_seconds": 0.009293849929235876,
+      "transfer_min_seconds": 0.00785300019197166,
+      "projection_median_seconds": 0.01267295004799962,
+      "actual_host_pinned": false,
+      "stats": {
+        "projections": 13,
+        "row_requests": 0,
+        "small_tensor_requests": 0,
+        "source_fetches": 1,
+        "source_fetch_bytes": 50135040,
+        "host_hits": 12,
+        "host_misses": 1,
+        "gpu_hits": 0,
+        "gpu_misses": 13,
+        "host_admission_rejections": 0,
+        "gpu_admission_rejections": 13,
+        "host_to_device_bytes": 1253376000,
+        "host_low_memory_rejections": 0,
+        "decoded_elements": 0,
+        "fused_projections": 13,
+        "fused_rows": 226304,
+        "peak_staging_bytes": 50135040,
+        "peak_decode_workspace_estimate": 50204672,
+        "checkpoint_path": "B:\\QELM-Training\\Brain\\QIN_MODEL_STAGING\\Qwen38Abliterated\\sha256-6c2c13cef89238c3604d756b07b3ef5fafebbd61095feb8553ff449c95e4c1c6",
+        "checkpoint_size_bytes": 16810714400,
+        "checkpoint_mtime_ns": 1793849725911920700,
+        "device": "cuda:0",
+        "host_budget_bytes": 134217728,
+        "gpu_budget_bytes": 0,
+        "workspace_budget_bytes": 268435456,
+        "host_free_reserve_bytes": 2147483648,
+        "host_resident_bytes": 50135040,
+        "gpu_resident_bytes": 0,
+        "host_resident_tensors": 1,
+        "gpu_resident_tensors": 0,
+        "policy": "fixed_admission_nonpolluting_misses",
+        "packed_weights_preserved": true,
+        "source_counter_is_physical_disk_io": false,
+        "closed": false,
+        "kernel_backend": "qin_nvrtc_packed_q4k_q6k_fp32",
+        "backend_note": null
+      }
+    },
+    "pinned": {
+      "transfer_median_seconds": 0.0023146000457927585,
+      "transfer_min_seconds": 0.0022586998529732227,
+      "projection_median_seconds": 0.004114249954000115,
+      "actual_host_pinned": true,
+      "stats": {
+        "projections": 13,
+        "row_requests": 0,
+        "small_tensor_requests": 0,
+        "source_fetches": 1,
+        "source_fetch_bytes": 50135040,
+        "host_hits": 12,
+        "host_misses": 1,
+        "gpu_hits": 0,
+        "gpu_misses": 13,
+        "host_admission_rejections": 0,
+        "gpu_admission_rejections": 13,
+        "host_to_device_bytes": 1253376000,
+        "host_low_memory_rejections": 0,
+        "decoded_elements": 0,
+        "fused_projections": 13,
+        "fused_rows": 226304,
+        "peak_staging_bytes": 50135040,
+        "peak_decode_workspace_estimate": 50204672,
+        "checkpoint_path": "B:\\QELM-Training\\Brain\\QIN_MODEL_STAGING\\Qwen38Abliterated\\sha256-6c2c13cef89238c3604d756b07b3ef5fafebbd61095feb8553ff449c95e4c1c6",
+        "checkpoint_size_bytes": 16810714400,
+        "checkpoint_mtime_ns": 1793849725911920700,
+        "device": "cuda:0",
+        "host_budget_bytes": 134217728,
+        "gpu_budget_bytes": 0,
+        "workspace_budget_bytes": 268435456,
+        "host_free_reserve_bytes": 2147483648,
+        "host_resident_bytes": 50135040,
+        "gpu_resident_bytes": 0,
+        "host_resident_tensors": 1,
+        "gpu_resident_tensors": 0,
+        "policy": "fixed_admission_nonpolluting_misses",
+        "packed_weights_preserved": true,
+        "source_counter_is_physical_disk_io": false,
+        "closed": false,
+        "kernel_backend": "qin_nvrtc_packed_q4k_q6k_fp32",
+        "backend_note": null
+      }
+    }
+  },
+  "pinned_transfer_speedup": 4.015315711295037,
+  "pinned_projection_speedup": 3.0802576872312373,
+  "source_identity_unchanged": true
+}

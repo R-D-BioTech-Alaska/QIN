@@ -1,0 +1,137 @@
+{
+  "schema": "qin.arabic_live_divergence.v1",
+  "created_utc": "2026-11-21T08:33:30.548012+00:00",
+  "model": "huihui_ai/Qwen3.8-abliterated:27b",
+  "native_baseline_tokens": [
+    30350,
+    148461,
+    66459,
+    172006,
+    189594,
+    182191
+  ],
+  "native_baseline_token_texts": [
+    "\u0627\u0644",
+    "\u0639\u0629",
+    "\u060c",
+    " \u0648\u0647\u064a",
+    " \u0642\u0631\u0627\u0621\u0629",
+    " \u0627\u0644\u0643\u062a\u0627\u0628"
+  ],
+  "independent_reference_token_texts": [
+    "\u0627\u0644",
+    "\u0639\u0629",
+    "\u060c",
+    " \u0648\u0647\u064a",
+    " \u0642\u0631\u0627\u0621\u0629",
+    "\u064c"
+  ],
+  "reference_first_text_divergence_position_1_based": 6,
+  "reference_sixth_top3": [
+    {
+      "token": "\u064c",
+      "logprob": -2.6571125984191895
+    },
+    {
+      "token": " \u0627\u0644\u0643\u062a\u0627\u0628",
+      "logprob": -2.679588556289673
+    },
+    {
+      "token": " \u0643\u062a\u0627\u0628",
+      "logprob": -2.6878788471221924
+    }
+  ],
+  "live_native_output": "\u0627\u0644\u0639\u0629\u060c \u0648\u0647\u064a \u0642\u0631\u0627\u0621\u0629 \u0627\u0644\u0643\u062a\u0627\u0628",
+  "baseline_native_six_token_text": "\u0627\u0644\u0639\u0629\u060c \u0648\u0647\u064a \u0642\u0631\u0627\u0621\u0629 \u0627\u0644\u0643\u062a\u0627\u0628",
+  "live_matches_native_baseline": true,
+  "live_usage": {
+    "prompt_tokens": 1,
+    "completion_tokens": 6,
+    "total_tokens": 7
+  },
+  "live_metrics": {
+    "elapsed_seconds": 27.931067399913445,
+    "prefill_seconds": 5.137549000093713,
+    "time_to_first_token_seconds": 5.138922299956903,
+    "decode_step_seconds": [
+      4.925021799979731,
+      4.074129400076345,
+      4.406560100149363,
+      4.1599353000056,
+      5.227329600136727
+    ],
+    "decode_tokens_per_second": 0.21936582375423672,
+    "reused_prefix_tokens": 0,
+    "weight_memory": {
+      "projections": 18858,
+      "row_requests": 38,
+      "small_tensor_requests": 13386,
+      "source_fetches": 888,
+      "source_fetch_bytes": 15821353856,
+      "host_hits": 14152,
+      "host_misses": 850,
+      "gpu_hits": 17242,
+      "gpu_misses": 15002,
+      "host_admission_rejections": 0,
+      "gpu_admission_rejections": 14536,
+      "host_to_device_bytes": 333633711616,
+      "host_low_memory_rejections": 0,
+      "decoded_elements": 100580352,
+      "fused_projections": 18858,
+      "fused_rows": 150835200,
+      "peak_staging_bytes": 268178400,
+      "peak_decode_workspace_estimate": 268433808,
+      "checkpoint_path": "B:\\QELM-Training\\Brain\\QIN_MODEL_STAGING\\Qwen38Abliterated\\sha256-6c2c13cef89238c3604d756b07b3ef5fafebbd61095feb8553ff449c95e4c1c6",
+      "checkpoint_size_bytes": 16810714400,
+      "checkpoint_mtime_ns": 1793849725911920700,
+      "device": "cuda:0",
+      "host_budget_bytes": 25769803776,
+      "gpu_budget_bytes": 6442450944,
+      "workspace_budget_bytes": 268435456,
+      "host_free_reserve_bytes": 2147483648,
+      "host_resident_bytes": 15821244416,
+      "gpu_resident_bytes": 6442450816,
+      "host_resident_tensors": 850,
+      "gpu_resident_tensors": 466,
+      "policy": "fixed_admission_nonpolluting_misses",
+      "packed_weights_preserved": true,
+      "source_counter_is_physical_disk_io": false,
+      "closed": false,
+      "kernel_backend": "qin_nvrtc_packed_q4k_q6k_fp32",
+      "backend_note": null
+    },
+    "memory_counter_delta": {
+      "projections": 2982,
+      "row_requests": 6,
+      "small_tensor_requests": 2118,
+      "source_fetches": 6,
+      "source_fetch_bytes": 17280,
+      "host_hits": 2304,
+      "host_misses": 0,
+      "gpu_hits": 2796,
+      "gpu_misses": 2304,
+      "host_admission_rejections": 0,
+      "gpu_admission_rejections": 2304,
+      "host_to_device_bytes": 56272778880,
+      "host_low_memory_rejections": 0,
+      "decoded_elements": 15903744,
+      "fused_projections": 2982,
+      "fused_rows": 24913920,
+      "peak_staging_bytes": 0,
+      "peak_decode_workspace_estimate": 0,
+      "checkpoint_size_bytes": 0,
+      "checkpoint_mtime_ns": 0,
+      "host_budget_bytes": 0,
+      "gpu_budget_bytes": 0,
+      "workspace_budget_bytes": 0,
+      "host_free_reserve_bytes": 0,
+      "host_resident_bytes": 0,
+      "gpu_resident_bytes": 0,
+      "host_resident_tensors": 0,
+      "gpu_resident_tensors": 0
+    },
+    "native_qin": true,
+    "ollama_inference_used": false
+  },
+  "live_request_elapsed_seconds": 27.964374299859628
+}

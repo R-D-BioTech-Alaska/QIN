@@ -1,2 +1,3 @@
-"""QIN: Quantum Inference Network, original structured inference kernel."""
-__version__ = "0.6.0"
+"""QIN: Quantum Inference Network, memory-managed native inference."""
+__version__ = "0.7.0"
+

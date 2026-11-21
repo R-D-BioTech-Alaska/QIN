@@ -1,0 +1,43 @@
+{
+  "schema": "qin.live_http_acceptance.v1",
+  "checked_utc": "2026-11-21T08:34:08.557824+00:00",
+  "health": {
+    "ok": true,
+    "engine": "qin_native",
+    "busy": false
+  },
+  "models": {
+    "object": "list",
+    "data": [
+      {
+        "id": "huihui_ai/Qwen3.8-abliterated:27b",
+        "object": "model",
+        "created": 0,
+        "owned_by": "local"
+      }
+    ]
+  },
+  "idle_cancel": {
+    "cancel_requested": false
+  },
+  "model": "huihui_ai/Qwen3.8-abliterated:27b",
+  "engine": "qin_native",
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8261,
+    "busy": false,
+    "uptime_seconds": 329.9
+  },
+  "weight_memory": {
+    "kernel_backend": "qin_nvrtc_packed_q4k_q6k_fp32",
+    "host_resident_bytes": 15821244416,
+    "host_budget_bytes": 25769803776,
+    "gpu_resident_bytes": 6442450816,
+    "gpu_budget_bytes": 6442450944,
+    "source_fetch_bytes": 15821353856,
+    "host_to_device_bytes": 333633711616,
+    "fused_rows": 150835200,
+    "source_counter_is_physical_disk_io": false
+  },
+  "passed": true
+}

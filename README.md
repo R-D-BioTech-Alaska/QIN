@@ -1,228 +1,275 @@
 # QIN — Quantum Inference Network
 
-An original R&D BioTech Alaska inference project exploring extremely large
-structured models using SubBit tensorized operators and coherent Tripair
-control. QIN is the sole writable repository for this initiative. QSA and Brain
-are read-only architectural references.
+QIN is R&D BioTech Alaska's original **local memory-inference engine**. It
+executes the selected model with explicitly managed **SSD, RAM and VRAM**,
+keeps useful packed weights resident between tokens and requests, and exposes
+local chat and an OpenAI-compatible API. The runtime, memory manager and
+decoder are editable QIN source. The [project goal](docs/PROJECT_GOAL.md)
+defines this working path and the evidence required to validate it.
 
-## Current selected model — existing Qwen3.8 abliterated 27B
+## Verified memory-inference checkpoint
 
-The **actual owner-selected model** is already installed on the workstation
-under Ollama ID `huihui_ai/Qwen3.8-abliterated:27b` (27,320,697,856
-parameters, Q4_K_M, GGUF `qwen35`). It is a **dense hybrid**
-64-main-layer model (48 Gated DeltaNet + 16 full-attention) with one
-auxiliary MTP block, 5,120 hidden width and 17,408 FFN width.
+On the RTX 4080 workstation, a matched eight-token warm run improved from
+**17.70 seconds to 9.28 seconds (1.91×)** with the same 6 GiB packed GPU cache.
+Original token IDs and the complete final-logit vector were preserved exactly.
+The local suite passed **226 tests with 11 skipped**; the unchanged fused CUDA
+kernel source also has a separate 15-test opt-in execution receipt.
 
-Do **not** confuse it with the older **Qwen3-Coder 30B-A3B MoE** experiment
-later in this README. That older checkpoint is **not** the selected target.
+The trained SubBit/Tripair projection adapter has executed eight times inside
+real native inference in shadow mode, preserving exact outputs. Its learned
+replacement remains disabled because held-out fidelity fails the existing
+gate. English eight-token reference generation passes; Arabic independent
+reference parity still diverges at the sixth token. Neither result is hidden
+by the passing memory regression.
 
-QIN has recorded **five real reference prompts with five correct answers**
-from this installed Qwen3.8 model. **Ollama performed those reference
-generations; QIN does not yet perform native Qwen3.8 text generation.**
-The model's weights are stored on `I:` outside BrainBridge's currently
-approved project roots. The checkpoint was not downloaded, moved or
-modified.
+See [the execution report](docs/MEMORY_ENGINE_VERIFICATION_20261121.md) for
+full-model timings, observed memory, numerical controls, learned-operator
+results, service acceptance and exact receipt links.
+
+## Open QIN
+
+On the owner's workstation, run:
+
+```powershell
+& "N:\QIN\scripts\START_QIN.cmd"
+```
+
+Then use **http://127.0.0.1:8261**. The launcher uses the existing Python 3.11
+environment, starts native CUDA inference and opens the browser. Keep its
+console open while chatting. The interface includes conversation history,
+response length, Stop, and observed memory and timing information.
+
+If the server is already running, open the same address. A second server
+cannot use the same port.
+
+The equivalent command, with configurable weight-cache budgets, is:
 
 ```powershell
 cd N:\QIN
-py -3 -m qin qwen38-model-info
-py -3 -m qin qwen38-reference --prompt "What is 17 multiplied by 19? Answer with the integer only."
-py -3 .\benchmarks\qwen38_reference_suite.py
-py -3 -m pytest -q
+py -3.11 -m qin.server --port 8261 --device cuda --host-budget-gib 24 --gpu-budget-gib 6 --pinned-host-gib 12 --open-browser
 ```
 
-Read
-[the corrected Qwen3.8 capability gate](docs/QWEN38_ABLITERATED_ACTUAL_MODEL_GATE_20261120.md)
-for exact metadata, benchmark results, limitations, and native next steps.
+The launcher allows up to **24 GiB of packed host weights** and **6 GiB of
+packed GPU weights**. It enables a **12 GiB maximum pinned subset inside the
+host budget** for weights that stream to the GPU. The pinned subset does not
+increase the 24 GiB total host limit. Direct runtime/server invocations leave
+pinning off unless `--pinned-host-gib` is supplied.
 
+These are admission limits; actual residency is reported in status. Recurrent
+state, attention KV state, activations, the 256 MiB decode workspace and
+framework allocations are additional. Device-wide GPU headroom is verified
+through NVML before cache admission and at token boundaries.
 
-## Current verified research target
+## Selected model and source weights
 
-One 20-site binary matrix-product operator addresses 2^40 =
-1,099,511,627,776 logical coefficients. Its rank-one Kronecker-chain test has
-80 stored float64 scalars (640 raw core bytes), not a trillion independent
-stored scalars. A Tripair-selected bank with two such operators addresses
-2,199,023,255,552 virtual coefficients using 160 scalars / 1,280 raw bytes.
-QIN computes selected weights and structured matrix-vector products without
-constructing the dense logical weight matrix.
+| Item | Current selection |
+| --- | --- |
+| Model ID | `huihui_ai/Qwen3.8-abliterated:27b` |
+| GGUF architecture | `qwen35` |
+| Main decoder | 64 layers: 48 Gated DeltaNet and 16 full-attention layers |
+| Checkpoint format | GGUF with the original mixed Q4_K/Q6_K weight representation |
+| Staged checkpoint directory | `B:\QELM-Training\Brain\QIN_MODEL_STAGING\Qwen38Abliterated` |
+| Current application | Local text chat and text completions |
 
-This is a working synthetic demonstration of conditional *representational*
-scale, not a claim of a trained trillion-parameter language model, unlimited
-classical information, or exponential speed on arbitrary tasks.
+QIN reads the already staged, SHA-256-verified checkpoint. The original model
+installation and staged GGUF files remain immutable. No model download,
+repacking or checkpoint rewrite is part of normal startup. The selected
+checkpoint identity is recorded in
+[`qin/qwen35_checkpoint.py`](qin/qwen35_checkpoint.py).
 
-## Implemented
+The installed model's tokenizer and chat template feed QIN's native decoder.
+Ollama is used by separate comparison tools as an independent reference; the
+QIN chat/API generation path executes locally through QIN and has no Ollama
+inference fallback. Vision input and auxiliary MTP prediction are outside the
+current text application.
 
-- Bounded, differentiable rank-one and rank>1 QTT/MPO-style virtual weights
-- Exact coefficient queries and structured dense-vector matvec
-- TT-SVD compression of small dense matrices with full reconstruction gate
-- Three-qubit coherent Tripair with 14 QSA-compatible Pauli observables,
-  phase-ablation and classical-separable reference modes
-- Neutral-by-default Tripair gating to multiple huge operator banks
-- Brain six-trit per byte parity codebook and three-byte lexical cells,
-  including six coherent Tripair slices per cell
-- Qwen-shaped structured MoE gate/up/down kernels, opt-in only
-- Automated dense numerical, autograd, codebook and routing tests
+## How memory inference works
 
-## Run
+One [`WeightMemory`](qin/weight_memory.py) instance serves the complete
+decoder session, including projections, normalization weights, convolution
+weights, embedding rows and the output head.
 
-Python 3.10 or newer:
+| Memory tier | Responsibility |
+| --- | --- |
+| SSD source | Map the original GGUF read-only and fetch required packed spans. |
+| RAM cache | Retain admitted packed tensors within the host budget and free-memory reserve. |
+| VRAM cache | Retain an admitted packed hot set within the GPU budget and free-memory reserve. |
+| Bounded workspace | Stage and execute nonresident weights without expanding the complete model into floating-point matrices. |
 
-    python -m pip install -e '.[native,test]'
-    python -m pytest -q
-    python -m qin status
-    python -m qin subbit-demo --bits 20 --banks 2
+Fixed cache admission preserves resident tensors while misses use bounded
+workspace. An undersized cache does not continually evict its whole hot set
+while traversing this dense hybrid model. QIN's CUDA packed-matrix kernels
+and its native PyTorch path both use the same original checkpoint values;
+backend selection is reported by `weight_memory.kernel_backend` in live
+status. A native backend choice never redirects generation to another server.
 
-This repository's initial integration focuses on the QSA/Brain structural
-kernel. Earlier QIN Qwen4 gateway work exists as a separate candidate
-package; that API path is not represented here as locally verified
-Qwen4 language generation. Do not overwrite a working Qwen4 deployment with
-this experimental branch without explicit model-parity tests.
+The **weight cache persists for the lifetime of the server process**, across
+tokens and across requests. A matching processed prompt prefix can also
+reuse recurrent and attention state. An unrelated prompt resets sequence
+state while retaining the shared weight cache. Restarting the process starts
+a new in-memory cache; it does not modify the checkpoint.
 
-## Engineering requirements for a real multi-trillion-scale model
+The browser retains conversation text locally. The server retains one active
+sequence and accepts one generation at a time. Chat history is included in
+each chat request so the model has the conversation context.
 
-1. Train/distill structured expert operators using actual matched weights and
-   task-relevant objectives. Generic random dense weights fail low-rank gates.
-2. Preserve structure through matvec and, where possible, activations;
-   otherwise activation transfer and bandwidth can dominate.
-3. Implement native CUDA kernels, SSD streaming, rank-adaptive residuals, and
-   source-identified, bounded cache admission.
-4. Train Tripair control and compare phase ablation, a separable control, and
-   parameter-matched classical routing on held-out tasks.
-5. Complete Qwen4-Exp's full local decoder and compare real checkpoint
-   token outputs before claiming language inference.
-6. Measure quality, bytes, VRAM, RAM, cold/warm tokens/sec and SSD I/O on
-   target hardware. Report virtual coefficient count separately from stored
-   independent trainable scalars.
-
-Read docs/ARCHITECTURE.md for sources and the exact acceptance boundaries.
-
-
-## Recursive unbounded logical address layer
-
-QIN recursive SubBit allows a finite procedural rule to define weight values
-at every nonnegative integer coordinate pair. Its zero-padding identity
-condition ensures each finite binary truncation yields exactly the same
-coefficient at any shared address. QIN checks this against its MPO engine
-up to the tested finite windows. A three-qubit Tripair state can control
-which unbounded generator is active.
-
-Example: querying row=column=2^4096 requires only a small number of stored
-factors plus finite computation over a 4097-bit index, rather than a
-2^4096-dimensional matrix. This is a meaningful form of unlimited logical
-addressability, not infinite independent finite-precision model information.
-These generated coefficients still require training and validation before
-being promoted as meaningful language-model parameters.
-
-
-## Measured capability and safe compression
-
-See [QIN Capability Gate 2026-11-20](docs/QIN_CAPABILITY_GATE_20261120.md)
-for local RTX 4080 trillion-coefficient contraction, structured training
-with held-out vectors, Tripair ablation, and actual Qwen3-MoE pretrained
-router-weight compression results. The result is **conditional structured
-representation**, not a currently functional trillion-trained-parameter
-language model.
-
-`qin/admission.py` preserves dense weights unless the bounded MPO
-reconstruction error and stored-scalar savings **both** pass.
-
-
-## Legacy component experiment: abliterated Qwen3-Coder (not selected Qwen3.8)
-
-**Earlier, separate test model: not the currently selected Qwen3.8 checkpoint**,
-not Qwen3.8-Flash-Next or a remotely served Qwen4 model.
-
-- Ollama ID: `huihui_ai/qwen3-coder-abliterated:30b-a3b-instruct-q4_K_M`
-- Architecture: `qwen3moe`, **30,532,122,624** GGUF logical parameters
-- 48 MoE blocks, 128 routed experts/block, 8 selected experts per token
-- File: `N:/Ollama/Models/blobs/sha256-9fddd9b57b678ca9f9f7b07b02c6f7107bc0f8b307e2383a68cf7a513e6ae0f5`
-- GGUF bytes: 18,556,688,736. **No model files or pretrained weights in GitHub.**
-
-QIN now indexes the local GGUF file, checks the Ollama manifest link,
-decodes Q4_K/Q6_K **selected** pretrained expert matrices, loads FP32
-router weights, and executes the native 8-expert MoE weighted sum on
-CPU and RTX 4080 without Ollama inference.
-
-Read-only commands from `N:\QIN`:
+### Observe the running engine
 
 ```powershell
-py -3 -m pip install -e ".[native,test]"
-py -3 -m pytest -q
-py -3 -m qin model-preflight
-py -3 -m qin abliterated-expert --layer 0 --expert 0 --device cuda
-py -3 .\benchmarks\verify_qwen3_routed_layer.py
+Invoke-RestMethod http://127.0.0.1:8261/api/status | ConvertTo-Json -Depth 8
 ```
 
-Current **acceptance scope** is real weight decoding and *one MoE layer*
-using a seeded synthetic 2,048-dimensional activation. Full
-autoregressive text generation requires the embedding/tokenizer,
-full 48-layer attention/normalization stack, KV cache and sampling.
-Do not claim language-model parity, quality or tokens/sec from this
-single-layer test. See
-`docs/LOCAL_ABLITERATED_QWEN3_NATIVE_GATE_20261120.md`.
+Live status identifies `engine: qin_native`, the selected model, readiness,
+current activity, resident weight bytes, configured budgets, cache counters
+and the last generation's measurements. Completion results include prompt
+and output token counts, time to first token, prefill time, decode timing,
+prefix reuse and memory-counter deltas.
 
+`source_fetch_bytes` measures copies from the file mapping. It is not a
+physical-SSD traffic measurement: the operating system may satisfy those
+copies from its own file cache. Resident packed-weight counters also differ
+from total process RAM or total CUDA allocation.
 
-### Copy exactly two selected Qwen3.8 blobs, not the whole Ollama store
+## Local API
 
-Do **not** copy `I:\AI\Q3_K-GGUF`: it contains unrelated models and may be hundreds of gigabytes. The approved transfer script selects **only the two SHA-256-named files** in Ollama's verified `Qwen3.8-abliterated:27b` Modelfile and preserves the original installation. Its target is `B:\QELM-Training\Brain\QIN_MODEL_STAGING\Qwen38Abliterated`, with about 84 GB of verified free space on `B:`.
+Use **`http://127.0.0.1:8261/v1`** as the API base URL and either the exact
+selected model ID or the local alias **`qin`**. No API key is required by the
+local server. It binds only to `127.0.0.1`.
 
-Run exactly:
+| Route | Purpose |
+| --- | --- |
+| `GET /` | Browser chat interface |
+| `GET /health` | Application health and activity |
+| `GET /api/status` | Native runtime, memory and generation measurements |
+| `GET /v1/models` | Selected model identity |
+| `POST /v1/chat/completions` | Chat messages with the checkpoint's chat template |
+| `POST /v1/completions` | Raw text prompt completion |
+| `POST /api/cancel` | Request cancellation of the active generation |
+
+Example chat request:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "N:\QIN\scripts\COPY_QWEN38_TO_QIN_STAGING.ps1"
+$body = @{
+    model = "qin"
+    messages = @(
+        @{ role = "user"; content = "What is 17 multiplied by 19? Answer with the integer only." }
+    )
+    max_tokens = 32
+    temperature = 0
+    stream = $false
+} | ConvertTo-Json -Depth 6
+
+$reply = Invoke-RestMethod `
+    -Uri http://127.0.0.1:8261/v1/chat/completions `
+    -Method Post -ContentType "application/json; charset=utf-8" -Body $body
+$reply.choices[0].message.content
+$reply.qin_metrics
 ```
 
-See [the exact two-blob staging handoff](docs/QWEN38_MODEL_STAGING_HANDOFF.md) for integrity gates and QIN's follow-up native matrix-row test. This does not establish a complete native qwen35 decoder or SubBit language-quality improvement.
+Set `stream` to `true` for UTF-8 server-sent events. Chat streams contain
+OpenAI-style role/content deltas, a final completion event with usage and
+`qin_metrics`, and `data: [DONE]`. For raw completions, supply `prompt` in
+place of `messages` and use `/v1/completions`.
 
+The implemented API supports text messages with `system`, `user` and
+`assistant` roles, one completion per request, and temperature from 0 to 2.
+Temperature 0 selects greedy decoding. The default output limit is 64
+tokens; each request may ask for 1–256 tokens. Prompt plus requested output
+must fit the current **2,048-token runtime context limit**. Requests are also
+bounded to 64 KiB of JSON, 64 messages and 32,768 prompt characters.
+Unsupported tool calls, custom stop strings and other unimplemented sampling
+options return an explicit request error. A concurrent generation receives
+HTTP 409. Stop or a disconnected client signals cancellation at the next
+safe runtime boundary.
 
-## QIN v0.6 — Native staged Qwen3.8 research decoder
+## Running as a local background process
 
-The owner has **successfully staged and SHA-256 verified both exact files**
-from their existing abliterated Qwen3.8 27B checkpoint on approved
-`B:\QELM-Training\Brain\QIN_MODEL_STAGING\Qwen38Abliterated`.
-
-QIN's new code directly reads the model's real Q4_K/Q6_K tensors and
-executes its pretrained components without Ollama inference:
-- Complete 5,120→17,408→5,120 SwiGLU feedforward sublayer
-- Real 48-head Gated DeltaNet recurrence with convolution and state
-- Real gated 24-query/4-KV head full attention with 64-d partial RoPE
-- Input token-embedding lookup and multi-block decoder integration
-- Bounded direct real-weight SubBit fidelity/admission experiments
-- Optional **one-layer** FP16 CUDA cache, warm 1.84 ms measured
-- GGUF token-ID labels, including actual special-token numbering
-
-Both layer types passed CPU/CUDA numerical checks on the actual staged
-weights; the first four consecutive pretrained layers ran on the RTX 4080.
-The verified component results and the **failed post-hoc SubBit
-compression** tests are documented in
-[the native real-model engineering report](docs/QWEN38_NATIVE_REAL_EXECUTION_20261121.md).
-
-**First complete native Qwen3.8 next-token prediction verified:** QIN
-executed 64 genuine pretrained main layers plus the 248,320-logit
-head with no Ollama inference. An initial wrong output was traced to
-incorrect Gated DeltaNet query/key-head indexing, fixed to match
-`head_index % 16` in the independent llama.cpp CUDA implementation.
-QIN's corrected native next-token ID **30350**, decoded `ال`,
-matches the independent local Ollama prediction `ال` for the exact
-one-token input ID151644. The corrected cold pass took **503.7 seconds**.
-
-This is precisely **one-token output parity**, not full logits parity,
-sustained text generation, held-out language-quality equivalence, or
-a trained SubBit/Tripair improvement. See
-[the explicit failed-before/passed-after parity record](docs/QWEN38_NATIVE_TOKEN_PARITY_DIAGNOSIS_20261121.md)
-and [the machine-readable evidence](benchmarks/results/qwen38_native_one_token_verified_compact_20261120.json).
-The existing synthetic trillion-coefficient claims are separate and
-do not establish independently trained language capacity.
-
-Run with the existing staged model:
+The launcher above runs in its console. The optional local process manager
+starts the same server with the current Python 3.11 interpreter and records
+startup details:
 
 ```powershell
 cd N:\QIN
-py -3 -m pytest -q
-py -3 .\benchmarks\run_qwen35_delta_block.py
-py -3 .\benchmarks\run_qwen35_attention_block.py
-py -3 .\benchmarks\qwen38_four_block_probe.py
+py -3.11 .\scripts\manage_server.py start --port 8261 --pinned-host-gib 12
+py -3.11 .\scripts\manage_server.py status --port 8261
 ```
 
-Only QIN source and result receipts are written. The original Ollama
-store, Brain, QSA, and staged GGUF checkpoints remain untouched.
+Run `status` after the start command has exited to confirm the live process
+remains available. The manager reuses an existing healthy QIN listener and
+leaves an unrecognized listener untouched. Startup logs append to
+`N:\QIN\runtime\server.log`; process metadata is recorded in
+`N:\QIN\runtime\server_info.json`. A metadata file alone does not establish
+that a server is still running.
+
+For a single terminal generation:
+
+```powershell
+cd N:\QIN
+py -3.11 -m qin generate --chat --prompt "What is 17 multiplied by 19? Answer with the integer only." --max-tokens 32
+```
+
+Each terminal invocation creates its own runtime. Use the server when you
+want the model's in-memory weight cache to survive between requests.
+
+## Source and validation
+
+| Source | Responsibility |
+| --- | --- |
+| [`qin/weight_memory.py`](qin/weight_memory.py) | Shared source-bound SSD/RAM/VRAM weight provider |
+| [`qin/gguf_cuda.py`](qin/gguf_cuda.py) | Native fused packed Q4_K/Q6_K CUDA matrix-vector kernels |
+| [`qin/gguf_torch.py`](qin/gguf_torch.py) | Native packed-weight decoding and numerical reference path |
+| [`qin/qwen35_text_decoder.py`](qin/qwen35_text_decoder.py) | Selected model's main decoder stack and recurrent/attention state |
+| [`qin/gguf_tokenizer.py`](qin/gguf_tokenizer.py) | GGUF tokenizer and checkpoint chat template |
+| [`qin/runtime.py`](qin/runtime.py) | Persistent inference session and token-generation loop |
+| [`qin/server.py`](qin/server.py), [`qin/webui.html`](qin/webui.html) | Local API, streaming and browser chat |
+
+Use the existing CUDA-enabled Python 3.11 environment on the workstation.
+For development, the project extras declare the native runtime and test
+dependencies:
+
+```powershell
+cd N:\QIN
+py -3.11 -m pip install -e ".[native,test]"
+py -3.11 -m pytest -q
+```
+
+Component tests cover packed decoding, memory admission and reuse, decoder
+math, tokenizer behavior, runtime state and HTTP streaming/cancellation.
+Real-model verification lives in `benchmarks/verify_memory_inference.py` and
+`benchmarks/verify_live_memory_server.py`; their JSON receipts separate model
+outputs, reference comparisons and observed memory/timing. A passing route
+test or isolated token match does not establish complete language-quality
+equivalence. Performance claims must identify their actual workload,
+backend, cold/warm state and measured result.
+
+## SubBit and Tripair research
+
+QIN retains its SubBit structured operators, recursive addressing, lexical
+encoding, Tripair control and bounded admission experiments. They remain
+part of the project's research direction. The modules include
+`qin/subbit.py`, `qin/recursive_subbit.py`, `qin/lexical_subbit.py`,
+`qin/tripair.py`, `qin/structured_moe.py` and `qin/admission.py`.
+
+The optional [`qin/learned_projection.py`](qin/learned_projection.py) adapter
+now connects trained structured banks to the same memory-provider interface.
+`benchmarks/distill_learned_projection.py` trains against a complete real
+5120-input, 48-output model projection, with coherent and classical routing
+controls. Source identity, stored bytes, held-out errors and model-level
+quality gates govern admission. The completed candidate runs in shadow mode;
+its current bank outputs fail fidelity, so exact pretrained inference remains
+authoritative. [Training and shadow evidence](docs/MEMORY_ENGINE_VERIFICATION_20261121.md#learned-subbittripair-integration)
+
+A compact operator can address a very large set of virtual coefficients.
+That count is distinct from independently stored or trained parameters and
+does not establish trained trillion-parameter language capacity. Applying a
+structured representation or Tripair control to the selected model requires
+measured fidelity and task-quality evidence for that specific change.
+Ordinary memory-cache improvements do not establish a SubBit or Tripair
+language-quality benefit. The current native path preserves the selected
+pretrained checkpoint's weights.
+
+Earlier Qwen3-Coder MoE experiments and dated reports remain historical
+component evidence. The selected `qwen35` dense hybrid model determines the
+current decoder and memory behavior. QIN is the writable project; Brain and
+QSA remain read-only architectural references. Pretrained model files are
+not included in GitHub.

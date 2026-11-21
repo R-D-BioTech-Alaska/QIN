@@ -1,0 +1,140 @@
+"""Pinned-budget wiring with fake model constructors; no GPU, HTTP or processes."""
+from contextlib import ExitStack
+import importlib.util
+import io
+from pathlib import Path
+import sys
+import threading
+from types import ModuleType, SimpleNamespace
+import unittest
+from unittest.mock import Mock, patch
+
+from qin import cli, server
+
+
+def module(name, **values):
+    result = ModuleType(name)
+    result.__dict__.update(values)
+    return result
+
+
+def runtime_class():
+    # Load the actual constructor without importing any model/checkpoint files.
+    source = Path(__file__).resolve().parents[1] / "qin" / "runtime.py"
+    spec = importlib.util.spec_from_file_location("qin._runtime_budget_tested", source)
+    tested = importlib.util.module_from_spec(spec)
+    checkpoint = module("qin.qwen35_checkpoint", MODEL_ID=server.MODEL_ID)
+    with patch.dict(sys.modules, {checkpoint.__name__: checkpoint}):
+        spec.loader.exec_module(tested)
+    return tested.QINRuntime
+
+
+class RuntimeBudgetTests(unittest.TestCase):
+    def setUp(self):
+        self.runtime = runtime_class()
+        self.decoder = Mock(checkpoint=Path("unused.gguf"))
+        self.make_decoder = Mock(return_value=self.decoder)
+        self.make_tokenizer = Mock(return_value=SimpleNamespace(stop_token_ids=[]))
+        self.torch = module("torch", set_num_threads=Mock())
+        self.context = ExitStack()
+        self.addCleanup(self.context.close)
+        self.context.enter_context(patch.dict(sys.modules, {
+            "torch": self.torch,
+            "qin.qwen35_text_decoder": module("qin.qwen35_text_decoder",
+                                             Qwen35NativeTextDecoder=self.make_decoder),
+            "qin.gguf_tokenizer": module("qin.gguf_tokenizer",
+                                        Qwen35GGUFTokenizer=self.make_tokenizer),
+        }))
+
+    def test_default_remains_unpinned(self):
+        engine = self.runtime(device="cpu", gpu_budget_gib=0)
+        config = self.make_decoder.call_args.kwargs["memory_config"]
+        self.assertEqual(config["pinned_host_budget_bytes"], 0)
+        self.assertEqual(config["host_budget_bytes"], 24 << 30)
+        self.assertEqual(config["gpu_budget_bytes"], 0)
+        engine.close()
+        self.decoder.close.assert_called_once()
+
+    def test_pinned_budget_is_a_subset_without_enlarging_total_host_budget(self):
+        engine = self.runtime(device="cpu", host_budget_gib=0.5,
+                              pinned_host_budget_gib=0.25, gpu_budget_gib=0,
+                              workspace_mib=16)
+        config = self.make_decoder.call_args.kwargs["memory_config"]
+        self.assertEqual(config, {"host_budget_bytes": 1 << 29,
+                                  "pinned_host_budget_bytes": 1 << 28,
+                                  "gpu_budget_bytes": 0,
+                                  "workspace_bytes": 16 << 20})
+        engine.close()
+
+    def test_equal_host_and_pinned_budgets_are_valid_including_zero(self):
+        for budget in (0, 2):
+            with self.subTest(budget=budget):
+                engine = self.runtime(device="cpu", host_budget_gib=budget,
+                                      pinned_host_budget_gib=budget, gpu_budget_gib=0)
+                config = self.make_decoder.call_args.kwargs["memory_config"]
+                self.assertEqual(config["pinned_host_budget_bytes"], budget << 30)
+                engine.close()
+
+    def test_invalid_pinned_budgets_fail_before_model_allocation(self):
+        for budget in (True, -1, float("nan"), float("inf"), 2.01):
+            with self.subTest(budget=budget), self.assertRaises(ValueError):
+                self.runtime(device="cpu", host_budget_gib=2,
+                             pinned_host_budget_gib=budget, gpu_budget_gib=0)
+        self.make_decoder.assert_not_called()
+        self.make_tokenizer.assert_not_called()
+        self.torch.set_num_threads.assert_not_called()
+
+
+class CommandBudgetTests(unittest.TestCase):
+    def setUp(self):
+        self.engine = Mock()
+        self.engine.stream.return_value = iter(())
+        self.make_runtime = Mock(return_value=self.engine)
+        self.fake_server = Mock(generation_lock=threading.Lock())
+        self.context = ExitStack()
+        self.addCleanup(self.context.close)
+        self.context.enter_context(patch.dict(sys.modules, {
+            "qin.runtime": module("qin.runtime", QINRuntime=self.make_runtime)}))
+        self.context.enter_context(patch.object(server, "QINHTTPServer",
+                                               return_value=self.fake_server))
+        self.context.enter_context(patch("sys.stdout", new=io.StringIO()))
+
+    def test_generate_cli_forwards_default_and_explicit_pinned_budget(self):
+        for extra, expected in (([], 0), (["--pinned-host-gib", "1.5"], 1.5)):
+            with self.subTest(expected=expected):
+                self.make_runtime.reset_mock()
+                self.engine.reset_mock()
+                cli.main(["generate", "--prompt", "test", "--host-gib", "2",
+                          "--gpu-gib", "0", "--device", "cpu", *extra])
+                self.make_runtime.assert_called_once_with(
+                    device="cpu", host_budget_gib=2.0, gpu_budget_gib=0.0,
+                    pinned_host_budget_gib=expected)
+                self.engine.close.assert_called_once()
+
+    def test_server_cli_forwards_default_and_explicit_pinned_budget(self):
+        for extra, expected in (([], 0), (["--pinned-host-gib", "1.5"], 1.5)):
+            with self.subTest(expected=expected):
+                self.make_runtime.reset_mock()
+                self.engine.reset_mock()
+                server.main(["--host-budget-gib", "2", "--gpu-budget-gib", "0",
+                             "--device", "cpu", *extra])
+                self.make_runtime.assert_called_once_with(
+                    checkpoint=None, device="cpu", host_budget_gib=2.0,
+                    gpu_budget_gib=0.0, pinned_host_budget_gib=expected)
+                self.engine.close.assert_called_once()
+
+    def test_serve_cli_forwards_through_server_parser_to_runtime(self):
+        for extra, expected in (([], 0), (["--pinned-host-gib", "1.5"], 1.5)):
+            with self.subTest(expected=expected):
+                self.make_runtime.reset_mock()
+                self.engine.reset_mock()
+                cli.main(["serve", "--host-gib", "2", "--gpu-gib", "0",
+                          "--device", "cpu", *extra])
+                self.make_runtime.assert_called_once_with(
+                    checkpoint=None, device="cpu", host_budget_gib=2.0,
+                    gpu_budget_gib=0.0, pinned_host_budget_gib=expected)
+                self.engine.close.assert_called_once()
+
+
+if __name__ == "__main__":
+    unittest.main()

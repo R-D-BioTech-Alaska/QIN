@@ -1,0 +1,18 @@
+{
+  "model": "huihui_ai/Qwen3.8-abliterated:27b",
+  "pretokenizer": "qwen35",
+  "independent_reference": "installed Hugging Face tokenizers BPE implementation",
+  "reference_tables": "exact same GGUF vocabulary/merges; official qwen35 regex",
+  "cases": 176,
+  "all_token_ids_equal": true,
+  "all_utf8_bytes_roundtrip": true,
+  "known_input_token_id": [
+    151644
+  ],
+  "metadata_bytes": 10943713,
+  "token_sequences_sha256": "86465abe71a0b4c195276e2aeb0dc3afb860517ef4e8782366fc31b29eaa4442",
+  "chat_template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+  "elapsed_seconds": 6.422,
+  "weight_tensors_read": false,
+  "model_forward_executed": false
+}

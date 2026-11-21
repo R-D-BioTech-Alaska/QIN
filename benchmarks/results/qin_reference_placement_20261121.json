@@ -1,0 +1,20 @@
+{
+  "schema": "qin.reference_placement.v1",
+  "status": "failed",
+  "started_utc": "2026-11-21T08:58:41.087598+00:00",
+  "engine": "independent_local_Ollama_reference",
+  "qin_native_inference": false,
+  "weights_modified": false,
+  "source_audit": {
+    "ollama": "9a3e8177767245acc62b735eba7d5d8a553606d0",
+    "llama_cpp": "39febd2adb947b70da35e95f9351b3bf58ad170a"
+  },
+  "previous_reference_sha256": "2069476478733d2cd0640d40e3ac694effafe845c5e96a1ca1dd272e82fb6923",
+  "request_changed_fields": [
+    "keep_alive"
+  ],
+  "placement_note": "API size/size_vram are reported runtime memory estimates, not a measured count of offloaded layers or physical disk IO.",
+  "error": "RuntimeError: cannot establish absence of QIN listener",
+  "reference_generation_not_started": true,
+  "finished_utc": "2026-11-21T08:58:41.599046+00:00"
+}

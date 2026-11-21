@@ -7,9 +7,8 @@ Initial state is zero (beginning of sequence), then can be carried forward.
 Per-layer output: pre-attn RMSNorm -> QKV, causal depthwise conv, recurrent
 delta update, gated RMSNorm, output projection -> residual -> pretrained FFN.
 
-This is a candidate implementation. It is NOT yet validated against
-independent llama.cpp layer activations or full-model generated tokens.
-The other 16 full-attention layers and text decoder remain unimplemented.
+The surrounding decoder supplies a shared memory-managed weight provider.
+The streamed implementation remains available for numerical comparisons.
 """
 from __future__ import annotations
 from dataclasses import dataclass
@@ -17,6 +16,7 @@ from pathlib import Path
 import math
 
 from .gguf_native import NativeGGUF,GGUFWeightError
+from .validation import require_finite, require_true
 from .qwen35_ffn import Qwen35NativeFFN,qwen35_rmsnorm,MODEL_WIDTH,RMS_EPS
 from .qwen35_checkpoint import STAGING_ROOT,EXPECTED_BLOB_DIGESTS
 from .qwen35_topology import Qwen35Topology
@@ -49,8 +49,8 @@ class Qwen35DeltaState:
             raise GGUFWeightError("qwen35 delta state shape mismatch")
         if str(self.conv.device)!=str(device) or str(self.memory.device)!=str(device):
             raise GGUFWeightError("qwen35 delta state device mismatch")
-        if not bool(torch.isfinite(self.conv).all()) or not bool(torch.isfinite(self.memory).all()):
-            raise GGUFWeightError("nonfinite delta memory")
+        require_finite(self.conv, "nonfinite delta memory")
+        require_finite(self.memory, "nonfinite delta memory")
 
 def delta_rule_step(q,k,v,beta,decay,memory):
     """Per-head gated delta recurrence with explicit outer-product update.
@@ -84,6 +84,15 @@ def map_recurrent_qk_to_value_heads(q,k,value_heads=HEADS_V):
     indices=torch.arange(value_heads,device=q.device)%q.shape[0]
     return q.index_select(0,indices),k.index_select(0,indices)
 
+def gdn_l2_norm(x,eps=RMS_EPS):
+    """Qwen GDN normalization: x / sqrt(sum(x*x) + eps).
+
+    Unlike torch.normalize's minimum-norm clamp, epsilon is inside the
+    squared norm. This follows the checkpoint's GDN normalization contract.
+    """
+    import torch
+    return x*torch.rsqrt(x.square().sum(dim=-1,keepdim=True)+eps)
+
 def causal_depthwise_step(qkv,weights,conv_state):
     """One-token causal depthwise convolution, oldest to newest."""
     import torch
@@ -111,11 +120,12 @@ class Qwen35NativeDeltaBlock:
         spec=self.reader.tensors.get(name)
         if spec is None or tuple(spec.dims)!=(size,) or spec.ggml_type!=0:
             raise GGUFWeightError("missing real qwen35 F32 vector "+name)
+        if self.base.weight_memory is not None:
+            return self.base.weight_memory.tensor(name,device=device)
         start=self.reader.data_start+spec.offset
         values=np.frombuffer(self.reader._read(start,size*4),dtype="<f4").copy()
         result=torch.from_numpy(values).to(device)
-        if not bool(torch.isfinite(result).all()):
-            raise GGUFWeightError("nonfinite pretrained parameter vector")
+        require_finite(result, "nonfinite pretrained parameter vector")
         return result
     def conv_weights(self,layer,*,device="cpu"):
         import torch
@@ -124,6 +134,8 @@ class Qwen35NativeDeltaBlock:
         spec=self.reader.tensors.get(name)
         if spec is None or spec.dims!=(4,10240) or spec.ggml_type!=0:
             raise GGUFWeightError("Qwen35 conv kernel absent/mismatched")
+        if self.base.weight_memory is not None:
+            return self.base.weight_memory.tensor(name,device=device)
         raw=self.reader._read(self.reader.data_start+spec.offset,4*10240*4)
         weights=torch.from_numpy(
             np.frombuffer(raw,dtype="<f4").copy().reshape(10240,4)
@@ -135,8 +147,9 @@ class Qwen35NativeDeltaBlock:
         if self.topology.block_kind(layer)!="gated_deltanet":
             raise GGUFWeightError("use Gated DeltaNet only on recurrent layers")
         vec=torch.as_tensor(hidden,dtype=torch.float32,device=device)
-        if vec.shape!=(5120,) or not bool(torch.isfinite(vec).all()):
+        if vec.shape!=(5120,):
             raise GGUFWeightError("Qwen35 recurrent block expects finite 5120-vector")
+        require_finite(vec, "Qwen35 recurrent block expects finite 5120-vector")
         state.validate(vec.device)
         root=f"blk.{layer}."
         norm=self.vector(root+"attn_norm.weight",MODEL_WIDTH,device=device)
@@ -149,8 +162,8 @@ class Qwen35NativeDeltaBlock:
         dt=self.vector(root+"ssm_dt.bias",HEADS_V,device=device)
         g=torch.exp(F.softplus(alpha+dt)*A)
         beta=torch.sigmoid(beta)
-        if not bool((g>=0).all()) or not bool(torch.isfinite(g).all()):
-            raise GGUFWeightError("invalid decay factors")
+        require_true((g>=0).all(), "invalid decay factors")
+        require_finite(g, "invalid decay factors")
         conv=self.conv_weights(layer,device=device)
         mixed,new_conv=causal_depthwise_step(qkv,conv,state.conv)
         # GGUF Q and K have 16 heads; 48 V heads reuse them cyclically.
@@ -158,8 +171,8 @@ class Qwen35NativeDeltaBlock:
         raw_q=mixed[:2048].reshape(HEADS_K,HEAD_WIDTH)
         raw_k=mixed[2048:4096].reshape(HEADS_K,HEAD_WIDTH)
         v=mixed[4096:].reshape(HEADS_V,HEAD_WIDTH)
-        q=F.normalize(raw_q,p=2,dim=-1,eps=1e-6)
-        k=F.normalize(raw_k,p=2,dim=-1,eps=1e-6)
+        q=gdn_l2_norm(raw_q)
+        k=gdn_l2_norm(raw_k)
         q,k=map_recurrent_qk_to_value_heads(q,k,HEADS_V)
         result,new_memory=delta_rule_step(q,k,v,beta,g,state.memory)
         norm_v=self.vector(root+"ssm_norm.weight",HEAD_WIDTH,device=device)
@@ -172,3 +185,4 @@ class Qwen35NativeDeltaBlock:
         after_attention,next_state=self.attention_step(hidden,state,layer,device=device)
         out=self.base.forward(after_attention,layer,device=device)
         return out,next_state
+

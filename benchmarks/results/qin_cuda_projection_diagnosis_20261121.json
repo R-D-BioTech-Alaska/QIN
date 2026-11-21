@@ -1,0 +1,78 @@
+{
+  "schema": "qin.cuda_projection_diagnosis.v1",
+  "time_utc": "2026-11-21T08:25:57.325936+00:00",
+  "device": "NVIDIA GeForce RTX 4080",
+  "pytorch": "2.6.0+cu124",
+  "tf32": false,
+  "fixture_seed": 19,
+  "cases": [
+    {
+      "tensor": "q4",
+      "codec": 12,
+      "width": 256,
+      "rows": 12,
+      "max_fused_vs_gpu": 7.62939453125e-06,
+      "max_portable_vs_gpu": 0.0,
+      "max_fused_vs_fp64": 8.001362601817164e-06,
+      "max_portable_vs_fp64": 8.001362601817164e-06,
+      "max_gpu_vs_fp64": 8.001362601817164e-06,
+      "strict_failed_rows": [],
+      "discrepancies": []
+    },
+    {
+      "tensor": "q6",
+      "codec": 14,
+      "width": 256,
+      "rows": 12,
+      "max_fused_vs_gpu": 3.0517578125e-05,
+      "max_portable_vs_gpu": 0.0,
+      "max_fused_vs_fp64": 2.8685759218660678e-05,
+      "max_portable_vs_fp64": 3.0976018962292073e-05,
+      "max_gpu_vs_fp64": 3.0976018962292073e-05,
+      "strict_failed_rows": [
+        4
+      ],
+      "discrepancies": [
+        {
+          "row": 4,
+          "fp64": 2.19622159886228,
+          "gpu_expected": 2.1962127685546875,
+          "fused": 2.1962203979492188,
+          "portable": 2.1962127685546875,
+          "fused_diff": 7.62939453125e-06,
+          "portable_diff": 0.0,
+          "tolerance": 6.392425348167308e-06,
+          "fused_fp64_diff": 1.2009130614387686e-06,
+          "gpu_fp64_diff": 8.830307592688769e-06
+        }
+      ]
+    },
+    {
+      "tensor": "f32",
+      "codec": 0,
+      "width": 32,
+      "rows": 8,
+      "max_fused_vs_gpu": 0.0,
+      "max_portable_vs_gpu": 0.0,
+      "max_fused_vs_fp64": 1.0190858512615364e-07,
+      "max_portable_vs_fp64": 1.0190858512615364e-07,
+      "max_gpu_vs_fp64": 1.0190858512615364e-07,
+      "strict_failed_rows": [],
+      "discrepancies": []
+    },
+    {
+      "tensor": "f16",
+      "codec": 1,
+      "width": 32,
+      "rows": 8,
+      "max_fused_vs_gpu": 0.0,
+      "max_portable_vs_gpu": 0.0,
+      "max_fused_vs_fp64": 3.0756746127735823e-07,
+      "max_portable_vs_fp64": 3.0756746127735823e-07,
+      "max_gpu_vs_fp64": 3.0756746127735823e-07,
+      "strict_failed_rows": [],
+      "discrepancies": []
+    }
+  ],
+  "kernel_backend": "qin_nvrtc_packed_q4k_q6k_fp32"
+}

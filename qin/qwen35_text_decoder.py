@@ -4,19 +4,16 @@ Staged GGUF: exact abliterated 27B qwen35 model. The harness joins
 token embeddings, 48 recurrent Gated DeltaNet layers, 16 full-attention
 layers, real pretrained SwiGLU FFNs, final RMSNorm, and output logits.
 
-Performance is intentionally research-grade: selected matrices are read
-and dequantized anew per invocation. No Ollama inference is used.
-
-Scientific limitation: CPU/CUDA component parity does NOT imply reference
-token/logit parity; qwen35 recurrent and RoPE behavior still need an
-independent same-weight reference comparison before calling this a
-certified native language model.
+The memory_config option connects all model projections to one persistent
+SSD/RAM/VRAM weight store. Without it, the original streamed reference path
+is retained. No Ollama inference is used by either path.
 """
 from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
 from .gguf_native import GGUFWeightError
+from .validation import require_finite, validate_cuda_before_return, validate_pending
 from .qwen35_checkpoint import STAGING_ROOT,EXPECTED_BLOB_DIGESTS
 from .qwen35_ffn import qwen35_rmsnorm,MODEL_WIDTH
 from .qwen35_delta import Qwen35DeltaState,Qwen35NativeDeltaBlock
@@ -29,9 +26,12 @@ LANGUAGE_BLOCKS=64
 class Qwen35NativeTextState:
     layers: list
     position: int=0
+    checkpoint_key: tuple|None=None
+    completed_layers: int=LANGUAGE_BLOCKS
 
 class Qwen35NativeTextDecoder:
-    def __init__(self,checkpoint=None,*,device="cpu",block_rows=256):
+    def __init__(self,checkpoint=None,*,device="cpu",block_rows=256,
+                 memory_config=None):
         import torch
         if device not in ("cpu","cuda"):
             raise GGUFWeightError("QIN text decoder supports cpu/cuda only")
@@ -44,6 +44,14 @@ class Qwen35NativeTextDecoder:
         self.attention=Qwen35NativeAttentionBlock(self.checkpoint)
         self.reader=self.delta.base.matrices
         self.topology=Qwen35Topology()
+        stat=self.checkpoint.stat()
+        self.checkpoint_key=(str(self.checkpoint.resolve()),stat.st_size,stat.st_mtime_ns)
+        self.weight_memory=None
+        if memory_config is not None:
+            from .weight_memory import WeightMemory
+            self.weight_memory=WeightMemory(self.reader,device=device,**memory_config)
+            self.delta.base.weight_memory=self.weight_memory
+            self.attention.model.weight_memory=self.weight_memory
         if not 1<=block_rows<=512:
             raise GGUFWeightError("invalid bounded matrix-row window")
         self.block_rows=block_rows
@@ -65,16 +73,20 @@ class Qwen35NativeTextDecoder:
                 result.append(Qwen35AttentionCache.empty(self.device))
             else:
                 raise GGUFWeightError("invalid main transformer block type")
-        return Qwen35NativeTextState(result)
+        return Qwen35NativeTextState(result,checkpoint_key=self.checkpoint_key)
 
     def embed_token(self,token_id):
         import torch
         if type(token_id)!=int or not 0<=token_id<self.vocab_size:
             raise GGUFWeightError("token ID outside Qwen35 vocabulary")
-        row=self.reader.rows("token_embd.weight",start=token_id,count=1)[0]
-        v=torch.from_numpy(row).to(self.device)
-        if v.shape!=(MODEL_WIDTH,) or not bool(torch.isfinite(v).all()):
+        if self.weight_memory is not None:
+            v=self.weight_memory.row("token_embd.weight",token_id,device=self.device)
+        else:
+            row=self.reader.rows("token_embd.weight",start=token_id,count=1)[0]
+            v=torch.from_numpy(row).to(self.device)
+        if v.shape!=(MODEL_WIDTH,):
             raise GGUFWeightError("invalid pretrained token embedding")
+        require_finite(v, "invalid pretrained token embedding")
         return v
 
     def logits(self,hidden):
@@ -88,6 +100,7 @@ class Qwen35NativeTextDecoder:
         return self.delta.base.projection(
             "output.weight",x,device=self.device,block_rows=self.block_rows)
 
+    @validate_cuda_before_return
     def forward_token(self,token_id,state=None,*,max_layers=LANGUAGE_BLOCKS,
                       on_block=None,include_logits=True):
         """Process one token, optionally bounded to an initial block prefix.
@@ -101,6 +114,22 @@ class Qwen35NativeTextDecoder:
             state=self.new_state()
         if not isinstance(state,Qwen35NativeTextState) or len(state.layers)!=LANGUAGE_BLOCKS:
             raise GGUFWeightError("invalid native Qwen35 layer state")
+        if state.checkpoint_key!=self.checkpoint_key:
+            raise GGUFWeightError("decoder state belongs to a different checkpoint")
+        if state.completed_layers!=LANGUAGE_BLOCKS:
+            raise GGUFWeightError("a partial layer probe cannot resume as a complete sequence")
+        if type(state.position)!=int or not 0<=state.position<2048:
+            raise GGUFWeightError("sequence position exceeds the bounded context")
+        for layer in range(LANGUAGE_BLOCKS):
+            if self.topology.block_kind(layer)=="causal_attention":
+                if state.layers[layer].length!=state.position:
+                    raise GGUFWeightError("attention cache length differs from sequence position")
+        if self.weight_memory is not None:
+            begin_token=getattr(self.weight_memory,"begin_token",None)
+            if callable(begin_token):
+                begin_token()
+            else:
+                self.weight_memory.assert_source()  # Legacy reference/test providers.
         x=self.embed_token(token_id)
         updates=list(state.layers)
         for layer in range(max_layers):
@@ -113,8 +142,17 @@ class Qwen35NativeTextDecoder:
                     x,updates[layer],layer,device=self.device)
             updates[layer]=updated
             if on_block is not None:
+                # Diagnostic callbacks retain the original validated boundary.
+                validate_pending()
                 on_block(layer,x,kind)
         if max_layers<LANGUAGE_BLOCKS:
-            return x,Qwen35NativeTextState(updates,state.position),None
+            return x,Qwen35NativeTextState(updates,state.position,
+                self.checkpoint_key,max_layers),None
         output_logits=self.logits(x) if include_logits else None
-        return x,Qwen35NativeTextState(updates,state.position+1),output_logits
+        return x,Qwen35NativeTextState(updates,state.position+1,
+            self.checkpoint_key,LANGUAGE_BLOCKS),output_logits
+
+    def close(self):
+        if self.weight_memory is not None:
+            self.weight_memory.close()
+

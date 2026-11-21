@@ -1,4 +1,4 @@
-"""QIN independent structured-weight research CLI."""
+"""QIN memory-managed local inference and structured research CLI."""
 from __future__ import annotations
 import argparse,json
 from . import __version__
@@ -31,14 +31,67 @@ def main(argv=None):
     native.add_argument("--token-id",type=int,default=151644)
     native.add_argument("--layers",type=int,default=4)
     native.add_argument("--device",choices=("cpu","cuda"),default="cuda")
+    run=sub.add_parser("generate",help="Generate text with QIN's resident memory-managed engine")
+    run.add_argument("--prompt",required=True)
+    run.add_argument("--chat",action="store_true",help="Apply the installed checkpoint's chat template")
+    run.add_argument("--max-tokens",type=int,default=64)
+    run.add_argument("--temperature",type=float,default=0.0)
+    run.add_argument("--device",choices=("cpu","cuda"),default="cuda")
+    run.add_argument("--host-gib",type=float,default=24)
+    run.add_argument("--gpu-gib",type=float,default=6)
+    run.add_argument("--pinned-host-gib",type=float,default=0,
+                     help="Pinned subset of the host budget (GiB; default 0)")
+    run.add_argument("--json",action="store_true")
+    serve=sub.add_parser("serve",help="Start QIN local chat and OpenAI-compatible API")
+    serve.add_argument("--port",type=int,default=8261)
+    serve.add_argument("--device",choices=("cpu","cuda"),default="cuda")
+    serve.add_argument("--host-gib",type=float,default=24)
+    serve.add_argument("--gpu-gib",type=float,default=6)
+    serve.add_argument("--pinned-host-gib",type=float,default=0,
+                       help="Pinned subset of the host budget (GiB; default 0)")
+    serve.add_argument("--open-browser",action="store_true")
     args=cli.parse_args(argv)
+    if args.command=="serve":
+        from .server import main as serve_main
+        extra=["--port",str(args.port),"--device",args.device,
+               "--host-budget-gib",str(args.host_gib),"--gpu-budget-gib",str(args.gpu_gib),
+               "--pinned-host-gib",str(args.pinned_host_gib)]
+        if args.open_browser:
+            extra.append("--open-browser")
+        return serve_main(extra)
+    if args.command=="generate":
+        from .runtime import QINRuntime
+        runtime=QINRuntime(device=args.device,host_budget_gib=args.host_gib,
+                           gpu_budget_gib=args.gpu_gib,
+                           pinned_host_budget_gib=args.pinned_host_gib)
+        try:
+            kwargs={"messages":[{"role":"user","content":args.prompt}]} if args.chat else {"prompt":args.prompt}
+            for event in runtime.stream(**kwargs,max_new_tokens=args.max_tokens,
+                                        temperature=args.temperature):
+                if event["type"]=="token" and not args.json:
+                    print(event["text"],end="",flush=True)
+                if event["type"]=="done":
+                    if args.json:
+                        print(json.dumps(event,indent=2,ensure_ascii=False))
+                    else:
+                        print()
+                        print(json.dumps(event["metrics"],ensure_ascii=False))
+        finally:
+            runtime.close()
+        return
     if args.command=="status":
-        print(json.dumps({"version":__version__,"subbit_mpo":True,
+        print(json.dumps({"version":__version__,"status_scope":"implemented_capabilities",
+          "subbit_mpo":True,
           "tripair_coherent_control":True,"brain_lexical_six_trit":True,
           "qwen4_full_local_decoder":False,"trained_multi_trillion_model":False,
           "primary_local_model":"huihui_ai/Qwen3.8-abliterated:27b",
           "primary_architecture":"qwen35",
-          "primary_full_native_decoder_ready":False,
+          "memory_inference_implemented":True,
+          "primary_full_native_decoder_implemented":True,
+          "primary_full_native_decoder_ready":None,
+          "live_runtime_checked":False,
+          "live_runtime_ready":None,
+          "live_status_url":"http://127.0.0.1:8261/api/status",
           "legacy_moe_test_model":"huihui_ai/qwen3-coder-abliterated:30b-a3b-instruct-q4_K_M"},indent=2))
         return
     if args.command=="qwen38-model-info":
@@ -166,3 +219,4 @@ def main(argv=None):
 
 if __name__=="__main__":
     main()
+

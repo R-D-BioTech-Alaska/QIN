@@ -1,0 +1,721 @@
+{
+  "schema": "qin.verified_memory_release_manifest.v1",
+  "local_workspace": "N:\\QIN",
+  "repository": "R-D-BioTech-Alaska/QIN",
+  "branch": "feature/qin-memory-inference-20261121-r1",
+  "parent_commit": "63d6e0c811ce2f5197f155ca030ae09888be028b",
+  "model_id": "huihui_ai/Qwen3.8-abliterated:27b",
+  "staged_language_sha256": "6c2c13cef89238c3604d756b07b3ef5fafebbd61095feb8553ff449c95e4c1c6",
+  "staged_language_bytes": 16810714400,
+  "pretrained_weights_included": false,
+  "trained_artifact_values_included": false,
+  "original_local_source_preserved_with_guarded_edits": true,
+  "verification": {
+    "memory_regression_passed": true,
+    "live_service_acceptance_passed": true,
+    "english_eight_token_reference_match": true,
+    "arabic_eight_token_reference_match": false,
+    "trained_shadow_executed": true,
+    "learned_replacement_admitted": false,
+    "interactive_latency_resolved": false
+  },
+  "file_hashes": {
+    ".gitignore": {
+      "sha256": "3099fd2ca3a57e2da6b599687de9ba5168487379d488eff32bd6558856f0b659",
+      "size_bytes": 125
+    },
+    "pyproject.toml": {
+      "sha256": "4e316c47fc5023a0a22260280e92dffaea44cdc40a9dd5f22eb54b0ac4ef3c6f",
+      "size_bytes": 665
+    },
+    "README.md": {
+      "sha256": "4a0b231c36e37efecc4c9ac821c0ae07171082f7c322a8b3e66e84c19459da38",
+      "size_bytes": 13218
+    },
+    ".github/workflows/qin-subbit.yml": {
+      "sha256": "1b2de6a48938d5504bd8536fe9daad602d5a9207e108867cd57788545c08786a",
+      "size_bytes": 741
+    },
+    "benchmarks/audit_arabic_token_identity_20261121.py": {
+      "sha256": "06ec292656d99f576526f495322868e510b5a0dd40ec276b2ed1689bcf31a3ce",
+      "size_bytes": 2443
+    },
+    "benchmarks/capability_probe.py": {
+      "sha256": "ba582ac2710b097bdf7e31e201a0d3b2d7a76672273304c48d6e0058040de63d",
+      "size_bytes": 12908
+    },
+    "benchmarks/capture_reference_placement.py": {
+      "sha256": "f478e17925c713fa58b290072a9a91fb1c4b8fb6c22f78a73dfc998181415194",
+      "size_bytes": 15253
+    },
+    "benchmarks/check_approved_B_access.py": {
+      "sha256": "3ec76d7594a2a4563031ee5b875bab96d1928e9388948b13d59cd52210ea356e",
+      "size_bytes": 386
+    },
+    "benchmarks/check_arabic_live_divergence_20261121.py": {
+      "sha256": "a8ee5c2aaf6fe5e71a89461f068464f2ae770392b2b9a315821d60fec2ee534a",
+      "size_bytes": 3556
+    },
+    "benchmarks/check_live_http_endpoints_20261121.py": {
+      "sha256": "053219c187dc0be2caa805ce27a929079a13f4d8ae2518ec54a8fefabb3d1f14",
+      "size_bytes": 2010
+    },
+    "benchmarks/check_qwen35_norm_metadata.py": {
+      "sha256": "140d239fbf877dbce5c319b2d9ff3f8769f767d1106a3b1d14df1fa0e34dd2ef",
+      "size_bytes": 502
+    },
+    "benchmarks/check_qwen35_optional_head.py": {
+      "sha256": "f2a7da1cb6ff779068b667cf1b41e83df63b07abe26a4f37d542c8488cfcdd33",
+      "size_bytes": 985
+    },
+    "benchmarks/compare_memory_runtime_20261121.py": {
+      "sha256": "2b8f077f735fd0f85820d4c8507effac415b342b0b5f11b847bebc2588e5c362",
+      "size_bytes": 12876
+    },
+    "benchmarks/compare_qwen38_native_to_reference.py": {
+      "sha256": "22918ba363db874d325d59a5279e771672f3d8a149e8e48b22fd935c4ec65358",
+      "size_bytes": 4385
+    },
+    "benchmarks/diagnose_arabic_sixth_logits_20261121.py": {
+      "sha256": "59abe763b2eb421d7002889445abcc41bbc3c8b0e3cee8a6d5d52e10de9f5a3f",
+      "size_bytes": 4953
+    },
+    "benchmarks/diagnose_cuda_projection_20261121.py": {
+      "sha256": "bda4d162edac7c553959e066bd8f35645d3ea7c95fdc006d9cd2eabab52f910e",
+      "size_bytes": 4192
+    },
+    "benchmarks/diagnose_learned_bank_fit_20261121.py": {
+      "sha256": "66c39b93ad0534d4782ad25df0e815b95c382bad24139cfbe14af3b67a1ee3c6",
+      "size_bytes": 7991
+    },
+    "benchmarks/discover_abliterated_qwen38.py": {
+      "sha256": "4d6ce755460d050d01f3b1625e5f011e3005e65a4369f67a55a97cf13260aff6",
+      "size_bytes": 1789
+    },
+    "benchmarks/discover_local_runtime.py": {
+      "sha256": "8caa2b1a03e2e5ba98200f387fbdfb5ea8e83a299350cf4a7561e978f5647497",
+      "size_bytes": 993
+    },
+    "benchmarks/distill_learned_projection.py": {
+      "sha256": "e45a02276e28aae3accd8ff0a7d77cfaf4c9ba516824da21dd699ab3b6e0159f",
+      "size_bytes": 13573
+    },
+    "benchmarks/inspect_attention_metadata.py": {
+      "sha256": "12eec419a5da37773596c2e4140e23b4a843d09b3b461720bc660b5691cf2451",
+      "size_bytes": 1049
+    },
+    "benchmarks/inspect_brain_checkpoint.py": {
+      "sha256": "a4a6eb8587f2301c8eb592106c98bbe1526360452e47aa75959fe4050a9dc806",
+      "size_bytes": 1389
+    },
+    "benchmarks/inspect_cuda_compiler.py": {
+      "sha256": "1b2edc8e584927a578fbc487e1bc16796f6f94606a246adef098374e465af252",
+      "size_bytes": 3864
+    },
+    "benchmarks/inspect_gguf_tensor_index.py": {
+      "sha256": "96f32cd7d0b84f5b1c1dfd7e6dd63567a6407fe63ebaf86087e3f3ee7b73cf92",
+      "size_bytes": 2940
+    },
+    "benchmarks/inspect_native_tokenizer.py": {
+      "sha256": "227e72ddf403aa430419e01af0b07039b19d273b5170d5cee27d325cb6cf44d6",
+      "size_bytes": 2318
+    },
+    "benchmarks/inspect_nonspec_reference.py": {
+      "sha256": "0c5bf6f81eb7df6cd20b2d5e51f64891a6c2a91672d02736efa730efac641ea3",
+      "size_bytes": 8247
+    },
+    "benchmarks/inspect_reference_contract.py": {
+      "sha256": "a57c3f67af58b738d9af93a2e0f32db181518cb1fccf042d54782e8f09fc856a",
+      "size_bytes": 728
+    },
+    "benchmarks/inventory_staged_qwen38.py": {
+      "sha256": "d08c3803a2fc82d99eead072801f6ec180eff49c50e06f8d29556c38745e75cc",
+      "size_bytes": 3163
+    },
+    "benchmarks/local_arch_source_inventory.py": {
+      "sha256": "dad45edefb615a43ce1a72e78f29a564a0f979094fdf985a707536e35f2c990b",
+      "size_bytes": 749
+    },
+    "benchmarks/local_subbit_hash_probe.py": {
+      "sha256": "039d470402c805a6c6fef080ea6f86943877dcc13e3c01a7678a0c3f5c38402e",
+      "size_bytes": 175
+    },
+    "benchmarks/locate_large_models_readonly.py": {
+      "sha256": "8ba126e33c5c3d86432a24ef0062aefe47e579036fd647e92fa10201252952ee",
+      "size_bytes": 6213
+    },
+    "benchmarks/probe_local_qwen3_abliterated.py": {
+      "sha256": "027c171067ca5c784fef140f256938a9a57f79f43a646aa26223baa56e14a75c",
+      "size_bytes": 1063
+    },
+    "benchmarks/probe_pinned_transfer_20261121.py": {
+      "sha256": "460fb0f2fc0a141e071c977eb7c12e013c63943ef022783c447c2969e2ebd338",
+      "size_bytes": 10252
+    },
+    "benchmarks/profile_activation_precision_20261121.py": {
+      "sha256": "62f58d0000003160542066d89d75aecd9704d7c373c0446f4270629105ef5053",
+      "size_bytes": 9261
+    },
+    "benchmarks/qwen38_architecture_receipt.py": {
+      "sha256": "33b4f28ea53e719ef9eabd8e5f8a1b79d03acb122a606e993349dc44cc86a72a",
+      "size_bytes": 552
+    },
+    "benchmarks/qwen38_embedding_probe.py": {
+      "sha256": "f81072cca49c48a443af9b501df40c2f71f0da764f8b3ba75a7616222c57f0f2",
+      "size_bytes": 1402
+    },
+    "benchmarks/qwen38_four_block_probe.py": {
+      "sha256": "39df238f843e2468db7ee55787d6227d15d3676bd67ec79758bef91fbf0ffa7b",
+      "size_bytes": 2107
+    },
+    "benchmarks/qwen38_full64_first_token.py": {
+      "sha256": "27e4ed70cc2cd09841446972588a12be0e75928585bf90a4f2483bde3a8501a7",
+      "size_bytes": 4478
+    },
+    "benchmarks/qwen38_qin_coexistence.py": {
+      "sha256": "81373ec98dbf7fd3506cef2ca0e56c21d4d69cb72be496668d72b83b1c514d8f",
+      "size_bytes": 2355
+    },
+    "benchmarks/qwen38_raw_token_reference.py": {
+      "sha256": "84d49f15dc3c7faa46f12ac04550c8e02790ccb8c1fea0c7f457f6c225b793a1",
+      "size_bytes": 2511
+    },
+    "benchmarks/qwen38_real_weight_subbit_fidelity.py": {
+      "sha256": "624970b05cd5f32c0a5793b44cdf84918f6aeea59f26ec4218b6927d9f924a8c",
+      "size_bytes": 5107
+    },
+    "benchmarks/qwen38_reference_baseline.py": {
+      "sha256": "2366afec41250baed69b6b6e54fa179d17ec335a75ae108f989e2bc19f0c8ec5",
+      "size_bytes": 2054
+    },
+    "benchmarks/qwen38_reference_suite.py": {
+      "sha256": "b269e2028ce5d10cd7f1a9ab87e936322cd86624a56365d7e53d889faad55332",
+      "size_bytes": 2834
+    },
+    "benchmarks/qwen38_single_token_label.py": {
+      "sha256": "91836ea7e687b79b49ea6c6aaac62a7d21f0fe73682c03f5594e073ba766ca0c",
+      "size_bytes": 515
+    },
+    "benchmarks/qwen38_token_index.py": {
+      "sha256": "8b7ce269acb56f29690ab9e41755792adda0444732630f90be9de59dff05b6f4",
+      "size_bytes": 499
+    },
+    "benchmarks/qwen38_token_uniqueness.py": {
+      "sha256": "879d26025567b824fc2c4442bd09c461437abbce1bdc2e88185e1f1c8ec41c39",
+      "size_bytes": 1989
+    },
+    "benchmarks/qwen_router_compress.py": {
+      "sha256": "caff73977937c8bc526ab67bdab53d1eb0bdbabf49984af1ec2dbedd5f064dad",
+      "size_bytes": 7760
+    },
+    "benchmarks/rank_one_kernel_probe.py": {
+      "sha256": "e3f51bdc93e8c4e42e1eaa51c35a65b8a9850ca73fc911470fdfce196c645365",
+      "size_bytes": 3239
+    },
+    "benchmarks/rank_scaling_probe.py": {
+      "sha256": "edcb2ee3e7cdca4fe39b685eefe1ededf2f5af9a36d069a0937876641f148e41",
+      "size_bytes": 3432
+    },
+    "benchmarks/read_q4_scale_reference.py": {
+      "sha256": "592c79fe2d4eb2db90f09b60de00d81c1e37bf9e845a684d2d334b0d5e2473b8",
+      "size_bytes": 388
+    },
+    "benchmarks/read_quant_reference.py": {
+      "sha256": "34cbe5eaaad2db5834d8b919db9d44de4533606e80934f9d4aba27c1a58dca15",
+      "size_bytes": 303
+    },
+    "benchmarks/real_weight_compression.py": {
+      "sha256": "f0012212bd38c12fee70dd0a04ff5c308435a78bb6aa2a8b096d2662ec983ff8",
+      "size_bytes": 5091
+    },
+    "benchmarks/run_local_abliterated_qwen3.py": {
+      "sha256": "5466aac96e1af6ac62a16f419cd1796f282557c740f69699f38921231966cae4",
+      "size_bytes": 2259
+    },
+    "benchmarks/run_qwen35_attention_block.py": {
+      "sha256": "80019a9d5dd359de63ff44cb473fe3cb5bd855db4f988c7cc03fd53a87ed7240",
+      "size_bytes": 2899
+    },
+    "benchmarks/run_qwen35_delta_block.py": {
+      "sha256": "62d7081ec565d52d03712064663958cf2f17171d6ea95653058c203bf66cf7c0",
+      "size_bytes": 3081
+    },
+    "benchmarks/run_qwen35_gpu_cache.py": {
+      "sha256": "8625a0c8e32a6594b1f71c64bd1fa830df2fc9d535c83532e6f5a13dec76d547",
+      "size_bytes": 2965
+    },
+    "benchmarks/run_staged_qwen35_ffn.py": {
+      "sha256": "195dbda61b90a3ede0ab707b42765c68a4b81c048d5b4b1f0ef394056229771e",
+      "size_bytes": 2711
+    },
+    "benchmarks/search_local_model_store_readonly.py": {
+      "sha256": "6d60263a7fea2f640ca9ad95f95e98f0aa460334d647d991d5a66be43c1b2f52",
+      "size_bytes": 4193
+    },
+    "benchmarks/show_qwen35_rope.py": {
+      "sha256": "754659725aea9ce1a1908f21f7d5143f32b93655f78b0ce2821898379ff4604b",
+      "size_bytes": 380
+    },
+    "benchmarks/smoke_qwen38_native_cli.py": {
+      "sha256": "fef964e94fe715ffdeaae08884d8d0c30acb8d0bbcf53435c94348b567f643d5",
+      "size_bytes": 282
+    },
+    "benchmarks/summarize_qwen38_corrected_parity.py": {
+      "sha256": "f4e5979083dd3f2d1d5d1a572e64bddf1a56424e7c80412b2aa0355c85f465c5",
+      "size_bytes": 3634
+    },
+    "benchmarks/summarize_qwen38_one_token_parity.py": {
+      "sha256": "0aab8dc6cd241e8eb4fcf6bb52c519b35609fc65eaddcca02856c6b9f3ff6c33",
+      "size_bytes": 1920
+    },
+    "benchmarks/summarize_qwen38_subbit.py": {
+      "sha256": "4fedebe899e82b44aedc8cd0546725ff45ef90fb1a532bae7b67c60804cf7e1d",
+      "size_bytes": 1316
+    },
+    "benchmarks/summarize_qwen_router_evidence.py": {
+      "sha256": "37c2c7802e5e0611142c35cca4ef2328b1cccc4a2b8862ed0d0f7b9af21a6bb3",
+      "size_bytes": 1296
+    },
+    "benchmarks/trillion_matvec.py": {
+      "sha256": "6d15a4d7689d1b51e275b3e30956f18cbeb4f6bb891562f46bb162905d93ebb2",
+      "size_bytes": 2860
+    },
+    "benchmarks/verify_abliterated_cli.py": {
+      "sha256": "14da843fe3317971212adcc5cd8e12461ad7f6c900fa43711ac0be31758dd9f8",
+      "size_bytes": 298
+    },
+    "benchmarks/verify_live_memory_server.py": {
+      "sha256": "359ea64d58ef3d4f07c6c261f1cb5e96f9adf1ca476971fb299015b99409abf0",
+      "size_bytes": 5849
+    },
+    "benchmarks/verify_memory_inference.py": {
+      "sha256": "5a825a6da0996b9be8c7bb6240874b096634c990d8f7c3afdf1a7183e2dbd3cf",
+      "size_bytes": 17984
+    },
+    "benchmarks/verify_native_tokenizer.py": {
+      "sha256": "15dad75bd3a45842e653780119d9ae26893e0cddbd9165620240e6e89d85bca7",
+      "size_bytes": 4466
+    },
+    "benchmarks/verify_qwen3_routed_layer.py": {
+      "sha256": "1deb34b0087bb3747343e61aaeff905f314d0e72ef5f1e930420ef5732a31247",
+      "size_bytes": 2344
+    },
+    "benchmarks/verify_real_gguf_matrix_rows.py": {
+      "sha256": "05cf5419c84ab3c3f5754e3bfd2c9037c80c783ef2123e30321e9e730f774eae",
+      "size_bytes": 2209
+    },
+    "docs/ARCHITECTURE.md": {
+      "sha256": "8947a358d271ce70211b2fa1df64b2c28da6c8a31d0b3cdd8639b202d09b182c",
+      "size_bytes": 3475
+    },
+    "docs/LOCAL_ABLITERATED_QWEN3_NATIVE_GATE_20261120.md": {
+      "sha256": "92ca8c051637032f676cc53c06ddbb5df02aeb95a44de61ad2a4829b241242da",
+      "size_bytes": 5413
+    },
+    "docs/PROJECT_GOAL.md": {
+      "sha256": "697873a5ec76724b069f89fd98416b515a87d2cbf2a66caf0e29165c20af2e27",
+      "size_bytes": 2743
+    },
+    "docs/QWEN38_ABLITERATED_ACTUAL_MODEL_GATE_20261120.md": {
+      "sha256": "7480474b43c0080a14cf8a85bf6cacbeec4cad79498e0d88c51766483c9103ad",
+      "size_bytes": 5472
+    },
+    "docs/QWEN38_MODEL_STAGING_HANDOFF.md": {
+      "sha256": "f6176c343c614b0eeefaa0fa4b426d2c064656946eb5a358a343acf4545dee23",
+      "size_bytes": 2456
+    },
+    "docs/QWEN38_NATIVE_REAL_EXECUTION_20261121.md": {
+      "sha256": "839c10b43076b394bff9e02d0a57a4bec02eab87b9d99ddd1c47c1ef3b76b598",
+      "size_bytes": 8070
+    },
+    "docs/QWEN38_NATIVE_TOKEN_PARITY_DIAGNOSIS_20261121.md": {
+      "sha256": "1e205b8e82bb37f84064941949e10073e273b8e99a7860dd61f3882412c1051f",
+      "size_bytes": 4656
+    },
+    "qin/admission.py": {
+      "sha256": "d5888c5917bc263044d0b16cb6d75d4facc93494f7c28d6d4c28d3a8bec0b949",
+      "size_bytes": 2997
+    },
+    "qin/cli.py": {
+      "sha256": "1f2109b1537f3dda6a38470cad46122ecc01698d1c1369113d168c210e765d49",
+      "size_bytes": 12388
+    },
+    "qin/device_memory.py": {
+      "sha256": "87527bcc169a2c8e29f0ddaaf501ec1fc7d9a9db6e5d2f80a85fd1e127dba6c3",
+      "size_bytes": 8981
+    },
+    "qin/gguf_cuda.py": {
+      "sha256": "fcb39c171c1a8926bca937ce38a195880628144ca880a3b07443cb3c36ea2691",
+      "size_bytes": 22865
+    },
+    "qin/gguf_index.py": {
+      "sha256": "bb393fc629139e34c8490f762efdb9e3253288afbbc396da00c64d625a6963ac",
+      "size_bytes": 5226
+    },
+    "qin/gguf_matrix.py": {
+      "sha256": "aaff91d477982f47c1238a18250642b91670981c30da3818cdf8a127b89d3d19",
+      "size_bytes": 5157
+    },
+    "qin/gguf_native.py": {
+      "sha256": "8a4ece3110aab8d765aea249b591ccac47e63239a5512f0353c6a46704187782",
+      "size_bytes": 12467
+    },
+    "qin/gguf_tokenizer.py": {
+      "sha256": "938c580c915d26a8199f875ee4118d9eb627c8faaf718e8a5257f3613833c881",
+      "size_bytes": 16953
+    },
+    "qin/gguf_tokenizer_index.py": {
+      "sha256": "e32274799d7683bef60c8f470267235962b6900316fac998986f116f88621067",
+      "size_bytes": 4180
+    },
+    "qin/gguf_token_labels.py": {
+      "sha256": "ed8cef9689938dcab49f08880d765f9b24165e1eec5bc95f0c16020fe2de3e81",
+      "size_bytes": 1921
+    },
+    "qin/gguf_torch.py": {
+      "sha256": "6bd0408f1ace766efc338c091b49a3130527a0350712da7a16035a80ca97548c",
+      "size_bytes": 4217
+    },
+    "qin/learned_projection.py": {
+      "sha256": "920427a3c6c7a32f285ac9d6941e3228aceecb96594c9ae932dccb6ce3fbf34f",
+      "size_bytes": 17983
+    },
+    "qin/lexical_subbit.py": {
+      "sha256": "3de3ca258cc32e26e382405bbcebea6891d01ee9976917bdbcfad76bac3b53cd",
+      "size_bytes": 3242
+    },
+    "qin/model_catalog.py": {
+      "sha256": "1aa8ca89618472782a552195311890dca93b2fcc2a53a8a2641711fc9ce56fe7",
+      "size_bytes": 4425
+    },
+    "qin/qwen35_attention.py": {
+      "sha256": "a09ee29ad88cee8e21fb37ce9dfb7f5d8b6189344ff0e9fba4ca4e2aeb63abf9",
+      "size_bytes": 6466
+    },
+    "qin/qwen35_checkpoint.py": {
+      "sha256": "8dba5d8db0ee9e13763776d3b09ba6dfc2fdf18a2d9bbc4b2065b43aafabf4b8",
+      "size_bytes": 6491
+    },
+    "qin/qwen35_delta.py": {
+      "sha256": "a10e1ab470f7c21b393ff83ad0c225f516fa1016be722e83d1d7f059debc62ea",
+      "size_bytes": 8787
+    },
+    "qin/qwen35_ffn.py": {
+      "sha256": "742674cfd6bd753e2623fa61e5273eecb6189ad3b3f87859a8c6bb4be575ad9f",
+      "size_bytes": 5452
+    },
+    "qin/qwen35_ffn_cache.py": {
+      "sha256": "0bdbd26863084028ce1e768371c5649a99a1f1e3a5291a7768c0787f5e76d133",
+      "size_bytes": 4761
+    },
+    "qin/qwen35_native_probe.py": {
+      "sha256": "e0d97916934facfb31a7833f35e9dc91e59a52406df02af556ddbda239a9113b",
+      "size_bytes": 3502
+    },
+    "qin/qwen35_text_decoder.py": {
+      "sha256": "7d6ccbefd17c78179696572f2688eea05113f9f89a9534dce8bb13cadd15b859",
+      "size_bytes": 7642
+    },
+    "qin/qwen35_topology.py": {
+      "sha256": "98c02457266d3715223b9656a721997e89a6575b4b16af7715d9df5fcd3f00ab",
+      "size_bytes": 3387
+    },
+    "qin/qwen38_reference.py": {
+      "sha256": "83fc7ff74f6936be9f01f114b6113d61c6492b5b7c3f8d1ae181f9a201160bdd",
+      "size_bytes": 6129
+    },
+    "qin/recursive_subbit.py": {
+      "sha256": "3991ffe6d17d225364cd833dfdfb4f2a234699673068351793ff188bcf10f192",
+      "size_bytes": 3305
+    },
+    "qin/runtime.py": {
+      "sha256": "bd96ceda8a77da78cdbbfcfa7aa29f6b96eda93ddf9607ec6f3e32bc60126faf",
+      "size_bytes": 9889
+    },
+    "qin/server.py": {
+      "sha256": "12b2e6d0ac0da4f9068eefdafd76719a0554299de32da6b4e1d2a930e888c68e",
+      "size_bytes": 17350
+    },
+    "qin/structured_moe.py": {
+      "sha256": "7921352e52ec52c45c05f3477248bfc714a65d200185f1aeddadef096de46063",
+      "size_bytes": 4038
+    },
+    "qin/subbit.py": {
+      "sha256": "4574057c8dbfbf2b7cf34951d3f1e7634f13c45d2324b3544f82c4f812e70652",
+      "size_bytes": 9284
+    },
+    "qin/tripair.py": {
+      "sha256": "d52a34c4b46feb037027f9c51cf7b0fe845d1d5d1fc85e05e47686e3d0f2c7d2",
+      "size_bytes": 4163
+    },
+    "qin/validation.py": {
+      "sha256": "60a75f5b66663af83e04492733bae4c7ee14e4326c3284784fa3f3651b9db647",
+      "size_bytes": 3410
+    },
+    "qin/webui.html": {
+      "sha256": "fad9989308d24fb2ce11a2a77e94c4aca8e17a2e0fd7c2c438f138e647adec09",
+      "size_bytes": 13965
+    },
+    "qin/weight_memory.py": {
+      "sha256": "9a279e6c52e678074b20c4d113c20ef42373390d62c4ef19a28105df5dd66320",
+      "size_bytes": 23842
+    },
+    "qin/__init__.py": {
+      "sha256": "c04c4edf2a2d6e8023199a85f87304a63c1eaa470955a6dee1ce6e18e8a5e74a",
+      "size_bytes": 94
+    },
+    "qin/__main__.py": {
+      "sha256": "cf7390a2508a0fcad4777a4a629fc5212ab655cb45845975995f835676a834e3",
+      "size_bytes": 29
+    },
+    "scripts/COPY_QWEN38_TO_QIN_STAGING.ps1": {
+      "sha256": "97cb9d371d8d385edb2bc20f7360f7b114690aea973c6ffefb8299ef7ca5ee68",
+      "size_bytes": 4818
+    },
+    "scripts/manage_server.py": {
+      "sha256": "7bc2ba25b74e421ec1f7eb11e77cc065f1b32201f167efcb21e0cd2a1957111e",
+      "size_bytes": 26507
+    },
+    "scripts/START_QIN.cmd": {
+      "sha256": "7a54b993649b9de00cab7fb440f06155fd01a16983d8b850b86720aad1d8d237",
+      "size_bytes": 294
+    },
+    "tests/hash_source.py": {
+      "sha256": "03a0eccd875753843325d6d7285cedbaf1a59addfad9b465e0964cc408700904",
+      "size_bytes": 270
+    },
+    "tests/test_admission.py": {
+      "sha256": "ff828e979fddf38251c50f598d0e8fad1d9f5f87bf38bc41dc7587a0379cd54a",
+      "size_bytes": 1642
+    },
+    "tests/test_deferred_validation.py": {
+      "sha256": "34fe3c3056e0a47f269374083639430e332339ec5029f0ee47994418d9af0d73",
+      "size_bytes": 5425
+    },
+    "tests/test_device_memory.py": {
+      "sha256": "ce1cc6654cd37d90e87ed38153e0e52496a08aa44489c437e84daf233eb92d59",
+      "size_bytes": 5664
+    },
+    "tests/test_gguf_cuda.py": {
+      "sha256": "a132eeb2f3716e92792c5c404d6739172d236abf796e38522d94a1fd7078b097",
+      "size_bytes": 6848
+    },
+    "tests/test_gguf_index.py": {
+      "sha256": "fedb4914fb57bba6f416faa5929508f36ef27d112824539e8dda8e4c5ec57415",
+      "size_bytes": 1122
+    },
+    "tests/test_gguf_tokenizer.py": {
+      "sha256": "ff8b8c5693daacf90e05a5d9ac538d1b74b79a8a4ef78f406eb6202ef14970e0",
+      "size_bytes": 5554
+    },
+    "tests/test_gguf_token_labels.py": {
+      "sha256": "1b6a40bacf1bc24611cbe52ffb6bb32419d43407439638f23d38bde31ed9037c",
+      "size_bytes": 1338
+    },
+    "tests/test_gguf_torch.py": {
+      "sha256": "785b25080f3756b60168a42a906b0f8cdd9e481a2a2eef54255bc88d2b5d2eb5",
+      "size_bytes": 2195
+    },
+    "tests/test_learned_projection.py": {
+      "sha256": "680d99c35be9af8675f89da134fae0bcd2607f0e7c756078211a59746de7088d",
+      "size_bytes": 10889
+    },
+    "tests/test_local_abliterated.py": {
+      "sha256": "8de739c7e3e13a772517f1263df65bc7e5d783f6a1b7daa86cac23120f1d12ef",
+      "size_bytes": 5609
+    },
+    "tests/test_manage_server.py": {
+      "sha256": "92f135b5eb29545bd0863b35561f49a751fbc7e71997a5d43aa06f9d96fcbbd6",
+      "size_bytes": 15526
+    },
+    "tests/test_memory_budget_options.py": {
+      "sha256": "6c33013e3147a571703b643a1a31fc54ec03cf22864071479a8a4a4e0b04d720",
+      "size_bytes": 6722
+    },
+    "tests/test_physical_memory_admission.py": {
+      "sha256": "06131d59bb434b6921e710242e3b62a213704abe76c7a3c90a53f3415d430a93",
+      "size_bytes": 8600
+    },
+    "tests/test_pinned_weight_memory.py": {
+      "sha256": "06e8ab2ddb00cc3d89a1bbf7a3017543bc99589f49ad7c47df081e8403ed18ac",
+      "size_bytes": 5173
+    },
+    "tests/test_qin_runtime.py": {
+      "sha256": "2830ac56ac3a026b37764f21dc3065d8d76b8aab0753638984d418eaaf6fd5e4",
+      "size_bytes": 4247
+    },
+    "tests/test_qin_server.py": {
+      "sha256": "b9c099d9687d0ca9c906e42fe23109ee689df226dec386d366ad1892b9743611",
+      "size_bytes": 8057
+    },
+    "tests/test_qwen35_attention.py": {
+      "sha256": "51d692a6dced78d08719078ac5c2545c37c9e6e423e4b6b2dc3fbe7759bd76b7",
+      "size_bytes": 2818
+    },
+    "tests/test_qwen35_cache.py": {
+      "sha256": "001d4c278fd8a2d1ce50cb74c355afc1dd0a2a17f3611a9890d129632fca547a",
+      "size_bytes": 1402
+    },
+    "tests/test_qwen35_continuation.py": {
+      "sha256": "fb1aba4bea698d5cc3331bec183d1b92094e8eefc0e98aa70927e86a83a2e1d0",
+      "size_bytes": 2072
+    },
+    "tests/test_qwen35_delta.py": {
+      "sha256": "73393327a9b15a82a1bd2b8d4bafb2f24e1763b84efb830a59f62cca8224b013",
+      "size_bytes": 3574
+    },
+    "tests/test_qwen35_ffn.py": {
+      "sha256": "bf251094d986312bda3293c18e0e7b99dd28e0074c131b9dfb05e43f1653ba6b",
+      "size_bytes": 2194
+    },
+    "tests/test_qwen35_stage.py": {
+      "sha256": "80ee1536f44b904c80e6e0b507872cbc30f771c3917b7f8fe1a704ae0221b823",
+      "size_bytes": 5404
+    },
+    "tests/test_qwen35_text_decoder.py": {
+      "sha256": "e5faba9722de43a6ed62742b3fcef4441665712dbf39dece0e3d11dfaa5e3290",
+      "size_bytes": 1317
+    },
+    "tests/test_qwen35_topology.py": {
+      "sha256": "d8d56eff8009016542dbb2926b4ac43e383d96f027761e42d5215149384059df",
+      "size_bytes": 1688
+    },
+    "tests/test_qwen38_reference.py": {
+      "sha256": "9732eca862cd0aa2723f81dd701a729c28e2cbb8e38a2731434b94216cc97973",
+      "size_bytes": 3468
+    },
+    "tests/test_rank_one_optimized.py": {
+      "sha256": "77ef167d68a17baeb401d9a638c71e724f3906dc65e1cae79386ddd22ac25060",
+      "size_bytes": 2571
+    },
+    "tests/test_reference_placement.py": {
+      "sha256": "a2687db6352336334e0b77eb1e10f3c0673bda230cc7c39fecde99c1a3a3904c",
+      "size_bytes": 7928
+    },
+    "tests/test_subbit.py": {
+      "sha256": "5d0d88502ea17fae76e9b3d35aaceffc69368daeb633d8df3539f671eebad228",
+      "size_bytes": 5420
+    },
+    "tests/test_transfer_safety.py": {
+      "sha256": "1f5a7eeb2753a4880dbba2c3b2f6e6105eedc8526cda68a49f32b0492fcc9ef6",
+      "size_bytes": 975
+    },
+    "tests/test_weight_memory.py": {
+      "sha256": "d716f0ce8e4962420b7b04f57025aa7423a5321177c497ba663a4a79fb08c6ed",
+      "size_bytes": 10264
+    },
+    "tests/verify_environment.py": {
+      "sha256": "4b168239ed12ce27cf317910ea1f48cf6eef2fccbdc44ee348141e8f8df46feb",
+      "size_bytes": 1408
+    },
+    "benchmarks/qualify_11gib_memory_20261121.py": {
+      "sha256": "57f43c396acd52d4e8c53558711f2039e1cd2a452840a4f8c83f2cd29e2bd4d9",
+      "size_bytes": 9504
+    },
+    "benchmarks/verify_memory_service_acceptance_20261121.py": {
+      "sha256": "9dd6f67300b28be54b08f6d50c9ff0e04d53e2ba33b38d7887cfcb7d8ebeebe3",
+      "size_bytes": 12438
+    },
+    "benchmarks/diagnose_fp16_kv_compatibility.py": {
+      "sha256": "56560d374d0ef035eeccfad6be8e806e944026d4bdb4fff47924219d01f68ab3",
+      "size_bytes": 20981
+    },
+    "tests/test_fp16_kv_diagnostic.py": {
+      "sha256": "3f1449189f85ccc65450625025d92ea6bbf7b8506cf70f7ee7fd132c49ec8e5b",
+      "size_bytes": 12952
+    },
+    "docs/MEMORY_ENGINE_VERIFICATION_20261121.md": {
+      "sha256": "cb56c29ea677692806c2d0efa0b6c58a4b4859d756b6e983a96e6370f2137d71",
+      "size_bytes": 12050
+    },
+    "benchmarks/results/qwen38_memory_inference_verified_20261120.json": {
+      "sha256": "df53f40f511d84211701fd2136e4c13f544979ef044c5220de4d59389721b63a",
+      "size_bytes": 34774
+    },
+    "benchmarks/results/nonspec_reference_20261121.json": {
+      "sha256": "2069476478733d2cd0640d40e3ac694effafe845c5e96a1ca1dd272e82fb6923",
+      "size_bytes": 119525
+    },
+    "benchmarks/results/qin_cuda_projection_diagnosis_20261121.json": {
+      "sha256": "661f69505817e49a1a343084b41d52c1d8acd037c2599b12648dd1ba9ac6b10c",
+      "size_bytes": 2301
+    },
+    "benchmarks/results/qin_arabic_token_identity_20261121.json": {
+      "sha256": "05d95e4a651b8dd4d5acca3be018f7653db170cc8bd1f1d8541b22515f47b53f",
+      "size_bytes": 2527
+    },
+    "benchmarks/results/qin_arabic_native_sixth_logits_20261121.json": {
+      "sha256": "2c63c1dd9edd8e26229859bb8e74fccdcc7e58e3fccc6473d718663defe8fda4",
+      "size_bytes": 7322
+    },
+    "benchmarks/results/qin_arabic_first_divergence_live_20261121.json": {
+      "sha256": "856c9b5ba1be16c3442e40f76c2d73912d5a535003c1b577f3c497fc3a911d2d",
+      "size_bytes": 4545
+    },
+    "benchmarks/results/qin_activation_precision_profile_20261121.json": {
+      "sha256": "11e2d75bdcc47d4ae04064b1794efeb809cddb714f45216630750a3b0489a8a1",
+      "size_bytes": 41889
+    },
+    "benchmarks/results/qin_pinned_transfer_probe_20261121.json": {
+      "sha256": "209835e86a755ece02c589f50635bb05ea8b1e8be729d3f69ae71c7bb7ddee8f",
+      "size_bytes": 9592
+    },
+    "benchmarks/results/qin_reference_placement_20261121.json": {
+      "sha256": "dd845bea76bf364f5434e27962434ffeb8b466e413923bd7bf2ba89330004408",
+      "size_bytes": 856
+    },
+    "benchmarks/results/qin_reference_placement_20261121_r2.json": {
+      "sha256": "352b9ccd419d6937961a2387a6312e8da18fc25fd4716f56a53f97008e071e8b",
+      "size_bytes": 48052
+    },
+    "benchmarks/results/qin_matched_memory_runtime_20261121_r1.json": {
+      "sha256": "94394edecb897d299ce1184f084c250d1fe4e735c2135845e147cb46d03015d7",
+      "size_bytes": 74311
+    },
+    "benchmarks/results/qin_learned_projection_distillation_20261121_r1.json": {
+      "sha256": "78d9f591100fc71993c1a26ba84b9985f58fb55c9b9eda481f9158abf5232f11",
+      "size_bytes": 10100
+    },
+    "benchmarks/results/qin_learned_bank_fit_20261121.json": {
+      "sha256": "2cdb320c9b9a6d64232f721a8afc7dd3719ae5330e2944dff8c6f70b1af7257f",
+      "size_bytes": 7749
+    },
+    "benchmarks/results/qin_fp16_kv_compatibility_20261121.json": {
+      "sha256": "07ea893a4847869d9d1ea623f7fe415bf207050cd8e6321f0411eeef98785f72",
+      "size_bytes": 52542
+    },
+    "benchmarks/results/qin_11gib_memory_qualification_20261121.json": {
+      "sha256": "869507abd65138c1224007c2313eff4bb33f1e58a4aa14f66893175054cad94c",
+      "size_bytes": 44506
+    },
+    "benchmarks/results/qin_live_memory_server_successor_20261121.json": {
+      "sha256": "a82b34d51d528291f069c455c654f90b3ea14b28c0a02240a0406d385e1e807e",
+      "size_bytes": 11713
+    },
+    "benchmarks/results/qin_live_http_endpoints_20261121.json": {
+      "sha256": "f3298bcbbf360777e802c6beb564eb8ad8932178461b1dd78d03c5d9b7a27633",
+      "size_bytes": 1074
+    },
+    "benchmarks/results/qin_release_test_evidence_20261121.json": {
+      "sha256": "f3db98a790f0c193cd8f3099b83c9ec8aacbfa262ce72fd4d0b98dacc8c9cd25",
+      "size_bytes": 6832
+    },
+    "benchmarks/results/qwen38_transfer_receipt.json": {
+      "sha256": "227b89e82e680f5e90951cb78a1425b79d39bb4fdbe0540b5ed499776faa80cd",
+      "size_bytes": 985
+    },
+    "benchmarks/results/qwen38_native_tokenizer_parity_20261120.json": {
+      "sha256": "fb9c15557149a51fcb6eaee3e181435f40fc026a35201ee1d122027ec07ab3a6",
+      "size_bytes": 704
+    },
+    "benchmarks/results/qin_service_process_verification_20261121.json": {
+      "sha256": "65da3145db6bda79dd0c7498eaeb5673c6519bb55eda208abbc84755984520d6",
+      "size_bytes": 8583
+    },
+    "benchmarks/results/qin_live_memory_service_acceptance_20261121.json": {
+      "sha256": "c7c075ff11687f77fff9f943d4b197c81f10cf2d40f50163952bd8167ad5fb06",
+      "size_bytes": 40994
+    }
+  },
+  "manifest_excludes_own_hash": true
+}

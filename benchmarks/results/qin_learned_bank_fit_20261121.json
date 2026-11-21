@@ -1,0 +1,213 @@
+{
+  "schema": "qin.learned_bank_fit_diagnostic.v1",
+  "device": "cpu",
+  "trained_parameters_changed": false,
+  "optimization_steps": 0,
+  "full_model_generation": false,
+  "oracle_uses_teacher_labels": true,
+  "oracle_is_deployable": false,
+  "source_receipt_sha256": "78d9f591100fc71993c1a26ba84b9985f58fb55c9b9eda481f9158abf5232f11",
+  "artifact_file_sha256": "fa1915e14b8326c1967853bf8b0bbfade096370dd857ab1dc7b995c2c4de0d44",
+  "candidate_sha256": "941f6c4d1b96996dea8d94cecdd184e2ea28543cd26d377ffbcdc014e216b09f",
+  "source": {
+    "checkpoint_file_name": "sha256-6c2c13cef89238c3604d756b07b3ef5fafebbd61095feb8553ff449c95e4c1c6",
+    "checkpoint_size_bytes": 16810714400,
+    "checkpoint_mtime_ns": 1793849725911920700,
+    "tensor_name": "blk.0.ssm_beta.weight",
+    "tensor_offset": 1992391872,
+    "tensor_ggml_type": 12,
+    "tensor_dims": [
+      5120,
+      48
+    ],
+    "tensor_packed_bytes": 138240,
+    "tensor_packed_sha256": "5f6530a42dc9264bf18f53b53b183b6a0e3ba1d4a4235eebb4e630cbae70aa2c"
+  },
+  "published_controls": [
+    {
+      "mode": "phase_ablation",
+      "validation": {
+        "max_relative_error": 1.6346658665685738,
+        "mean_relative_error": 0.8261027595577016,
+        "max_absolute_error": 6.675643444061279,
+        "normalized_mse": 0.7031782822513568
+      },
+      "heldout": {
+        "max_relative_error": 1.3824041408297452,
+        "mean_relative_error": 0.8293404030121531,
+        "max_absolute_error": 7.281248092651367,
+        "normalized_mse": 0.7090548065500305
+      },
+      "training_fit": null,
+      "oracle_fit": null,
+      "missing_reason": "only full_phase trained values were saved; no retraining performed"
+    },
+    {
+      "mode": "classical_separable",
+      "validation": {
+        "max_relative_error": 1.595950316614994,
+        "mean_relative_error": 0.833379581371738,
+        "max_absolute_error": 7.196850061416626,
+        "normalized_mse": 0.7232220292180184
+      },
+      "heldout": {
+        "max_relative_error": 1.809812562455788,
+        "mean_relative_error": 0.8537087873057702,
+        "max_absolute_error": 6.879525423049927,
+        "normalized_mse": 0.7434337510927179
+      },
+      "training_fit": null,
+      "oracle_fit": null,
+      "missing_reason": "only full_phase trained values were saved; no retraining performed"
+    },
+    {
+      "mode": "classical_features",
+      "validation": {
+        "max_relative_error": 1.561902047250619,
+        "mean_relative_error": 0.8250258295599502,
+        "max_absolute_error": 6.855723142623901,
+        "normalized_mse": 0.702234611320431
+      },
+      "heldout": {
+        "max_relative_error": 1.3107645183107823,
+        "mean_relative_error": 0.8218608553960413,
+        "max_absolute_error": 7.344038963317871,
+        "normalized_mse": 0.6946193896702971
+      },
+      "training_fit": null,
+      "oracle_fit": null,
+      "missing_reason": "only full_phase trained values were saved; no retraining performed"
+    }
+  ],
+  "splits": {
+    "train": {
+      "samples": 256,
+      "learned_router": {
+        "max_relative_error": 1.7235104055939845,
+        "mean_relative_error": 0.8222163378547297,
+        "max_absolute_error": 7.57145094871521,
+        "normalized_mse": 0.6936753732961313
+      },
+      "uniform_router": {
+        "max_relative_error": 1.663374473212477,
+        "mean_relative_error": 0.8261623639667399,
+        "max_absolute_error": 7.372579574584961,
+        "normalized_mse": 0.7009512828058787
+      },
+      "oracle_convex_mixture": {
+        "max_relative_error": 1.269300150406326,
+        "mean_relative_error": 0.7652372354026897,
+        "max_absolute_error": 6.855894123560011,
+        "normalized_mse": 0.5970219387936256
+      },
+      "bank0": {
+        "max_relative_error": 1.8395810930974492,
+        "mean_relative_error": 0.934196085571143,
+        "max_absolute_error": 9.946687698364258,
+        "normalized_mse": 0.8963141358875165
+      },
+      "bank1": {
+        "max_relative_error": 2.2173489846531704,
+        "mean_relative_error": 0.8919543307579194,
+        "max_absolute_error": 9.14994192123413,
+        "normalized_mse": 0.809867398645628
+      },
+      "oracle_weight_range": [
+        0.0,
+        1.0
+      ],
+      "routing_regret_fraction": 0.13933525424614449,
+      "any_router_can_meet_relative_gate_with_these_banks": false
+    },
+    "validation": {
+      "samples": 64,
+      "learned_router": {
+        "max_relative_error": 1.213284029760722,
+        "mean_relative_error": 0.8388494934827233,
+        "max_absolute_error": 6.1098326444625854,
+        "normalized_mse": 0.7293608239765491
+      },
+      "uniform_router": {
+        "max_relative_error": 1.1311694199536946,
+        "mean_relative_error": 0.8372922977868811,
+        "max_absolute_error": 6.091440811753273,
+        "normalized_mse": 0.7188804438101482
+      },
+      "oracle_convex_mixture": {
+        "max_relative_error": 1.0078208975753777,
+        "mean_relative_error": 0.7631109763852062,
+        "max_absolute_error": 6.159201780382407,
+        "normalized_mse": 0.5886437730621726
+      },
+      "bank0": {
+        "max_relative_error": 1.6878013453115528,
+        "mean_relative_error": 0.9288349455505808,
+        "max_absolute_error": 7.401850938796997,
+        "normalized_mse": 0.8817702115744337
+      },
+      "bank1": {
+        "max_relative_error": 1.5686457980688886,
+        "mean_relative_error": 0.9043930565947593,
+        "max_absolute_error": 6.946130990982056,
+        "normalized_mse": 0.8539361549803602
+      },
+      "oracle_weight_range": [
+        0.0,
+        1.0
+      ],
+      "routing_regret_fraction": 0.1929320115483758,
+      "any_router_can_meet_relative_gate_with_these_banks": false
+    },
+    "heldout": {
+      "samples": 64,
+      "learned_router": {
+        "max_relative_error": 1.3553286364900499,
+        "mean_relative_error": 0.8617602722072296,
+        "max_absolute_error": 7.446798801422119,
+        "normalized_mse": 0.7608673405258682
+      },
+      "uniform_router": {
+        "max_relative_error": 1.3589064729459805,
+        "mean_relative_error": 0.8614119724218532,
+        "max_absolute_error": 7.4093616008758545,
+        "normalized_mse": 0.7606606212956563
+      },
+      "oracle_convex_mixture": {
+        "max_relative_error": 1.332265024757107,
+        "mean_relative_error": 0.7942620190766908,
+        "max_absolute_error": 7.741311311721802,
+        "normalized_mse": 0.6475048172569748
+      },
+      "bank0": {
+        "max_relative_error": 1.9168366022242698,
+        "mean_relative_error": 0.9950419603823434,
+        "max_absolute_error": 8.18831181526184,
+        "normalized_mse": 1.0115514580091007
+      },
+      "bank1": {
+        "max_relative_error": 1.4912720554426557,
+        "mean_relative_error": 0.9300396147697524,
+        "max_absolute_error": 7.077411890029907,
+        "normalized_mse": 0.8763088078909532
+      },
+      "oracle_weight_range": [
+        0.0,
+        1.0
+      ],
+      "routing_regret_fraction": 0.14899118050006413,
+      "any_router_can_meet_relative_gate_with_these_banks": false
+    }
+  },
+  "published_fit_reproduced": true,
+  "stored_trainable_scalars": 1502,
+  "structurally_unused_output_slice_scalars": 400,
+  "padded_output_width": 8192,
+  "used_output_width": 48,
+  "admission_gate_changed": false,
+  "model_quality_established": false,
+  "source_identity_unchanged": true,
+  "oracle_lower_bound_relative_slack": 1e-06,
+  "elapsed_seconds": 18.299569299910218,
+  "artifact_unchanged": true,
+  "source_receipt_unchanged": true
+}

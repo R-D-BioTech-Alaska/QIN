@@ -8,3 +8,7 @@ build/
 *.qsb
 *.safetensors
 .env
+runtime/
+*.gguf
+*.ptx
+*.cubin
