@@ -1,0 +1,29 @@
+{
+  "schema": "qin.cache_budget_qualification_owner_tests.v1",
+  "passed": true,
+  "test_count": 8,
+  "skipped": 0,
+  "source_sha256": {
+    "benchmarks/qualify_cache_budget_20261121.py": "ac2ac18460b6864f5770ce8dc216d16b5bfb2829e504595fc9a776a1ed912200",
+    "tests/test_cache_budget_qualification.py": "e4c40445b6abaf872d40c07bb2b0eb539759b8bc094b2eab66568bf493f801a0"
+  },
+  "scope": "Protocol and numerical fixture tests only; no installed model inference in this command.",
+  "brainbridge_execution": {
+    "profile": "python_script",
+    "argv": [
+      "C:\\Users\\inser\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "tests/test_cache_budget_qualification.py",
+      "-v"
+    ],
+    "cwd": "N:\\QIN",
+    "started_at": "2026-11-21T22:08:05.950Z",
+    "duration_seconds": 0.265,
+    "return_code": 0,
+    "timed_out": false,
+    "stdout": "",
+    "stderr": "test_declared_floor_keeps_all_reserves_and_the_larger_observed_allowance (__main__.AdmissionTests.test_declared_floor_keeps_all_reserves_and_the_larger_observed_allowance) ... ok\ntest_fresh_guard_rejects_one_byte_short_or_unknown_physical_accounting (__main__.AdmissionTests.test_fresh_guard_rejects_one_byte_short_or_unknown_physical_accounting) ... ok\ntest_full_residency_and_the_single_staging_slot_are_required (__main__.AdmissionTests.test_full_residency_and_the_single_staging_slot_are_required) ... ok\ntest_noncache_allowance_uses_lowest_global_free_not_allocator_claims (__main__.AdmissionTests.test_noncache_allowance_uses_lowest_global_free_not_allocator_claims) ... ok\ntest_failed_close_cannot_report_cleanup_or_force_allocator_release (__main__.SessionCleanupTests.test_failed_close_cannot_report_cleanup_or_force_allocator_release) ... ok\ntest_request_failure_closes_and_releases_before_another_session_can_start (__main__.SessionCleanupTests.test_request_failure_closes_and_releases_before_another_session_can_start) ... ok\ntest_hidden_copy_or_missing_embedding_accounting_fails (__main__.TrafficTests.test_hidden_copy_or_missing_embedding_accounting_fails) ... ok\ntest_weight_passes_and_embedding_bytes_are_separate_for_both_languages (__main__.TrafficTests.test_weight_passes_and_embedding_bytes_are_separate_for_both_languages) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.004s\n\nOK\n",
+    "stdout_truncated": false,
+    "stderr_truncated": false,
+    "success": true
+  }
+}

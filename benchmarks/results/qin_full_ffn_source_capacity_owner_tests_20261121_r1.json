@@ -1,0 +1,29 @@
+{
+  "schema": "qin.full_ffn_source_capacity_owner_tests.v1",
+  "passed": true,
+  "test_count": 14,
+  "skipped": 0,
+  "source_sha256": {
+    "benchmarks/diagnose_full_ffn_source_capacity_20261121.py": "0426d8bc4d38f87419f4d22d9d94023fa8c8e4151799c45c5d9e31545b158a17",
+    "tests/test_full_ffn_source_capacity.py": "5ba5e4c82e793b348803fb4f2f1d82265fb81a4ea09c22dcb2399ab10d1482c1"
+  },
+  "scope": "Protocol and numerical fixture tests only; no installed model inference in this command.",
+  "brainbridge_execution": {
+    "profile": "python_script",
+    "argv": [
+      "C:\\Users\\inser\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "tests/test_full_ffn_source_capacity.py",
+      "-v"
+    ],
+    "cwd": "N:\\QIN",
+    "started_at": "2026-11-21T22:05:38.866Z",
+    "duration_seconds": 0.609,
+    "return_code": 0,
+    "timed_out": false,
+    "stdout": "",
+    "stderr": "test_aggregate_uses_disjoint_group_energy_and_does_not_sum_cuts (__main__.CapacityAccountingTests.test_aggregate_uses_disjoint_group_energy_and_does_not_sum_cuts) ... ok\ntest_existing_two_bank_storage_is_exact (__main__.CapacityAccountingTests.test_existing_two_bank_storage_is_exact) ... ok\ntest_incomplete_or_nonconsecutive_scan_cannot_issue_a_decision (__main__.CapacityAccountingTests.test_incomplete_or_nonconsecutive_scan_cannot_issue_a_decision) ... ok\ntest_changed_manifest_or_teacher_binding_rejected_without_writes (__main__.HistoricalProvenanceTests.test_changed_manifest_or_teacher_binding_rejected_without_writes) ... ok\ntest_failed_preflight_writes_failure_only_and_preserves_existing_work (__main__.HistoricalProvenanceTests.test_failed_preflight_writes_failure_only_and_preserves_existing_work) ... ok\ntest_historical_identity_is_preserved_without_current_source_rebinding (__main__.HistoricalProvenanceTests.test_historical_identity_is_preserved_without_current_source_rebinding) ... ok\ntest_actual_layout_cuts_have_declared_complete_shapes (__main__.PairingTests.test_actual_layout_cuts_have_declared_complete_shapes) ... ok\ntest_independent_rank_two_mpo_obeys_every_cut_rank (__main__.PairingTests.test_independent_rank_two_mpo_obeys_every_cut_rank) ... ok\ntest_index_permutation_matches_independent_mixed_radix_addresses (__main__.PairingTests.test_index_permutation_matches_independent_mixed_radix_addresses) ... ok\ntest_invalid_layout_nonfinite_or_cropped_shape_rejected (__main__.PairingTests.test_invalid_layout_nonfinite_or_cropped_shape_rejected) ... ok\ntest_gram_spectrum_matches_independent_singular_values (__main__.SpectrumTests.test_gram_spectrum_matches_independent_singular_values) ... ok\ntest_isotropic_rank_floor_and_near_threshold_guard (__main__.SpectrumTests.test_isotropic_rank_floor_and_near_threshold_guard) ... ok\ntest_moment_certificate_is_conservative_against_exact_spectrum (__main__.SpectrumTests.test_moment_certificate_is_conservative_against_exact_spectrum) ... ok\ntest_zero_nonfinite_and_excessive_cuts_rejected (__main__.SpectrumTests.test_zero_nonfinite_and_excessive_cuts_rejected) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 0.203s\n\nOK\n",
+    "stdout_truncated": false,
+    "stderr_truncated": false,
+    "success": true
+  }
+}
