@@ -136,7 +136,7 @@ class WeightMemory:
             gpu_admission_rejections=0, host_to_device_bytes=0,
             host_low_memory_rejections=0, pinned_host_allocation_failures=0,
             physical_gpu_queries=0,
-            decoded_elements=0, fused_projections=0, fused_rows=0,
+            decoded_elements=0, fused_projections=0, fused_rows=0, fused_batch_windows=0,
             peak_staging_bytes=0, peak_decode_workspace_estimate=0,
         )
         self._file = self.path.open("rb")
@@ -415,9 +415,10 @@ class WeightMemory:
     def projection_batch(self, name, inputs, *, device=None):
         """Project 1..16 input vectors, sharing each bounded packed window.
 
-        Each vector uses the existing matvec reduction independently. Packed
-        weights transfer once per window; the portable path decodes that
-        window once. No batched GEMM or new weight representation is used.
+        Each vector uses the existing matvec reduction independently, with
+        one CUDA batch launch per window when supported by the backend.
+        Packed weights transfer once per window; the portable path decodes
+        that window once. No GEMM or new weight representation is used.
         ``projections``/``fused_projections`` count logical input vectors,
         ``projection_batches`` counts calls, and byte/decode counters count
         actual packed-weight transfers and decoded elements, without a batch
@@ -438,19 +439,24 @@ class WeightMemory:
             raise GGUFWeightError("memory projection batch requires strided inference activations")
         batch, width = values.shape
         output_width = info["output_width"]
+        use_fused = self._fused_backend is not None and info["ggml_type"] in (12, 14)
+        batch_kernel = getattr(self._fused_backend, "matvec_batch", None) if use_fused else None
+        use_fused_batch = callable(batch_kernel)
         # Include the complete FP32 activation/output arrays, a potential
-        # contiguous vector copy inside the existing fused kernel, and an
+        # contiguous input copy (whole batch or original single vector), and an
         # FP32-sized allowance for finite-check scratch. Caller-owned model
         # state and allocator overhead remain outside the provider budget.
-        fixed_bytes = (4 * (batch * width + batch * output_width + width)
+        contiguous_elements = batch * width if use_fused_batch else width
+        fixed_bytes = (4 * (batch * width + batch * output_width + contiguous_elements)
                        + 4 * max(batch * width, batch * output_width))
-        use_fused = self._fused_backend is not None and info["ggml_type"] in (12, 14)
-        bytes_per_row = (info["row_bytes"] + 4 if use_fused else
+        bytes_per_row = (info["row_bytes"] + 4 * (batch if use_fused_batch else 1) if use_fused else
                          16 * width + info["row_bytes"] + 4)
         rows = (self.workspace_bytes - fixed_bytes) // bytes_per_row
         if rows < 1:
             raise GGUFWeightError("projection batch and one row exceed decode workspace")
         vectors = values.to(dtype=torch.float32, device=self.device)
+        if use_fused_batch:
+            vectors = vectors.contiguous()  # Copy once, not once per weight window.
         require_finite(vectors, "nonfinite memory projection batch activation")
         spec, absolute, host, gpu = self._prepare(name)
         result = torch.empty((batch, output_width), dtype=torch.float32, device=self.device)
@@ -458,7 +464,13 @@ class WeightMemory:
             count = min(rows, output_width - begin)
             packed = self._window(absolute, begin * info["row_bytes"],
                                   count * info["row_bytes"], host, gpu)
-            if use_fused:
+            if use_fused_batch:
+                projected = batch_kernel(packed, vectors, spec.ggml_type, count, width)
+                result[:, begin:begin + count] = projected
+                self._counts["fused_rows"] += batch * count
+                self._counts["fused_batch_windows"] += 1
+                del projected
+            elif use_fused:
                 for index in range(batch):
                     projected = self._fused_backend.matvec(
                         packed, vectors[index], spec.ggml_type, count, width)

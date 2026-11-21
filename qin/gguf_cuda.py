@@ -29,6 +29,7 @@ class CUDAKernelError(RuntimeError):
 
 _BLOCK_BYTES = {12: 144, 14: 210}
 _THREADS = 256
+_MAX_BATCH = 16
 _MAX_PTX_BYTES = 16 * 1024 * 1024
 _MAX_CACHE_VARIANTS = 4
 _BACKENDS = {}
@@ -127,6 +128,24 @@ extern "C" __global__ void qin_q4k_matvec(
 extern "C" __global__ void qin_q6k_matvec(
         const unsigned char *packed, const float *x, float *out, int width, int rows) {
     qin_row<14>(packed, x, out, width, rows);
+}
+'''
+CUDA_SOURCE += r'''// Bounded multi-vector entry points. The original row reduction is unchanged.
+extern "C" __global__ void qin_q4k_matvec_batch(
+        const unsigned char *packed, const float *x, float *out,
+        int width, int rows, int batches) {
+    const unsigned long long item = (unsigned long long)blockIdx.y;
+    if (item >= (unsigned long long)batches) return;
+    qin_row<12>(packed, x + item * (unsigned long long)width,
+                out + item * (unsigned long long)rows, width, rows);
+}
+extern "C" __global__ void qin_q6k_matvec_batch(
+        const unsigned char *packed, const float *x, float *out,
+        int width, int rows, int batches) {
+    const unsigned long long item = (unsigned long long)blockIdx.y;
+    if (item >= (unsigned long long)batches) return;
+    qin_row<14>(packed, x + item * (unsigned long long)width,
+                out + item * (unsigned long long)rows, width, rows);
 }
 '''
 _SOURCE_SHA256 = hashlib.sha256(CUDA_SOURCE.encode("utf-8")).hexdigest()
@@ -366,6 +385,19 @@ def _validate_layout(packed, x, ggml_type, rows, width):
         raise ValueError("packed weights and activations must share one CUDA device")
 
 
+def _validate_batch_layout(packed, inputs, ggml_type, rows, width):
+    import torch
+
+    if not isinstance(inputs, torch.Tensor) or inputs.layout != torch.strided:
+        raise ValueError("fused CUDA batch inputs must be strided torch tensors")
+    if (inputs.dtype != torch.float32 or inputs.ndim != 2
+            or not 1 <= inputs.shape[0] <= _MAX_BATCH or inputs.shape[1] != width):
+        raise ValueError("fused CUDA batch requires 1..16 width-matched FP32 vectors")
+    if inputs.requires_grad:
+        raise ValueError("fused CUDA batch matvec is an inference-only primitive")
+    _validate_layout(packed, inputs[0], ggml_type, rows, width)
+
+
 class _NVRTCBackend:
     name = "qin_nvrtc_packed_q4k_q6k_fp32"
 
@@ -393,6 +425,12 @@ class _NVRTCBackend:
                 self.driver.check(self.driver.function(ctypes.byref(function), self.module, symbol),
                                   "resolve QIN CUDA function")
                 self.functions[kind] = function
+            self.batch_functions = {}
+            for kind, symbol in ((12, b"qin_q4k_matvec_batch"), (14, b"qin_q6k_matvec_batch")):
+                function = ctypes.c_void_p()
+                self.driver.check(self.driver.function(ctypes.byref(function), self.module, symbol),
+                                  "resolve QIN CUDA batch function")
+                self.batch_functions[kind] = function
             del sentinel
         # Modules intentionally live in the process-wide backend cache. Do not
         # unload while PyTorch-stream launches may still be in flight.
@@ -425,6 +463,36 @@ class _NVRTCBackend:
             return output
 
 
+    def matvec_batch(self, packed, inputs, ggml_type, rows, width):
+        """Use one (output rows, input vectors) grid with the original reduction."""
+        import torch
+
+        _validate_batch_layout(packed, inputs, ggml_type, rows, width)
+        if packed.device != self.device:
+            raise ValueError("fused backend belongs to a different CUDA device")
+        batch = inputs.shape[0]
+        with torch.cuda.device(self.device):
+            stream = torch.cuda.current_stream(self.device)
+            vectors = inputs.contiguous()
+            output = torch.empty((batch, rows), dtype=torch.float32, device=self.device)
+            current = ctypes.c_void_p()
+            self.driver.check(self.driver.context(ctypes.byref(current)), "check CUDA context")
+            if current.value != self.context.value:
+                raise CUDAKernelError("current CUDA context differs from the QIN module context")
+            values = (ctypes.c_void_p(packed.data_ptr()), ctypes.c_void_p(vectors.data_ptr()),
+                      ctypes.c_void_p(output.data_ptr()), ctypes.c_int(width),
+                      ctypes.c_int(rows), ctypes.c_int(batch))
+            parameters = (ctypes.c_void_p * len(values))(
+                *(ctypes.cast(ctypes.byref(value), ctypes.c_void_p) for value in values))
+            packed.record_stream(stream)
+            vectors.record_stream(stream)
+            output.record_stream(stream)
+            self.driver.check(self.driver.launch(self.batch_functions[ggml_type], rows, batch, 1,
+                _THREADS, 1, 1, 0, ctypes.c_void_p(stream.cuda_stream), parameters, None),
+                "launch fused QIN packed batch matvec")
+            return output
+
+
 def get_fused_backend(device="cuda"):
     """Return a process-cached optional backend; never mutate torch fallback."""
     try:
@@ -450,6 +518,12 @@ def fused_matvec(packed, x, width, rowcount, ggml_type):
     """Return FP32 output directly from packed CUDA bytes on torch's stream."""
     _validate_layout(packed, x, ggml_type, rowcount, width)
     return get_fused_backend(packed.device).matvec(packed, x, ggml_type, rowcount, width)
+
+
+def fused_matvec_batch(packed, inputs, width, rowcount, ggml_type):
+    """Return [1..16, rowcount] FP32 values from one shared packed weight window."""
+    _validate_batch_layout(packed, inputs, ggml_type, rowcount, width)
+    return get_fused_backend(packed.device).matvec_batch(packed, inputs, ggml_type, rowcount, width)
 
 
 if __name__ == "__main__":
