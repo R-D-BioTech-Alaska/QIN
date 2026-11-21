@@ -9,34 +9,47 @@ defines this working path and the evidence required to validate it.
 
 ## Verified memory-inference checkpoint
 
-Bounded prompt prefill now reuses each packed weight window across multiple
-prompt tokens. On the Windows RTX 4080 workstation, the matched warm
-29-token chat prompt improved from **54.162 to 22.883 seconds for prefill
-(2.37×)** and **59.966 to 28.809 seconds total**. Both runs answered `323`
-with identical token IDs, complete final-logit hashes and all 64 layers'
-saved-state hashes. They used the same 24 GiB host, 6 GiB GPU and 12 GiB
-pinned-subset limits, with no prompt-prefix shortcut.
+QIN's native chat/API service has passed **18 live acceptance gates** with
+persistent packed SSD/RAM/VRAM inference and eight-token CUDA prompt chunks.
+It returned the reference answer `323`, reused five prompt-prefix tokens,
+retained weight caches across requests, and returned to idle after
+cancellation. The latest cold-cache request took **45.672 seconds to first
+visible text and 51.703 seconds client wall time**. Cold-start latency remains
+a limitation.
 
-The checkpoint passed 15 native-model qualification gates and 18 live-service
-acceptance gates. Separate Windows runs passed **19 CUDA kernel/batch tests**
-and **115 CPU compatibility tests**, with no failures or skips in those
-selections. These are distinct checks with overlapping coverage, not a new
-summed full-suite count. The cold live chat separately measured **45.303
-seconds to first token and 51.115 seconds total** while filling QIN's caches.
+The original memory provider now shares packed windows across prompt rows
+and combines their CUDA launches while retaining the original per-row
+arithmetic. Two separate matched experiments establish the measured changes:
 
-The SubBit/Tripair adapter also completed **12 shadow evaluations** inside
-batched native inference with exact outputs and **zero learned replacements**.
+| Change and workload | Before | After | Evidence |
+| --- | ---: | ---: | --- |
+| Packed-window reuse, warm 29-token chat prefill | 54.162 s | 22.883 s | [Prompt-memory report](docs/PROMPT_MEMORY_VERIFICATION_20261121.md) |
+| Batch launches, same eight-token prompt path in a later matched run | 11.306 s | 10.376 s | [Fused execution report](docs/FUSED_PROMPT_EXECUTION_20261121.md) |
+
+Both comparisons preserved generated IDs, complete final-logit hashes and
+all 64 layers' saved-state hashes. Packed-window reuse reduced that chat's
+host-to-device bytes by 76.9%. The later launch comparison kept transfer
+bytes identical and observed an 8.22% prefill reduction in one ordered pair;
+repeatable speedup is not established. Timings from the separate runs should
+not be combined into a larger claimed improvement.
+
+The latest candidate passed **351 CPU CI tests and 40 subtests**, with 61
+device/optional checks skipped there. The separate workstation selection
+passed **59 tests with zero skips: 16 CPU contract cases and 43 CUDA cases**.
+The full-model launch qualification passed all 17 gates. The earlier
+rectangular/compatibility selection passed 115 tests. These selections
+overlap and are not summed.
+
+The SubBit/Tripair adapter completed **12 learned shadow evaluations** inside
+batched native inference with exact outputs and zero learned replacements.
 Its saved candidate still fails held-out fidelity. The optional rectangular
 operator is tested but untrained. English eight-token reference generation
 remains verified; Arabic independent-reference parity still diverges at the
 sixth token.
 
-See [the prompt-memory execution report](docs/PROMPT_MEMORY_VERIFICATION_20261121.md)
-for workload definitions, memory measurements and the four new receipts.
-The earlier matched eight-token warm improvement of **17.70 to 9.28 seconds
-(1.91×)** remains documented in
-[the preceding execution report](docs/MEMORY_ENGINE_VERIFICATION_20261121.md),
-along with its numerical controls and learned-operator results.
+The preceding **17.70 to 9.28 second (1.91×)** warm eight-token improvement,
+its numerical controls and the original learned-operator evidence remain in
+[the earlier execution report](docs/MEMORY_ENGINE_VERIFICATION_20261121.md).
 
 ## Open QIN
 

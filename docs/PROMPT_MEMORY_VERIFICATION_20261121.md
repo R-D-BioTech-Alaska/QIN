@@ -133,7 +133,7 @@ packed cache intact.
 
 | Execution | Result | Scope |
 | --- | --- | --- |
-| [CUDA gate](../benchmarks/results/qin_prefill_cuda_gate_20261121.json) | 19 passed, 0 failed/errors/skipped | Windows Python 3.11; 15 fused-kernel tests and 4 batch tests using synthetic GGUF fixtures on the GPU |
+| [CUDA gate](../benchmarks/results/qin_prefill_cuda_gate_20261121.json) | 19 passed, 0 failed/errors/skipped | Windows Python 3.11; 4 CPU backend/cache contract tests, 11 original CUDA tests and 4 CUDA batch-transfer tests; synthetic GGUF fixtures |
 | [Rectangular/compatibility R2](../benchmarks/results/qin_rectangular_subbit_verification_20261121_r2.json) | 115 passed, 0 failed/errors/skipped | Windows Python 3.11; selected CPU numerical, gradient, legacy compatibility, runtime-option and server tests; no model generation or training |
 | Native qualification | 15/15 gates | Actual installed model on CUDA; paired serial/batched runs, shadow audit and prefill cancellation |
 | Live acceptance | 18/18 gates | Actual local CUDA service, HTTP/SSE, prefix reuse and cancellation |

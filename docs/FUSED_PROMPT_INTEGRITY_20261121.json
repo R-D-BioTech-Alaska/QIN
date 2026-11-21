@@ -1,0 +1,155 @@
+{
+  "schema": "qin.fused_prompt_execution.v1",
+  "authoritative_workspace": "N:\\QIN",
+  "predecessor_main_commit": "694e80e172e8e0bc0bec79206b8f7fc27e7df03a",
+  "source_candidate_commit": "ae5f5dc58549536e5a4262f0b418f7c9c276caa9",
+  "source_documentation_commit": "fec00273b51aca494b83781be97ec8dbdc04c1c7",
+  "source_sha256": {
+    "benchmarks/compare_memory_runtime_20261121.py": "2b8f077f735fd0f85820d4c8507effac415b342b0b5f11b847bebc2588e5c362",
+    "benchmarks/qualify_fused_prompt_batches_20261121.py": "ea84d4843116c70810755a8303e209a47621fbdec1e9a543c94cb56b84ae03f2",
+    "benchmarks/qualify_prompt_batching_20261121.py": "afa354bc0a12bedf8c35b55c5f6f510d5ded84d2248f25c948f1c76507bae834",
+    "qin/__init__.py": "c04c4edf2a2d6e8023199a85f87304a63c1eaa470955a6dee1ce6e18e8a5e74a",
+    "qin/__main__.py": "cf7390a2508a0fcad4777a4a629fc5212ab655cb45845975995f835676a834e3",
+    "qin/admission.py": "d5888c5917bc263044d0b16cb6d75d4facc93494f7c28d6d4c28d3a8bec0b949",
+    "qin/cli.py": "5e372d54d3b393dbcbb22b4c37270f3afc4adbb62f35f48dd19332f2b9c8b7fc",
+    "qin/device_memory.py": "87527bcc169a2c8e29f0ddaaf501ec1fc7d9a9db6e5d2f80a85fd1e127dba6c3",
+    "qin/gguf_cuda.py": "e542bec034d72d9394cef21ad851fd8114bfca8aeac9aad38c836b0a615d3c9f",
+    "qin/gguf_index.py": "bb393fc629139e34c8490f762efdb9e3253288afbbc396da00c64d625a6963ac",
+    "qin/gguf_matrix.py": "aaff91d477982f47c1238a18250642b91670981c30da3818cdf8a127b89d3d19",
+    "qin/gguf_native.py": "8a4ece3110aab8d765aea249b591ccac47e63239a5512f0353c6a46704187782",
+    "qin/gguf_token_labels.py": "ed8cef9689938dcab49f08880d765f9b24165e1eec5bc95f0c16020fe2de3e81",
+    "qin/gguf_tokenizer.py": "938c580c915d26a8199f875ee4118d9eb627c8faaf718e8a5257f3613833c881",
+    "qin/gguf_tokenizer_index.py": "e32274799d7683bef60c8f470267235962b6900316fac998986f116f88621067",
+    "qin/gguf_torch.py": "6bd0408f1ace766efc338c091b49a3130527a0350712da7a16035a80ca97548c",
+    "qin/learned_projection.py": "e15dc7c25712240fec71b1e56bc38fe9c3431fffcfd61c95aecfea295f4b3923",
+    "qin/lexical_subbit.py": "3de3ca258cc32e26e382405bbcebea6891d01ee9976917bdbcfad76bac3b53cd",
+    "qin/model_catalog.py": "1aa8ca89618472782a552195311890dca93b2fcc2a53a8a2641711fc9ce56fe7",
+    "qin/qwen35_attention.py": "12a01c22653f33ebaed2e9fd3ff344ce7ce081f4a2fdf04f9139204509fc1ccb",
+    "qin/qwen35_checkpoint.py": "8dba5d8db0ee9e13763776d3b09ba6dfc2fdf18a2d9bbc4b2065b43aafabf4b8",
+    "qin/qwen35_delta.py": "2d25c49d2b1473291b1e4da8491e6370470ffd679b4e5edff81aadc0c4a49142",
+    "qin/qwen35_ffn.py": "30bc032c02397a9275141849027dbe0346574fd1bcc142b9f7ecdddd51f5d174",
+    "qin/qwen35_ffn_cache.py": "0bdbd26863084028ce1e768371c5649a99a1f1e3a5291a7768c0787f5e76d133",
+    "qin/qwen35_native_probe.py": "e0d97916934facfb31a7833f35e9dc91e59a52406df02af556ddbda239a9113b",
+    "qin/qwen35_text_decoder.py": "c076af19c3a37f22b4b537161707384bdf8d66bc142d27292c8806814dc8b1e7",
+    "qin/qwen35_topology.py": "98c02457266d3715223b9656a721997e89a6575b4b16af7715d9df5fcd3f00ab",
+    "qin/qwen38_reference.py": "83fc7ff74f6936be9f01f114b6113d61c6492b5b7c3f8d1ae181f9a201160bdd",
+    "qin/rectangular_subbit.py": "3dd7904c5a4cd2f8f85560374b8548e5961dc481a2c941b16776523900b7fe77",
+    "qin/recursive_subbit.py": "3991ffe6d17d225364cd833dfdfb4f2a234699673068351793ff188bcf10f192",
+    "qin/runtime.py": "1a7b8a6a12c01153f611751a5dcb8a171fd756abc28bfd079f61b183b1c5d482",
+    "qin/server.py": "492691e0065602cefe9e71f4b43e83a0895431ad026ab219e7b618878b42484a",
+    "qin/structured_moe.py": "0287b9bdd79945c59cee8977751315d8f354f40a9945d35b70ebb662786d22e1",
+    "qin/subbit.py": "27e3dacbab4bd7e9192e12711735a904671343de8b18328a09f8cf10a293aa77",
+    "qin/tripair.py": "d52a34c4b46feb037027f9c51cf7b0fe845d1d5d1fc85e05e47686e3d0f2c7d2",
+    "qin/validation.py": "60a75f5b66663af83e04492733bae4c7ee14e4326c3284784fa3f3651b9db647",
+    "qin/weight_memory.py": "7ee027600775486d0b4ccc80ec14ba31342f3f253635f9b84463e9a75d03cd04"
+  },
+  "changed_source_snapshots": {
+    "qin/gguf_cuda.py": {
+      "sha256": "e542bec034d72d9394cef21ad851fd8114bfca8aeac9aad38c836b0a615d3c9f",
+      "snapshot_id": "snapshot_f5d14397e1390657ef5234e3"
+    },
+    "qin/weight_memory.py": {
+      "sha256": "7ee027600775486d0b4ccc80ec14ba31342f3f253635f9b84463e9a75d03cd04",
+      "snapshot_id": "snapshot_445969cbbbcedbe287a59a4a"
+    }
+  },
+  "receipts_sha256": {
+    "benchmarks/results/qin_fused_batch_cuda_gate_20261121.json": "792f735ebfda776dd9aff10ec142a177056912a2ba0652514a98537e154decd4",
+    "benchmarks/results/qin_fused_prompt_batch_qualification_20261121_r1.json": "9c0aa34fa41b68716fc4914b92e9277720d57e92a91eef57d1e695f47e57b8bd",
+    "benchmarks/results/qin_live_fused_batch_service_acceptance_20261121.json": "151a034c8002e333a135985681dc866418e2098aae8ef6d4a888d770afeacbe0"
+  },
+  "verified": {
+    "cpu_ci_run": 44892370398,
+    "cpu_ci_passed": 351,
+    "cpu_ci_skipped": 61,
+    "cpu_ci_subtests_passed": 40,
+    "workstation_selection_passed": 59,
+    "workstation_selection_cpu_cases": 16,
+    "workstation_selection_cuda_cases": 43,
+    "workstation_selection_skipped": 0,
+    "model_correctness_gates": 17,
+    "model_qualified": true,
+    "source_modules_matched_across_cuda_and_model_runs": 34,
+    "checkpoint_stat_identity_preserved": true,
+    "full_checkpoint_sha256_recomputed": false,
+    "model_runtime_closed": true,
+    "independent_complete_state_comparisons": [
+      {
+        "label": "current chat pair",
+        "state_equal": true,
+        "logits_equal": true,
+        "ids_equal": true,
+        "processed_ids_equal": true,
+        "logit_sha256": "31abe6f115814314fbdbe4378e9f83502f6521248d3057c2f92d64eb40c9c6e2"
+      },
+      {
+        "label": "historical chat state",
+        "state_equal": true,
+        "logits_equal": true,
+        "ids_equal": true,
+        "processed_ids_equal": true,
+        "logit_sha256": "31abe6f115814314fbdbe4378e9f83502f6521248d3057c2f92d64eb40c9c6e2"
+      },
+      {
+        "label": "historical English state",
+        "state_equal": true,
+        "logits_equal": true,
+        "ids_equal": true,
+        "processed_ids_equal": true,
+        "logit_sha256": "dcdbc665dd152a3ed095c313a84d4e60dedb5625fd88deb5b10537ed30a033d1"
+      }
+    ],
+    "live_acceptance_gates_passed": 18,
+    "live_batched_dispatch_observed": true
+  },
+  "performance": {
+    "chat_prefill_speedup": 1.0895614452582267,
+    "chat_total_speedup": 1.0661796133391068,
+    "faster_prefill_in_this_pair": true,
+    "matched_pairs": 1,
+    "timing_scope": "single warm matched pair; no repeated-run confidence estimate"
+  },
+  "selected_model": {
+    "id": "huihui_ai/Qwen3.8-abliterated:27b",
+    "checkpoint_declared_sha256": "6c2c13cef89238c3604d756b07b3ef5fafebbd61095feb8553ff449c95e4c1c6",
+    "size_bytes": 16810714400,
+    "mtime_ns_decimal": "1793849725911920700",
+    "modified": false
+  },
+  "application": {
+    "cuda_prefill_chunk_size": 8,
+    "cpu_prefill_chunk_size": 1,
+    "generic_runtime_default": 1,
+    "host_budget_gib": 24,
+    "gpu_budget_gib": 6,
+    "pinned_subset_budget_gib": 12,
+    "workspace_mib": 256,
+    "listen": "http://127.0.0.1:8261",
+    "pid_at_start": 24672,
+    "status_after_acceptance": {
+      "ready": true,
+      "busy": false,
+      "fused_batch_windows": 2976
+    },
+    "cold_live_chat": {
+      "internal_ttft_seconds": 45.54753000009805,
+      "client_first_text_seconds": 45.67164169996977,
+      "client_total_seconds": 51.703183100093156
+    },
+    "prefix_tokens_reused": 5,
+    "cancellation_close_seconds": 1.9364054999314249
+  },
+  "harness_invocation_error": {
+    "job_id": "job_2a2934c7cacf9d4db3aee39a",
+    "driver": "benchmarks/verify_live_memory_server.py",
+    "reason": "legacy driver rejects --gpu-gib; argparse exited before generation",
+    "corrected_driver": "benchmarks/verify_memory_service_acceptance_20261121.py",
+    "corrected_job_id": "job_8b74711fdf01a90920f45679"
+  },
+  "remaining": {
+    "repeatable_speedup_established": false,
+    "arabic_reference_parity_established": false,
+    "learned_replacement_admitted": false,
+    "rectangular_candidate_fitted": false
+  }
+}
