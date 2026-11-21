@@ -74,9 +74,13 @@ class WeightMemory:
     def __init__(self, matrix_reader, *, device="cuda", host_budget_bytes=24 << 30,
                  gpu_budget_bytes=6 << 30, workspace_bytes=64 << 20,
                  reserve_free_bytes=768 << 20, reserve_host_free_bytes=2 << 30,
-                 kernel_backend="auto", pinned_host_budget_bytes=0):
+                 kernel_backend="auto", pinned_host_budget_bytes=0,
+                 host_transfer_mode="blocking"):
         import torch
 
+        if type(host_transfer_mode) is not str or host_transfer_mode not in (
+                "blocking", "staged_blocking", "staged_async"):
+            raise GGUFWeightError("host transfer mode must be blocking, staged_blocking or staged_async")
         for name, amount in (("host budget", host_budget_bytes),
                              ("GPU budget", gpu_budget_bytes),
                              ("workspace", workspace_bytes),
@@ -118,6 +122,12 @@ class WeightMemory:
         self._pinning_note = None
         self.gpu_budget_bytes = gpu_budget_bytes if target.type == "cuda" else 0
         self.workspace_bytes = workspace_bytes
+        self.host_transfer_mode = host_transfer_mode
+        # Reserve one packed staging buffer inside, never in addition to, the
+        # decode workspace. Both staged modes use the same window partition.
+        self._staging_capacity = (min(64 << 20, workspace_bytes // 4)
+            if target.type == "cuda" and host_transfer_mode != "blocking" else 0)
+        self._staging = self._staging_stream = None
         self.reserve_free_bytes = reserve_free_bytes
         self.reserve_host_free_bytes = reserve_host_free_bytes
         self._host = {}
@@ -136,6 +146,8 @@ class WeightMemory:
             gpu_admission_rejections=0, host_to_device_bytes=0,
             host_low_memory_rejections=0, pinned_host_allocation_failures=0,
             physical_gpu_queries=0,
+            staged_transfer_windows=0, staged_transfer_bytes=0,
+            asynchronous_transfer_windows=0, asynchronous_transfer_bytes=0,
             decoded_elements=0, fused_projections=0, fused_rows=0, fused_batch_windows=0,
             peak_staging_bytes=0, peak_decode_workspace_estimate=0,
         )
@@ -179,7 +191,32 @@ class WeightMemory:
             target = torch.device("cuda", torch.cuda.current_device())
         if target != self.device:
             raise GGUFWeightError("weight provider cannot switch execution devices")
+        self._check_transfer_stream()
         return target
+
+    def _check_transfer_stream(self):
+        """The one-buffer opt-in modes require this device's default stream.
+
+        Copies and every packed-kernel use are ordered on that stream. Reject
+        an unsupported stream before provider work instead of racing buffer
+        reuse. Different request threads may use the same default stream.
+        """
+        if not self._staging_capacity:
+            return None
+        import torch
+
+        current = torch.cuda.current_stream(self.device)
+        expected = torch.cuda.default_stream(self.device)
+        if current.cuda_stream != expected.cuda_stream:
+            raise GGUFWeightError("staged host transfers require the default CUDA stream")
+        if (self._staging_stream is not None
+                and current.cuda_stream != self._staging_stream.cuda_stream):
+            raise GGUFWeightError("staging buffer belongs to a different CUDA stream")
+        return current
+
+    def _stage_eligible(self, host, gpu, count):
+        return (self._staging_capacity > 0 and gpu is None and host is not None
+                and count <= self._staging_capacity and host.is_pinned())
 
     def assert_source(self):
         if self._closed:
@@ -285,6 +322,7 @@ class WeightMemory:
     def begin_token(self):
         """One fresh global observation before native token execution."""
         self.assert_source()
+        self._check_transfer_stream()
         if self.device.type == "cuda":
             self._refresh_physical_memory()
             self._check_workspace()
@@ -349,13 +387,40 @@ class WeightMemory:
         return spec, absolute, host, gpu
 
     def _window(self, absolute, start, count, host=None, gpu=None):
+        stream = self._check_transfer_stream()
         if gpu is not None:
             return gpu[start:start + count]
         source = host[start:start + count] if host is not None else self._source_bytes(absolute + start, count)
         if self.device.type == "cuda":
-            source = source.to(self.device, non_blocking=False)
+            if self._stage_eligible(host, gpu, count):
+                import torch
+
+                if self._staging is None:
+                    self._check_workspace()
+                    self._staging = torch.empty(self._staging_capacity,
+                        dtype=torch.uint8, device=self.device)
+                    self._staging_stream = stream
+                    self._physical_free_bound = max(0,
+                        self._physical_free_bound - self._staging_capacity)
+                # Only owned, immutable cached pinned bytes enter this path.
+                # The next overwrite is queued after the preceding packed
+                # kernel and result copy on this same default stream. No
+                # side stream or additional in-flight staging buffer exists.
+                asynchronous = self.host_transfer_mode == "staged_async"
+                target = self._staging[:count]
+                target.copy_(source, non_blocking=asynchronous)
+                source = target
+                self._counts["staged_transfer_windows"] += 1
+                self._counts["staged_transfer_bytes"] += count
+                self._counts["asynchronous_transfer_windows"] += int(asynchronous)
+                self._counts["asynchronous_transfer_bytes"] += count * int(asynchronous)
+            else:
+                # Fresh source rows, pageable host bytes and noneligible
+                # windows retain the original blocking transfer semantics.
+                source = source.to(self.device, non_blocking=False)
             self._counts["host_to_device_bytes"] += count
-        self._counts["peak_staging_bytes"] = max(self._counts["peak_staging_bytes"], count)
+        self._counts["peak_staging_bytes"] = max(self._counts["peak_staging_bytes"],
+            count, self._staging_capacity if self._staging is not None else 0)
         return source
 
     def _check_workspace(self):
@@ -381,12 +446,18 @@ class WeightMemory:
         # value per row. The portable path bounds its decoded intermediates.
         use_fused = self._fused_backend is not None and info["ggml_type"] in (12, 14)
         bytes_per_row = info["row_bytes"] + 4 if use_fused else 16 * info["input_width"]
-        rows = self.workspace_bytes // bytes_per_row
+        reserved = self._staging_capacity
+        fixed_bytes = (4 * (2 * info["input_width"] + info["output_width"])
+                       + 4 * max(info["input_width"], info["output_width"])) if reserved else 0
+        rows = (self.workspace_bytes - reserved - fixed_bytes) // bytes_per_row
         if block_rows is not None:
             rows = min(rows, block_rows)
         if rows < 1:
             raise GGUFWeightError("one projection row exceeds decode workspace")
         spec, absolute, host, gpu = self._prepare(name)
+        staged = self._stage_eligible(host, gpu, info["row_bytes"])
+        if staged:
+            rows = min(rows, self._staging_capacity // info["row_bytes"])
         result = torch.empty(info["output_width"], dtype=torch.float32, device=self.device)
         for begin in range(0, info["output_width"], rows):
             count = min(rows, info["output_width"] - begin)
@@ -403,7 +474,8 @@ class WeightMemory:
                 result[begin:begin + count] = decoded.reshape(count, info["input_width"]) @ vector
                 self._counts["decoded_elements"] += decoded.numel()
                 del decoded
-            estimate = count * bytes_per_row
+            transient_per_row = (4 if use_fused else bytes_per_row) if staged else bytes_per_row
+            estimate = reserved + fixed_bytes + count * transient_per_row
             self._counts["peak_decode_workspace_estimate"] = max(
                 self._counts["peak_decode_workspace_estimate"], estimate)
             del packed
@@ -451,7 +523,8 @@ class WeightMemory:
                        + 4 * max(batch * width, batch * output_width))
         bytes_per_row = (info["row_bytes"] + 4 * (batch if use_fused_batch else 1) if use_fused else
                          16 * width + info["row_bytes"] + 4)
-        rows = (self.workspace_bytes - fixed_bytes) // bytes_per_row
+        reserved = self._staging_capacity
+        rows = (self.workspace_bytes - reserved - fixed_bytes) // bytes_per_row
         if rows < 1:
             raise GGUFWeightError("projection batch and one row exceed decode workspace")
         vectors = values.to(dtype=torch.float32, device=self.device)
@@ -459,6 +532,9 @@ class WeightMemory:
             vectors = vectors.contiguous()  # Copy once, not once per weight window.
         require_finite(vectors, "nonfinite memory projection batch activation")
         spec, absolute, host, gpu = self._prepare(name)
+        staged = self._stage_eligible(host, gpu, info["row_bytes"])
+        if staged:
+            rows = min(rows, self._staging_capacity // info["row_bytes"])
         result = torch.empty((batch, output_width), dtype=torch.float32, device=self.device)
         for begin in range(0, output_width, rows):
             count = min(rows, output_width - begin)
@@ -484,7 +560,8 @@ class WeightMemory:
                     result[index, begin:begin + count] = matrix @ vectors[index]
                 self._counts["decoded_elements"] += decoded.numel()
                 del matrix, decoded
-            estimate = fixed_bytes + count * bytes_per_row
+            transient_per_row = bytes_per_row - info["row_bytes"] if staged else bytes_per_row
+            estimate = reserved + fixed_bytes + count * transient_per_row
             self._counts["peak_decode_workspace_estimate"] = max(
                 self._counts["peak_decode_workspace_estimate"], estimate)
             del packed
@@ -503,7 +580,7 @@ class WeightMemory:
         info = self.reader.tensor_info(name)
         if type(index) is not int or not 0 <= index < info["output_width"]:
             raise GGUFWeightError("embedding row index outside tensor")
-        if info["input_width"] * 32 > self.workspace_bytes:
+        if self._staging_capacity + info["input_width"] * 32 > self.workspace_bytes:
             raise GGUFWeightError("embedding row exceeds decode workspace")
         spec, key, absolute, _ = self._info(name)
         packed = self._window(absolute, index * info["row_bytes"], info["row_bytes"],
@@ -520,7 +597,7 @@ class WeightMemory:
         spec, _, _, _ = self._info(name)
         if spec.ggml_type not in (0, 1):
             raise GGUFWeightError("small tensor access supports F32/F16 only")
-        if math.prod(spec.dims) * 32 > self.workspace_bytes:
+        if self._staging_capacity + math.prod(spec.dims) * 32 > self.workspace_bytes:
             raise GGUFWeightError("small tensor exceeds decode workspace")
         spec, absolute, host, gpu = self._prepare(name)
         size = math.prod(spec.dims) * BLOCK_SCHEMES[spec.ggml_type][1]
@@ -537,6 +614,9 @@ class WeightMemory:
             checkpoint_mtime_ns=self._identity[1], device=str(self.device),
             host_budget_bytes=self.host_budget_bytes, gpu_budget_bytes=self.gpu_budget_bytes,
             workspace_budget_bytes=self.workspace_bytes,
+            host_transfer_mode=self.host_transfer_mode,
+            packed_staging_capacity_bytes=self._staging_capacity,
+            packed_staging_resident_bytes=self._staging_capacity if self._staging is not None else 0,
             host_free_reserve_bytes=self.reserve_host_free_bytes,
             host_resident_bytes=self._host_bytes, gpu_resident_bytes=self._gpu_bytes,
             pinned_host_budget_bytes=self.pinned_host_budget_bytes,
@@ -559,6 +639,11 @@ class WeightMemory:
     def close(self):
         if self._closed:
             return
+        # Preserve the pinned source owners and packed staging storage until
+        # all queued copy/kernel consumers have finished, including on error.
+        if self._staging_stream is not None:
+            self._staging_stream.synchronize()
+        self._staging = self._staging_stream = None
         self._gpu.clear()
         self._host.clear()
         self._gpu_bytes = self._host_bytes = 0

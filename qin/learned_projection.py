@@ -1,7 +1,9 @@
 """Opt-in, source-bound learned SubBit projections with exact verification.
 
-This qualification path intentionally computes the original projection too.
-It measures learned candidates inside inference, not an inference speedup.
+Qualification modes intentionally compute the original projection too.
+Explicit deployment requires source-bound activation and model evidence;
+successful deployment skips the original projection. Offline empirical
+qualification is not a per-request numerical oracle or a throughput claim.
 No candidate is enabled by default and no pickle or executable artifact loads.
 """
 from __future__ import annotations
@@ -15,6 +17,8 @@ from .subbit import SubBitOperator
 from .rectangular_subbit import RectangularSubBitOperator
 from .tripair import TripairProgram, TripairRoutingHead
 from .structured_moe import TripairSubBitBank
+from .gguf_native import GGUFWeightError
+from .validation import require_finite
 
 SCHEMA = "qin.learned_projection.v1"
 MODES = ("full_phase", "phase_ablation", "classical_separable", "classical_features")
@@ -233,6 +237,58 @@ def model_qualified(artifact):
                 and isinstance(evidence.get("receipt_path"), str) and evidence["receipt_path"])
 
 
+def _deployment_metadata(artifact):
+    """Bounded identity/evidence fields; never walk learned parameter values.
+
+    Full artifact validation and its candidate digest run once at attachment.
+    Loaded tensor versions and routing signatures protect the executable
+    parameters afterward. The copied JSON bank values are an archive, not
+    the executable model. Mutating that archive cannot change loaded cores.
+    Qualification metadata remains checked on each target request.
+    """
+    fields = (
+        (None, ("schema", "input_width", "output_width", "candidate_sha256")),
+        ("source", ("checkpoint_file_name", "checkpoint_size_bytes", "checkpoint_mtime_ns",
+                    "tensor_name", "tensor_offset", "tensor_ggml_type", "tensor_dims",
+                    "tensor_packed_bytes", "tensor_packed_sha256")),
+        ("candidate", ("mode", "representation", "bits", "input_modes", "output_modes",
+                       "stored_scalars")),
+        ("limits", ("max_relative_error", "max_absolute_error")),
+        ("validation", ("candidate_sha256", "training_completed", "split_disjoint",
+                        "heldout_samples", "heldout_ids_sha256", "train_ids_sha256",
+                        "heldout_max_relative_error", "heldout_max_absolute_error")),
+        ("model_validation", ("candidate_sha256", "completed", "case_count", "failed_cases",
+                              "exact_token_ids", "independent_baseline", "suite_sha256",
+                              "receipt_path")),
+    )
+    metadata = []
+    if type(artifact) is not dict:
+        raise LearnedProjectionError("deployment evidence must remain a mapping")
+    for section, names in fields:
+        record = artifact if section is None else artifact.get(section)
+        if type(record) is not dict:
+            raise LearnedProjectionError("deployment evidence mapping changed")
+        for name in names:
+            value = record.get(name)
+            if type(value) is list and name in ("tensor_dims", "input_modes", "output_modes"):
+                if len(value) > 14 or any(type(item) is not int or item.bit_length() > 128
+                                          for item in value):
+                    raise LearnedProjectionError("deployment identity modes exceed metadata bound")
+                value = tuple(value)
+            elif type(value) not in (str, int, float, bool, type(None)):
+                raise LearnedProjectionError("deployment evidence must use bounded scalar metadata")
+            if type(value) is str and len(value) > 4096:
+                raise LearnedProjectionError("deployment evidence string exceeds metadata bound")
+            if type(value) is int and value.bit_length() > 128:
+                raise LearnedProjectionError("deployment evidence integer exceeds metadata bound")
+            if type(value) is float and not math.isfinite(value):
+                raise LearnedProjectionError("nonfinite deployment evidence")
+            # Preserve scalar types: for example False must not compare equal
+            # to a qualified numeric zero after a metadata edit.
+            metadata.append((section, name, type(value), value))
+    return tuple(metadata)
+
+
 class LearnedProjection:
     def __init__(self, artifact, *, device="cpu"):
         import torch
@@ -253,6 +309,53 @@ class LearnedProjection:
         self.biases = tuple(c["biases"])
         self.bank = None if self.mode == "classical_features" else TripairSubBitBank(
             self.operators, self.head, TripairProgram(mode=self.mode))
+
+    def deployment_workspace_estimate_bytes(self, batch=1):
+        """Conservative explicit storage for rowwise CPU deployment.
+
+        Includes batch conversions/results, FP64 routing input, legacy
+        padding, both banks' contraction stages and full-width outputs.
+        A 64-byte/input routing-container allowance plus 4096 bytes bounds
+        the small Python routing objects on the supported CPython runtime.
+        BLAS/allocator implementation workspace is not an allocator reserve.
+        """
+        if type(batch) is not int or not 1 <= batch <= 16:
+            raise LearnedProjectionError("deployment batch must contain 1..16 rows")
+        width = self.operators[0].input_width
+        out = self.operators[0].output_width
+        estimate = (12*batch*(self.input_width+self.output_width)
+                    + 8*self.input_width + 4*width + 16*out
+                    + 4*max(batch*self.input_width, batch*self.output_width)
+                    + 64*self.input_width + 4096)
+        for operator in self.operators:
+            remaining, outputs = operator.input_width, 1
+            state_elements = remaining
+            estimate += 4*state_elements + operator.raw_core_bytes
+            for core in operator.cores:
+                remaining //= core.shape[2]
+                outputs *= core.shape[1]
+                next_elements = core.shape[3]*outputs*remaining
+                estimate += 4*(2*state_elements+2*next_elements+core.numel())
+                state_elements = next_elements
+        return int(estimate)
+
+    def deployment_signature(self):
+        """Detect replacement or normal in-place mutation after qualification.
+
+        This guards accidental runtime mutation, not hostile Python code.
+        Deployment cores are created outside inference mode so their version
+        counters remain available even when generation uses inference mode.
+        """
+        cores = tuple((id(op), tuple((id(c), c.data_ptr(), c._version,
+                      tuple(c.shape), c.dtype, c.device) for c in op.cores))
+                      for op in self.operators)
+        bank = None if self.bank is None else (
+            id(self.bank), tuple(id(op) for op in self.bank.operators),
+            id(self.bank.head), self.bank.head.matrix, self.bank.head.gain,
+            id(self.bank.tripair), self.bank.tripair.mode, self.bank.tripair.angles)
+        return (id(self), self.mode, self.representation, self.bits,
+                self.input_width, self.output_width, cores, self.head.matrix,
+                self.head.gain, self.biases, bank)
 
     def __call__(self, x):
         import torch
@@ -286,38 +389,77 @@ class GuardedStructuredMemory:
             model-level quality remains explicitly unqualified.
     admitted: additionally require independent model-level qualification.
     All three modes compute the exact fallback first. This costs extra work.
+    deploy: require both offline gates before attachment, then skip exact
+            computation on successful candidate calls; candidate failures
+            use exact fallback. There is no per-call error oracle in deploy.
     """
     def __init__(self, base, artifact, *, mode="shadow"):
-        if mode not in ("shadow", "canary", "admitted"):
+        if mode not in ("shadow", "canary", "admitted", "deploy"):
             raise LearnedProjectionError("invalid structured execution mode")
         self.base, self.mode = base, mode
         self.artifact = validate_artifact(artifact)
+        self._activation_qualified = activation_qualified(self.artifact)
+        self._model_qualified = model_qualified(self.artifact)
+        if mode == "deploy":
+            if not (self._activation_qualified and self._model_qualified):
+                raise LearnedProjectionError("deployment requires activation and model qualification")
+            # External edits to the caller's JSON object cannot alter the
+            # evidence or model that this already-qualified session loads.
+            self.artifact = json.loads(_canonical(self.artifact))
+            self._deployment_evidence_metadata = _deployment_metadata(self.artifact)
+            self._deployed_target = self.artifact["source"]["tensor_name"]
+            self._deployed_candidate_digest = self.artifact["candidate_sha256"]
+            self._deployed_stored_scalars = self.artifact["candidate"]["stored_scalars"]
+            for name in ("_target", "assert_source", "_check_workspace"):
+                if not callable(getattr(base, name, None)):
+                    raise LearnedProjectionError("deployment requires the original memory contracts")
+            if type(getattr(base, "workspace_bytes", None)) is not int or base.workspace_bytes < 1:
+                raise LearnedProjectionError("deployment requires a bounded memory workspace")
         base.assert_source()
-        if source_binding(base.reader, artifact["source"]["tensor_name"]) != artifact["source"]:
+        if source_binding(base.reader, self.artifact["source"]["tensor_name"]) != self.artifact["source"]:
             raise LearnedProjectionError("learned artifact belongs to another source")
         # Keep this small experimental operator on CPU and reserve its stored
         # parameter bytes from the same host weight budget. Full GPU hot sets
         # are preserved; no unbudgeted device weights are added by attachment.
-        self._parameter_bytes = 4*artifact["candidate"]["stored_scalars"]
+        self._parameter_bytes = 4*self.artifact["candidate"]["stored_scalars"]
         self._original_host_budget = base.host_budget_bytes
         if base._host_bytes+self._parameter_bytes > self._original_host_budget:
             raise LearnedProjectionError("no host weight budget for learned parameters")
         base.host_budget_bytes -= self._parameter_bytes
         try:
-            self.candidate = LearnedProjection(artifact, device="cpu")
+            if mode == "deploy":
+                import torch
+                with torch.inference_mode(False):
+                    self.candidate = LearnedProjection(self.artifact, device="cpu")
+                self._deployment_signature = self.candidate.deployment_signature()
+                self._deployment_workspaces = tuple(
+                    self.candidate.deployment_workspace_estimate_bytes(batch)
+                    for batch in range(1, 17))
+            else:
+                self.candidate = LearnedProjection(artifact, device="cpu")
         except Exception:
             base.host_budget_bytes = self._original_host_budget
             raise
         self._counts = dict(attempts=0, shadow_calls=0, replacements=0,
                             fallbacks=0, candidate_errors=0, max_relative_error=0.,
-                            max_absolute_error=0.)
-        self._activation_qualified = activation_qualified(artifact)
-        self._model_qualified = model_qualified(artifact)
+                            max_absolute_error=0., deployment_calls=0,
+                            deployment_batches=0, exact_projections_avoided=0,
+                            peak_deployment_workspace_estimate=0,
+                            peak_deployment_candidate_workspace_estimate=0,
+                            deployment_staging_reservation_bytes=0)
+        if mode == "deploy":
+            self._counts["max_relative_error"] = None
+            self._counts["max_absolute_error"] = None
 
     def __getattr__(self, name):
         return getattr(self.base, name)
 
     def projection(self, name, x, **kwargs):
+        if self.mode == "deploy":
+            if name == self._deployed_target:
+                # Explicit helper signature retains rejection of unknown kwargs.
+                return self._deploy_projection(name, x, **kwargs)
+            return self.base.projection(name, x, **kwargs)
         # Original provider owns device, source, shape, workspace and finite checks.
         exact = self.base.projection(name, x, **kwargs)
         if name != self.artifact["source"]["tensor_name"]:
@@ -332,6 +474,14 @@ class GuardedStructuredMemory:
         the original batch object unchanged, including when a candidate fails.
         """
         import torch
+        if self.mode == "deploy" and name == self._deployed_target:
+            vectors = self._deployment_inputs(name, inputs, device=device, batch=True)
+            self._counts["deployment_batches"] += 1
+            original = torch.as_tensor(inputs)
+            results = [self._deploy_row(row, lambda i=i: self.base.projection(
+                       name, original[i], device=device))
+                       for i, row in enumerate(vectors)]
+            return torch.stack(results)
         batch = getattr(self.base, "projection_batch", None)
         if callable(batch):
             exact = batch(name, inputs, device=device)
@@ -341,7 +491,7 @@ class GuardedStructuredMemory:
                 raise LearnedProjectionError("projection batch must contain 1..16 rows")
             exact = torch.stack([self.base.projection(name, row, device=device)
                                  for row in vectors])
-        if name != self.artifact["source"]["tensor_name"]:
+        if self.mode == "deploy" or name != self.artifact["source"]["tensor_name"]:
             return exact
         vectors = torch.as_tensor(inputs)
         if (vectors.ndim != 2 or not 1 <= vectors.shape[0] <= 16
@@ -355,6 +505,89 @@ class GuardedStructuredMemory:
                 if result is exact:
                     result = exact.clone()
                 result[index] = audited
+        return result
+
+    def _deployment_inputs(self, name, inputs, *, device=None, batch=False,
+                           block_rows=None):
+        import torch
+
+        self.base._target(device)
+        self.base.assert_source()
+        self.base._check_workspace()
+        if _deployment_metadata(self.artifact) != self._deployment_evidence_metadata:
+            raise LearnedProjectionError("deployment evidence changed after qualification")
+        # The immutable source is checked without reading target weight data.
+        info = self.base.reader.tensor_info(name)
+        source = self.artifact["source"]
+        if (info["input_width"], info["output_width"], info["tensor_bytes"],
+                info["ggml_type"], info["offset"]) != (
+                *source["tensor_dims"], source["tensor_packed_bytes"],
+                source["tensor_ggml_type"], source["tensor_offset"]):
+            raise LearnedProjectionError("deployment target metadata changed")
+        if block_rows is not None and (type(block_rows) is not int or block_rows < 1):
+            raise GGUFWeightError("projection row window must be a positive integer")
+        values = torch.as_tensor(inputs)
+        if batch:
+            valid_shape = (values.ndim == 2 and 1 <= values.shape[0] <= 16
+                           and values.shape[1] == info["input_width"])
+        else:
+            valid_shape = values.ndim == 1 and values.numel() == info["input_width"]
+        if not valid_shape:
+            raise GGUFWeightError("deployment activation shape mismatch")
+        if values.layout != torch.strided or values.requires_grad:
+            raise GGUFWeightError("deployment requires strided inference activations")
+        count = values.shape[0] if batch else 1
+        candidate_estimate = self._deployment_workspaces[count-1]
+        staging = getattr(self.base, "_staging_capacity", 0)
+        if type(staging) is not int or staging < 0:
+            raise GGUFWeightError("invalid packed staging workspace reservation")
+        estimate = candidate_estimate + staging
+        if estimate > self.base.workspace_bytes:
+            raise GGUFWeightError("deployment contraction plus packed staging exceeds memory workspace")
+        self._counts["peak_deployment_workspace_estimate"] = max(
+            self._counts["peak_deployment_workspace_estimate"], estimate)
+        self._counts["peak_deployment_candidate_workspace_estimate"] = max(
+            self._counts["peak_deployment_candidate_workspace_estimate"], candidate_estimate)
+        self._counts["deployment_staging_reservation_bytes"] = staging
+        # Immediate checks are needed before a CPU candidate. A private copy
+        # protects exact fallback and caller inputs from candidate mutation.
+        vectors = values.to(device="cpu", dtype=torch.float32).clone()
+        if not bool(torch.isfinite(vectors).all()):
+            raise GGUFWeightError("nonfinite deployment activation")
+        return vectors if batch else vectors.unsqueeze(0)
+
+    def _deploy_projection(self, name, x, *, block_rows=None, device=None):
+        vectors = self._deployment_inputs(name, x, device=device, block_rows=block_rows)
+        return self._deploy_row(vectors[0], lambda: self.base.projection(
+            name, x, block_rows=block_rows, device=device))
+
+    def _deploy_row(self, vector, fallback):
+        import torch
+
+        self._counts["attempts"] += 1
+        self._counts["deployment_calls"] += 1
+        try:
+            if (not isinstance(self.candidate, LearnedProjection)
+                    or self.candidate.deployment_signature() != self._deployment_signature):
+                raise LearnedProjectionError("deployment candidate changed after qualification")
+            with torch.inference_mode():
+                predicted = self.candidate(vector)
+                if (not isinstance(predicted, torch.Tensor)
+                        or predicted.shape != (self.artifact["output_width"],)
+                        or predicted.dtype != torch.float32
+                        or predicted.device.type != "cpu"
+                        or predicted.layout != torch.strided
+                        or not bool(torch.isfinite(predicted).all())):
+                    raise LearnedProjectionError("invalid deployed candidate output")
+                result = predicted.to(self.base.device)
+                require_finite(result, "nonfinite deployed projection output")
+        except (LearnedProjectionError, RuntimeError, ValueError, ArithmeticError,
+                TypeError, AttributeError):
+            self._counts["candidate_errors"] += 1
+            self._counts["fallbacks"] += 1
+            return fallback()
+        self._counts["replacements"] += 1
+        self._counts["exact_projections_avoided"] += 1
         return result
 
     def _audit_projection(self, x, exact):
@@ -391,13 +624,24 @@ class GuardedStructuredMemory:
         result["packed_host_resident_bytes"] = result["host_resident_bytes"]
         result["host_resident_bytes"] += self._parameter_bytes
         result["host_budget_bytes"] = self._original_host_budget
+        # Base counters still describe actual exact execution and traffic.
+        # Logical projection totals also include successful deployed values.
+        if self.mode == "deploy":
+            result["projections"] += self._counts["exact_projections_avoided"]
+            result["projection_batches"] = result.get("projection_batches", 0) + self._counts["deployment_batches"]
         result["structured"] = dict(self._counts, mode=self.mode,
-            candidate_sha256=self.artifact["candidate_sha256"],
+            candidate_sha256=(self._deployed_candidate_digest if self.mode == "deploy"
+                              else self.artifact["candidate_sha256"]),
             activation_qualified=self._activation_qualified,
             model_qualified=self._model_qualified,
-            exact_verification_per_projection=True,
-            stored_scalars=self.artifact["candidate"]["stored_scalars"],
-            stored_parameter_bytes=4*self.artifact["candidate"]["stored_scalars"],
+            exact_verification_per_projection=self.mode != "deploy",
+            per_call_error_observed=self.mode != "deploy",
+            deployment_qualification="offline_empirical_activation_and_model" if self.mode == "deploy" else None,
+            deployment_workspace_includes_packed_staging=self.mode == "deploy",
+            stored_scalars=(self._deployed_stored_scalars if self.mode == "deploy"
+                            else self.artifact["candidate"]["stored_scalars"]),
+            stored_parameter_bytes=4*(self._deployed_stored_scalars if self.mode == "deploy"
+                                     else self.artifact["candidate"]["stored_scalars"]),
             candidate_device="cpu", host_parameter_budget_reserved=True,
             trained_language_capacity_verified=False,
             acceleration_claimed=False)

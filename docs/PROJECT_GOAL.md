@@ -6,6 +6,13 @@ retain useful weights between tokens, and provide usable local chat and an
 OpenAI-compatible API. The original request described functionality in the
 direction of WiCi Infer, implemented as editable original QIN code.
 
+The end goal is useful inference for models much larger than local VRAM,
+including the intended trillion-parameter scale. The installed 27B model is
+the current engineering workload. A working chat/API surface is a milestone;
+it does not complete the memory-inference or scaling objective. Progress must
+reduce measured inference cost, transferred weight bytes, or learned operator
+storage/work while preserving the applicable output-quality gates.
+
 ## Selected model and scope
 
 - Use the installed `huihui_ai/Qwen3.8-abliterated:27b` checkpoint. Its GGUF
@@ -30,6 +37,10 @@ direction of WiCi Infer, implemented as editable original QIN code.
 5. Real output comparisons, cold/warm timing, transfer/source counters, and
    actual memory peaks establish the result. A synthetic component test or
    one isolated next-token match does not establish this complete goal.
+6. Compare performance on matched requests, source, memory budgets, and warm
+   cache state. Report prefill and decode separately. A compiling optimization
+   or a passing CPU test is not an installed-model speedup. Explicitly account
+   for the remaining weight sweep before extrapolating to larger models.
 
 ## SubBit and Tripair remain part of the research direction
 
@@ -41,6 +52,12 @@ Conversely, virtual coefficient counts do not establish independently
 trained language capacity. Do not silently replace real weights with
 untrained structured operators or describe ordinary cache acceleration as
 a SubBit/Tripair quality result.
+
+A qualified learned replacement must have a deployment path that can avoid
+the replaced exact projection. Shadow/oracle execution is for qualification
+and must remain distinguishable from deployment. Failed candidates stay
+rejected. Qualification of a small projection is not evidence that the main
+model's weight traffic, language quality, or large-model capacity improved.
 
 ## Continuation discipline
 
