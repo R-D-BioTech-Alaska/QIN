@@ -1,0 +1,63 @@
+{
+  "schema": "qin.qwen38_abliterated_reference_suite.v1",
+  "model": "huihui_ai/Qwen3.8-abliterated:27b",
+  "backend": "Ollama reference, not QIN-native",
+  "cases": [
+    {
+      "id": "arithmetic_multiply",
+      "expected": "323",
+      "actual": "323",
+      "correct": true,
+      "eval_count": 4,
+      "tokens_per_second": 14.1166,
+      "load_duration_ns": 15384991700,
+      "wall_seconds": 16.702
+    },
+    {
+      "id": "square",
+      "expected": "841",
+      "actual": "841",
+      "correct": true,
+      "eval_count": 4,
+      "tokens_per_second": 16.4014,
+      "load_duration_ns": 4455800,
+      "wall_seconds": 1.282
+    },
+    {
+      "id": "geography",
+      "expected": "Juneau",
+      "actual": "Juneau",
+      "correct": true,
+      "eval_count": 3,
+      "tokens_per_second": 12.5646,
+      "load_duration_ns": 4466700,
+      "wall_seconds": 1.178
+    },
+    {
+      "id": "binary",
+      "expected": "1111",
+      "actual": "1111",
+      "correct": true,
+      "eval_count": 5,
+      "tokens_per_second": 19.9989,
+      "load_duration_ns": 5356400,
+      "wall_seconds": 1.228
+    },
+    {
+      "id": "reverse",
+      "expected": "desserts",
+      "actual": "desserts",
+      "correct": true,
+      "eval_count": 3,
+      "tokens_per_second": 6.2013,
+      "load_duration_ns": 4235400,
+      "wall_seconds": 1.446
+    }
+  ],
+  "correct_cases": 5,
+  "total_cases": 5,
+  "qin_native_text_generation_verified": false,
+  "subbit_token_quality_verified": false,
+  "tripair_token_quality_verified": false,
+  "model_source_weights_modified": false
+}

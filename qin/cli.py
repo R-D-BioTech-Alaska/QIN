@@ -19,12 +19,30 @@ def main(argv=None):
     expert.add_argument("--expert",type=int,default=0)
     expert.add_argument("--device",choices=("cpu","cuda"),default="cpu")
     expert.add_argument("--blob",default=None)
+    target=sub.add_parser("qwen38-model-info",help="Verify exact installed Qwen3.8 abliterated reference target")
+    target=sub.add_parser("qwen38-reference",help="Evaluate exact Qwen3.8 baseline through local Ollama (NOT native QIN)")
+    target.add_argument("--prompt",default="What is 17 multiplied by 19? Answer with the integer only.")
+    target.add_argument("--max-tokens",type=int,default=24)
     args=cli.parse_args(argv)
     if args.command=="status":
         print(json.dumps({"version":__version__,"subbit_mpo":True,
           "tripair_coherent_control":True,"brain_lexical_six_trit":True,
           "qwen4_full_local_decoder":False,"trained_multi_trillion_model":False,
-          "primary_local_model":"huihui_ai/qwen3-coder-abliterated:30b-a3b-instruct-q4_K_M"},indent=2))
+          "primary_local_model":"huihui_ai/Qwen3.8-abliterated:27b",
+          "primary_architecture":"qwen35",
+          "primary_full_native_decoder_ready":False,
+          "legacy_moe_test_model":"huihui_ai/qwen3-coder-abliterated:30b-a3b-instruct-q4_K_M"},indent=2))
+        return
+    if args.command=="qwen38-model-info":
+        from .qwen38_reference import identify
+        from dataclasses import asdict
+        identity,info=identify()
+        print(json.dumps({"identity":asdict(identity),"details":info},indent=2))
+        return
+    if args.command=="qwen38-reference":
+        from .qwen38_reference import identify,generate_reference
+        identify()
+        print(json.dumps(generate_reference(args.prompt,num_predict=args.max_tokens),indent=2))
         return
     if args.command=="model-preflight":
         from .model_catalog import preflight_model

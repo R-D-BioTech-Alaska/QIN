@@ -5,6 +5,37 @@ structured models using SubBit tensorized operators and coherent Tripair
 control. QIN is the sole writable repository for this initiative. QSA and Brain
 are read-only architectural references.
 
+## Current selected model — existing Qwen3.8 abliterated 27B
+
+The **actual owner-selected model** is already installed on the workstation
+under Ollama ID `huihui_ai/Qwen3.8-abliterated:27b` (27,320,697,856
+parameters, Q4_K_M, GGUF `qwen35`). It is a **dense hybrid**
+64-main-layer model (48 Gated DeltaNet + 16 full-attention) with one
+auxiliary MTP block, 5,120 hidden width and 17,408 FFN width.
+
+Do **not** confuse it with the older **Qwen3-Coder 30B-A3B MoE** experiment
+later in this README. That older checkpoint is **not** the selected target.
+
+QIN has recorded **five real reference prompts with five correct answers**
+from this installed Qwen3.8 model. **Ollama performed those reference
+generations; QIN does not yet perform native Qwen3.8 text generation.**
+The model's weights are stored on `I:` outside BrainBridge's currently
+approved project roots. The checkpoint was not downloaded, moved or
+modified.
+
+```powershell
+cd N:\QIN
+py -3 -m qin qwen38-model-info
+py -3 -m qin qwen38-reference --prompt "What is 17 multiplied by 19? Answer with the integer only."
+py -3 .\benchmarks\qwen38_reference_suite.py
+py -3 -m pytest -q
+```
+
+Read
+[the corrected Qwen3.8 capability gate](docs/QWEN38_ABLITERATED_ACTUAL_MODEL_GATE_20261120.md)
+for exact metadata, benchmark results, limitations, and native next steps.
+
+
 ## Current verified research target
 
 One 20-site binary matrix-product operator addresses 2^40 =
@@ -96,9 +127,9 @@ language model.
 reconstruction error and stored-scalar savings **both** pass.
 
 
-## Native abliterated Qwen3-Coder model integration (QIN v0.4.0)
+## Legacy component experiment: abliterated Qwen3-Coder (not selected Qwen3.8)
 
-**Primary real-model test target: the already installed abliterated model**,
+**Earlier, separate test model: not the currently selected Qwen3.8 checkpoint**,
 not Qwen3.8-Flash-Next or a remotely served Qwen4 model.
 
 - Ollama ID: `huihui_ai/qwen3-coder-abliterated:30b-a3b-instruct-q4_K_M`

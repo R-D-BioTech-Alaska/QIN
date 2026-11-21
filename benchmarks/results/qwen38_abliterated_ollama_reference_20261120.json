@@ -1,0 +1,19 @@
+{
+  "engine": "ollama_reference_not_qin_native",
+  "model": "huihui_ai/Qwen3.8-abliterated:27b",
+  "prompt": "What is 17 multiplied by 19? Answer with the integer only.",
+  "completion": "323",
+  "done": true,
+  "done_reason": "stop",
+  "prompt_eval_count": 29,
+  "eval_count": 4,
+  "total_duration_ns": 33345021200,
+  "load_duration_ns": 31018032200,
+  "prompt_eval_duration_ns": 1754614000,
+  "eval_duration_ns": 402396000,
+  "wall_seconds": 33.352,
+  "eval_tokens_per_sec": 9.94,
+  "answer_correct": true,
+  "qin_native_generation": false,
+  "weights_downloaded": false
+}

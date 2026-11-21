@@ -1,0 +1,27 @@
+{
+  "resident_qwen38_model_at_benchmark": true,
+  "resident_models": [
+    {
+      "name": "huihui_ai/Qwen3.8-abliterated:27b",
+      "size": 18237735563,
+      "size_vram": 13587468777
+    }
+  ],
+  "qin_virtual_coefficients": "1099511627776",
+  "qin_core_scalars": 80,
+  "qin_cuda_warm_median_ms": 4.411,
+  "qin_cuda_samples_ms": [
+    146.6381,
+    5.7013,
+    4.411,
+    3.9462,
+    3.9217,
+    4.0411,
+    4.9976
+  ],
+  "first_sample_includes_warmup": true,
+  "qin_output_norm": 826.5656127929688,
+  "qin_gpu_peak_allocated_bytes": 29501440,
+  "supports_model_quality_parity": false,
+  "qin_weights_integrated_into_qwen38": false
+}
