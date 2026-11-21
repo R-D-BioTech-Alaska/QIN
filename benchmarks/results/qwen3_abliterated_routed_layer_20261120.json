@@ -1,0 +1,35 @@
+{
+  "model": "huihui_ai/qwen3-coder-abliterated:30b-a3b-instruct-q4_K_M",
+  "layer": 0,
+  "top_k": 8,
+  "expert_ids": [
+    120,
+    29,
+    98,
+    43,
+    90,
+    16,
+    31,
+    111
+  ],
+  "expert_weights_sum": 0.9999998956918716,
+  "cpu_ms_including_reads_and_dequant": 1467.6414,
+  "cpu_output_norm": 0.002774088177829981,
+  "cpu_finite": true,
+  "tensor_source": "local_original_abliterated_pretrained_GGUF",
+  "language_generation": false,
+  "all_checkpoint_reads_read_only": true,
+  "cuda_ms_including_reads_dequant_transfers": 1080.9497,
+  "gpu_expert_ids": [
+    120,
+    29,
+    98,
+    43,
+    90,
+    16,
+    31,
+    111
+  ],
+  "max_abs_cpu_cuda_error": 2.3283064365386963e-10,
+  "relative_cpu_cuda_error": 2.616613699046866e-07
+}

@@ -92,5 +92,40 @@ router-weight compression results. The result is **conditional structured
 representation**, not a currently functional trillion-trained-parameter
 language model.
 
-\`qin/admission.py\` preserves dense weights unless the bounded MPO
+`qin/admission.py` preserves dense weights unless the bounded MPO
 reconstruction error and stored-scalar savings **both** pass.
+
+
+## Native abliterated Qwen3-Coder model integration (QIN v0.4.0)
+
+**Primary real-model test target: the already installed abliterated model**,
+not Qwen3.8-Flash-Next or a remotely served Qwen4 model.
+
+- Ollama ID: `huihui_ai/qwen3-coder-abliterated:30b-a3b-instruct-q4_K_M`
+- Architecture: `qwen3moe`, **30,532,122,624** GGUF logical parameters
+- 48 MoE blocks, 128 routed experts/block, 8 selected experts per token
+- File: `N:/Ollama/Models/blobs/sha256-9fddd9b57b678ca9f9f7b07b02c6f7107bc0f8b307e2383a68cf7a513e6ae0f5`
+- GGUF bytes: 18,556,688,736. **No model files or pretrained weights in GitHub.**
+
+QIN now indexes the local GGUF file, checks the Ollama manifest link,
+decodes Q4_K/Q6_K **selected** pretrained expert matrices, loads FP32
+router weights, and executes the native 8-expert MoE weighted sum on
+CPU and RTX 4080 without Ollama inference.
+
+Read-only commands from `N:\QIN`:
+
+```powershell
+py -3 -m pip install -e ".[native,test]"
+py -3 -m pytest -q
+py -3 -m qin model-preflight
+py -3 -m qin abliterated-expert --layer 0 --expert 0 --device cuda
+py -3 .\benchmarks\verify_qwen3_routed_layer.py
+```
+
+Current **acceptance scope** is real weight decoding and *one MoE layer*
+using a seeded synthetic 2,048-dimensional activation. Full
+autoregressive text generation requires the embedding/tokenizer,
+full 48-layer attention/normalization stack, KV cache and sampling.
+Do not claim language-model parity, quality or tokens/sec from this
+single-layer test. See
+`docs/LOCAL_ABLITERATED_QWEN3_NATIVE_GATE_20261120.md`.
