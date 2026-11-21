@@ -71,31 +71,35 @@ def test_projection_uses_original_weights_and_reuses_memory(tmp_path, device):
             count = memory.stats()["source_fetch_bytes"]
             second = memory.projection(name, x, block_rows=3)
             assert memory.stats()["source_fetch_bytes"] == count
-            if (device == "cuda" and name in ("q4", "q6")
-                    and memory.stats()["fused_projections"]):
-                # cuBLAS and the fused per-row CUDA tree reduce FP32 in
-                # different orders. Compare with independently decoded GGUF
-                # weights and a float64 dot product instead of assuming their
-                # rounded outputs must match. Bound normal FP32 error using
-                # gamma_n and the absolute product sum, not an arbitrary atol.
-                weights64 = rows.astype(np.float64)
-                vector64 = x.detach().cpu().numpy().astype(np.float64)
-                products = weights64 * vector64[None, :]
-                exact64 = products.sum(axis=1, dtype=np.float64)
-                unit = np.finfo(np.float32).eps / 2
-                rounds = (4 + math.ceil(info["input_width"] / 256)
-                          + math.ceil(math.log2(min(256, info["input_width"]))))
-                gamma = rounds * unit / (1 - rounds * unit)
-                error_bound = gamma * np.abs(products).sum(axis=1) + unit * np.abs(exact64)
-                actual64 = first.detach().cpu().numpy().astype(np.float64)
-                error = np.abs(actual64 - exact64)
-                assert np.all(error <= error_bound), (
-                    f"{name} fused FP32 forward error exceeds bound: "
-                    f"max error {float(error.max())}, "
-                    f"max bound {float(error_bound.max())}"
-                )
-            else:
-                torch.testing.assert_close(first, expected, rtol=2e-6, atol=2e-6)
+            fused = (device == "cuda" and name in ("q4", "q6")
+                     and memory.stats()["fused_projections"])
+            # BLAS selects different FP32 reductions for a whole matrix and
+            # a bounded row window, including on CPU. Neither rounded output
+            # is an oracle. Use independently decoded weights and a float64
+            # dot product for both. Fused CUDA has a known tree; the portable
+            # path uses the conservative multiply/add dot-product bound.
+            weights64 = rows.astype(np.float64)
+            vector64 = x.detach().cpu().numpy().astype(np.float64)
+            products = weights64 * vector64[None, :]
+            exact64 = products.sum(axis=1, dtype=np.float64)
+            unit = np.finfo(np.float32).eps / 2
+            rounds = ((4 + math.ceil(info["input_width"] / 256)
+                       + math.ceil(math.log2(min(256, info["input_width"]))))
+                      if fused else 2 * info["input_width"] + 4)
+            gamma = rounds * unit / (1 - rounds * unit)
+            error_bound = gamma * np.abs(products).sum(axis=1) + unit * np.abs(exact64)
+            actual64 = first.detach().cpu().numpy().astype(np.float64)
+            error = np.abs(actual64 - exact64)
+            assert np.all(error <= error_bound), (
+                f"{name} {device} FP32 forward error exceeds bound: "
+                f"max error {float(error.max())}, "
+                f"max bound {float(error_bound.max())}"
+            )
+            portable_rounds = 2 * info["input_width"] + 4
+            portable_gamma = portable_rounds * unit / (1 - portable_rounds * unit)
+            reference_bound = portable_gamma * np.abs(products).sum(axis=1) + unit * np.abs(exact64)
+            reference_error = np.abs(expected.detach().cpu().numpy().astype(np.float64) - exact64)
+            assert np.all(reference_error <= reference_bound), f"{name} full-matrix FP32 oracle control failed"
             torch.testing.assert_close(second, first, rtol=0, atol=0)
         stats = memory.stats()
         assert stats["host_resident_bytes"] <= stats["host_budget_bytes"]
