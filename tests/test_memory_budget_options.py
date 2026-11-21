@@ -108,7 +108,7 @@ class CommandBudgetTests(unittest.TestCase):
                           "--gpu-gib", "0", "--device", "cpu", *extra])
                 self.make_runtime.assert_called_once_with(
                     device="cpu", host_budget_gib=2.0, gpu_budget_gib=0.0,
-                    pinned_host_budget_gib=expected)
+                    pinned_host_budget_gib=expected, prefill_chunk_size=1)
                 self.engine.close.assert_called_once()
 
     def test_server_cli_forwards_default_and_explicit_pinned_budget(self):
@@ -120,7 +120,7 @@ class CommandBudgetTests(unittest.TestCase):
                              "--device", "cpu", *extra])
                 self.make_runtime.assert_called_once_with(
                     checkpoint=None, device="cpu", host_budget_gib=2.0,
-                    gpu_budget_gib=0.0, pinned_host_budget_gib=expected)
+                    gpu_budget_gib=0.0, pinned_host_budget_gib=expected, prefill_chunk_size=1)
                 self.engine.close.assert_called_once()
 
     def test_serve_cli_forwards_through_server_parser_to_runtime(self):
@@ -132,7 +132,25 @@ class CommandBudgetTests(unittest.TestCase):
                           "--device", "cpu", *extra])
                 self.make_runtime.assert_called_once_with(
                     checkpoint=None, device="cpu", host_budget_gib=2.0,
-                    gpu_budget_gib=0.0, pinned_host_budget_gib=expected)
+                    gpu_budget_gib=0.0, pinned_host_budget_gib=expected, prefill_chunk_size=1)
+                self.engine.close.assert_called_once()
+
+
+    def test_cuda_application_entry_points_enable_qualified_prompt_chunks(self):
+        for entry in ("generate", "serve", "server"):
+            with self.subTest(entry=entry):
+                self.make_runtime.reset_mock()
+                self.engine.reset_mock()
+                if entry == "server":
+                    server.main(["--device", "cuda"])
+                else:
+                    args = [entry, "--device", "cuda"]
+                    if entry == "generate":
+                        args += ["--prompt", "test"]
+                    cli.main(args)
+                self.make_runtime.assert_called_once()
+                self.assertEqual(self.make_runtime.call_args.kwargs["device"], "cuda")
+                self.assertEqual(self.make_runtime.call_args.kwargs["prefill_chunk_size"], 8)
                 self.engine.close.assert_called_once()
 
 
