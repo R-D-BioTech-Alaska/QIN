@@ -89,7 +89,7 @@ class RuntimeBudgetTests(unittest.TestCase):
         self.torch.set_num_threads.assert_not_called()
 
     def test_execution_options_reach_the_existing_shared_provider_config(self):
-        for transfer in ("blocking", "staged_blocking", "staged_async"):
+        for transfer in ("blocking", "staged_blocking", "staged_async", "pipelined_async"):
             for variant in ("legacy", "streamlined"):
                 with self.subTest(transfer=transfer, variant=variant):
                     engine = self.runtime(device="cpu", gpu_budget_gib=0,
@@ -176,7 +176,7 @@ class CommandBudgetTests(unittest.TestCase):
 
     def test_explicit_execution_options_reach_runtime_from_every_entry_point(self):
         for entry in ("generate", "serve", "server"):
-            for transfer in ("staged_blocking", "staged_async"):
+            for transfer in ("staged_blocking", "staged_async", "pipelined_async"):
                 with self.subTest(entry=entry, transfer=transfer):
                     self.make_runtime.reset_mock()
                     self.engine.reset_mock()

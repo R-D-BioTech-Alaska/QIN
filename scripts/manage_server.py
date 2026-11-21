@@ -24,7 +24,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 HOST = "127.0.0.1"
 MODEL_ID = "huihui_ai/Qwen3.8-abliterated:27b"
 MAX_JSON_BYTES = 131_072
-HOST_TRANSFER_MODES = ("blocking", "staged_blocking", "staged_async")
+HOST_TRANSFER_MODES = ("blocking", "staged_blocking", "staged_async", "pipelined_async")
 KERNEL_VARIANTS = ("legacy", "streamlined")
 
 

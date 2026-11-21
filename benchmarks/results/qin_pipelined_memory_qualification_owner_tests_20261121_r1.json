@@ -1,0 +1,29 @@
+{
+  "schema": "qin.pipelined_memory_qualification_owner_tests.v1",
+  "passed": true,
+  "test_count": 8,
+  "skipped": 0,
+  "source_sha256": {
+    "benchmarks/qualify_pipelined_memory_20261121.py": "878ed65765e396b804e620859f0934cfe85783c5f1db0467c5fe9232df980ff5",
+    "tests/test_pipelined_memory_qualification.py": "2e16efbbde4e1b8d66fac3154fbe1a6b708021b8349712750962acb3f44eb841"
+  },
+  "scope": "Protocol tests only; no installed model or CUDA execution in this test command.",
+  "brainbridge_execution": {
+    "profile": "python_script",
+    "argv": [
+      "C:\\Users\\inser\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "tests/test_pipelined_memory_qualification.py",
+      "-v"
+    ],
+    "cwd": "N:\\QIN",
+    "started_at": "2026-11-21T21:54:13.284Z",
+    "duration_seconds": 0.312,
+    "return_code": 0,
+    "timed_out": false,
+    "stdout": "",
+    "stderr": "test_drain_precedes_mode_setup_and_excluded_copy (__main__.ModeBoundaryTests.test_drain_precedes_mode_setup_and_excluded_copy) ... ok\ntest_mode_context_restores_on_success_and_exception (__main__.ModeBoundaryTests.test_mode_context_restores_on_success_and_exception) ... ok\ntest_release_that_modifies_counters_is_rejected_before_copy (__main__.ModeBoundaryTests.test_release_that_modifies_counters_is_rejected_before_copy) ... ok\ntest_release_with_pending_event_is_rejected_before_copy (__main__.ModeBoundaryTests.test_release_with_pending_event_is_rejected_before_copy) ... ok\ntest_slot_accounting_distinguishes_total_and_window_bytes (__main__.ModeBoundaryTests.test_slot_accounting_distinguishes_total_and_window_bytes) ... ok\ntest_exact_pair_includes_all_states_logits_ids_text_and_usage (__main__.QualificationEvidenceTests.test_exact_pair_includes_all_states_logits_ids_text_and_usage) ... ok\ntest_incomplete_or_nonfinite_decode_timing_is_rejected (__main__.QualificationEvidenceTests.test_incomplete_or_nonfinite_decode_timing_is_rejected) ... ok\ntest_speed_gate_requires_five_percent_against_both_brackets (__main__.QualificationEvidenceTests.test_speed_gate_requires_five_percent_against_both_brackets) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.003s\n\nOK\n",
+    "stdout_truncated": false,
+    "stderr_truncated": false,
+    "success": true
+  }
+}

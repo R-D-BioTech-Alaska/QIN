@@ -1,0 +1,776 @@
+{
+  "schema": "qin.pipelined_transfer_verification.v1",
+  "started_utc": "2026-11-21T21:54:09.768648+00:00",
+  "passed": true,
+  "expected_tests": 97,
+  "selection": [
+    "tests/test_pipelined_host_staging.py",
+    "tests/test_pipelined_host_staging_cuda.py",
+    "tests/test_bounded_host_staging.py",
+    "tests/test_bounded_host_staging_cuda.py",
+    "tests/test_memory_budget_options.py",
+    "tests/test_manage_server.py",
+    "tests/test_weight_memory.py"
+  ],
+  "child_timeout_seconds": 75,
+  "total_limit_seconds": 85,
+  "source_pins": {
+    "qin/weight_memory.py": "e363990af262d65bdd850a3b50f1e3d5880f16562206fa116b4f618de997705f",
+    "qin/runtime.py": "55067dc82876a93f7dae705378db82e9465c0898de49acf4f15ecfa7d66ffcbb",
+    "qin/cli.py": "eb7e4b43fdaa73da64a1035e93913521e244a91a49ccfa23889e0b1376ef227f",
+    "qin/server.py": "4a13ab464f6524b6a242bb4dbd34d06619f4d61dc266b93ba0a4a0bebe5d3a65",
+    "scripts/manage_server.py": "8f545d1e01e106790e6c72a6b43ae0657934b789b4aacffdc64e843aa8911837",
+    "qin/gguf_cuda.py": "70590ab8b3a9c2c80b6371cb5dbe8ae4012c46d95e27da7b8649c27004107174",
+    "tests/test_pipelined_host_staging.py": "68d4fdf7115aa88185b67e114191e1b16a7add5bd81fc45dac0a13358fd61426",
+    "tests/test_pipelined_host_staging_cuda.py": "4e28ec249ef33e6c01cd8735edd1023c5458b8a0251538c37e1a1eecb1d02d2f",
+    "tests/test_bounded_host_staging.py": "33ecb0293bee7265ba995ebacb1cad27f693c78e86978245cd58ea5d4e7e9d8a",
+    "tests/test_bounded_host_staging_cuda.py": "e668cdab00d1f4df87c10a06f0c4176abd985d0298cb1911464f853cb99504cd",
+    "tests/test_memory_budget_options.py": "de55443eeccfe8e7afde244e266d6fa8cffbb7309ad31a0747880c699db58776",
+    "tests/test_manage_server.py": "49d87e095ae30f8cc292954a1d25a6fe5f4f55bf8329c3d8031b81a355ece33c",
+    "tests/test_weight_memory.py": "f885233d66c243454c6296f9d0976e218e2c41d5ca2766abb18e178b93333efd"
+  },
+  "installed_checkpoint_opened": false,
+  "model_generation": false,
+  "service_processes_touched": false,
+  "performance_qualified": false,
+  "supervisor_cuda_context_created": false,
+  "subprocess_exited": true,
+  "supervisor_environment": {
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "executable": "C:\\Users\\inser\\AppData\\Local\\Programs\\Python\\Python311\\python.exe"
+  },
+  "source_hashes_before": {
+    "benchmarks/verify_pipelined_transfer_20261121.py": "8323e603c5d7eee50e3e531e447f5f6210b52096752417d9c590e370ef831924",
+    "qin/__init__.py": "c04c4edf2a2d6e8023199a85f87304a63c1eaa470955a6dee1ce6e18e8a5e74a",
+    "qin/__main__.py": "cf7390a2508a0fcad4777a4a629fc5212ab655cb45845975995f835676a834e3",
+    "qin/activation_replay.py": "42fa8df558070cf1ba36d00cb9b570398e29fe7112af0f45316c7137434ed895",
+    "qin/admission.py": "d5888c5917bc263044d0b16cb6d75d4facc93494f7c28d6d4c28d3a8bec0b949",
+    "qin/cli.py": "eb7e4b43fdaa73da64a1035e93913521e244a91a49ccfa23889e0b1376ef227f",
+    "qin/device_memory.py": "87527bcc169a2c8e29f0ddaaf501ec1fc7d9a9db6e5d2f80a85fd1e127dba6c3",
+    "qin/gguf_cuda.py": "70590ab8b3a9c2c80b6371cb5dbe8ae4012c46d95e27da7b8649c27004107174",
+    "qin/gguf_index.py": "bb393fc629139e34c8490f762efdb9e3253288afbbc396da00c64d625a6963ac",
+    "qin/gguf_matrix.py": "aaff91d477982f47c1238a18250642b91670981c30da3818cdf8a127b89d3d19",
+    "qin/gguf_native.py": "8a4ece3110aab8d765aea249b591ccac47e63239a5512f0353c6a46704187782",
+    "qin/gguf_token_labels.py": "ed8cef9689938dcab49f08880d765f9b24165e1eec5bc95f0c16020fe2de3e81",
+    "qin/gguf_tokenizer.py": "938c580c915d26a8199f875ee4118d9eb627c8faaf718e8a5257f3613833c881",
+    "qin/gguf_tokenizer_index.py": "e32274799d7683bef60c8f470267235962b6900316fac998986f116f88621067",
+    "qin/gguf_torch.py": "6bd0408f1ace766efc338c091b49a3130527a0350712da7a16035a80ca97548c",
+    "qin/learned_projection.py": "c7e99965ddbd582a7a59e6748ed821ceabad0aecad919b489d065bac0dd9620a",
+    "qin/lexical_subbit.py": "3de3ca258cc32e26e382405bbcebea6891d01ee9976917bdbcfad76bac3b53cd",
+    "qin/model_catalog.py": "1aa8ca89618472782a552195311890dca93b2fcc2a53a8a2641711fc9ce56fe7",
+    "qin/qwen35_attention.py": "12a01c22653f33ebaed2e9fd3ff344ce7ce081f4a2fdf04f9139204509fc1ccb",
+    "qin/qwen35_checkpoint.py": "8dba5d8db0ee9e13763776d3b09ba6dfc2fdf18a2d9bbc4b2065b43aafabf4b8",
+    "qin/qwen35_delta.py": "2d25c49d2b1473291b1e4da8491e6370470ffd679b4e5edff81aadc0c4a49142",
+    "qin/qwen35_ffn.py": "30bc032c02397a9275141849027dbe0346574fd1bcc142b9f7ecdddd51f5d174",
+    "qin/qwen35_ffn_cache.py": "0bdbd26863084028ce1e768371c5649a99a1f1e3a5291a7768c0787f5e76d133",
+    "qin/qwen35_native_probe.py": "e0d97916934facfb31a7833f35e9dc91e59a52406df02af556ddbda239a9113b",
+    "qin/qwen35_text_decoder.py": "c076af19c3a37f22b4b537161707384bdf8d66bc142d27292c8806814dc8b1e7",
+    "qin/qwen35_topology.py": "98c02457266d3715223b9656a721997e89a6575b4b16af7715d9df5fcd3f00ab",
+    "qin/qwen38_reference.py": "83fc7ff74f6936be9f01f114b6113d61c6492b5b7c3f8d1ae181f9a201160bdd",
+    "qin/rectangular_subbit.py": "3dd7904c5a4cd2f8f85560374b8548e5961dc481a2c941b16776523900b7fe77",
+    "qin/recursive_subbit.py": "3991ffe6d17d225364cd833dfdfb4f2a234699673068351793ff188bcf10f192",
+    "qin/runtime.py": "55067dc82876a93f7dae705378db82e9465c0898de49acf4f15ecfa7d66ffcbb",
+    "qin/server.py": "4a13ab464f6524b6a242bb4dbd34d06619f4d61dc266b93ba0a4a0bebe5d3a65",
+    "qin/structured_moe.py": "0287b9bdd79945c59cee8977751315d8f354f40a9945d35b70ebb662786d22e1",
+    "qin/subbit.py": "27e3dacbab4bd7e9192e12711735a904671343de8b18328a09f8cf10a293aa77",
+    "qin/tripair.py": "d52a34c4b46feb037027f9c51cf7b0fe845d1d5d1fc85e05e47686e3d0f2c7d2",
+    "qin/validation.py": "60a75f5b66663af83e04492733bae4c7ee14e4326c3284784fa3f3651b9db647",
+    "qin/weight_memory.py": "e363990af262d65bdd850a3b50f1e3d5880f16562206fa116b4f618de997705f",
+    "scripts/manage_server.py": "8f545d1e01e106790e6c72a6b43ae0657934b789b4aacffdc64e843aa8911837",
+    "tests/test_bounded_host_staging.py": "33ecb0293bee7265ba995ebacb1cad27f693c78e86978245cd58ea5d4e7e9d8a",
+    "tests/test_bounded_host_staging_cuda.py": "e668cdab00d1f4df87c10a06f0c4176abd985d0298cb1911464f853cb99504cd",
+    "tests/test_manage_server.py": "49d87e095ae30f8cc292954a1d25a6fe5f4f55bf8329c3d8031b81a355ece33c",
+    "tests/test_memory_budget_options.py": "de55443eeccfe8e7afde244e266d6fa8cffbb7309ad31a0747880c699db58776",
+    "tests/test_pipelined_host_staging.py": "68d4fdf7115aa88185b67e114191e1b16a7add5bd81fc45dac0a13358fd61426",
+    "tests/test_pipelined_host_staging_cuda.py": "4e28ec249ef33e6c01cd8735edd1023c5458b8a0251538c37e1a1eecb1d02d2f",
+    "tests/test_weight_memory.py": "f885233d66c243454c6296f9d0976e218e2c41d5ca2766abb18e178b93333efd"
+  },
+  "command": [
+    "C:\\Users\\inser\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+    "-u",
+    "-c",
+    "import json,sys,torch; import pytest; available=torch.cuda.is_available(); print('QIN_VERIFICATION_ENV '+json.dumps(dict(python=sys.version,executable=sys.executable,torch=str(torch.__version__),cuda_runtime=torch.version.cuda,cuda_available=available)),flush=True); assert available, 'physical CUDA is required for this gate'; torch.set_num_threads(4); sys.exit(pytest.main(['-q', '-ra', 'tests/test_pipelined_host_staging.py', 'tests/test_pipelined_host_staging_cuda.py', 'tests/test_bounded_host_staging.py', 'tests/test_bounded_host_staging_cuda.py', 'tests/test_memory_budget_options.py', 'tests/test_manage_server.py', 'tests/test_weight_memory.py', '--junitxml=N:\\\\QIN\\\\runtime\\\\verification\\\\qin-pipelined-tests-ty448ndy\\\\pytest.xml', '--basetemp=N:\\\\QIN\\\\runtime\\\\verification\\\\qin-pipelined-tests-ty448ndy\\\\fixtures']))"
+  ],
+  "cwd": "N:\\QIN",
+  "environment_overrides": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "pytest": {
+    "exit_code": 0,
+    "timed_out": false,
+    "stdout": "QIN_VERIFICATION_ENV {\"python\": \"3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]\", \"executable\": \"C:\\\\Users\\\\inser\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python311\\\\python.exe\", \"torch\": \"2.6.0+cu124\", \"cuda_runtime\": \"12.4\", \"cuda_available\": true}\n........................................................................ [ 74%]\n.........................                                                [100%]\n- generated xml file: N:\\QIN\\runtime\\verification\\qin-pipelined-tests-ty448ndy\\pytest.xml -\n97 passed in 2.68s\n",
+    "stderr": "",
+    "junit_xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?><testsuites><testsuite name=\"pytest\" errors=\"0\" failures=\"0\" skipped=\"0\" tests=\"97\" time=\"2.668\" timestamp=\"2026-11-21T12:54:13.537465-09:00\" hostname=\"Brain\"><testcase classname=\"tests.test_pipelined_host_staging.TestPipelinedHostStaging\" name=\"test_cached_gpu_window_finishes_previous_slot_without_a_new_copy\" time=\"0.161\" /><testcase classname=\"tests.test_pipelined_host_staging.TestPipelinedHostStaging\" name=\"test_close_handles_copy_without_a_subsequent_packed_consumer\" time=\"0.001\" /><testcase classname=\"tests.test_pipelined_host_staging.TestPipelinedHostStaging\" name=\"test_failed_compute_or_copy_drain_preserves_all_owners\" time=\"0.001\" /><testcase classname=\"tests.test_pipelined_host_staging.TestPipelinedHostStaging\" name=\"test_failed_ready_submission_keeps_queued_copy_owned_until_release\" time=\"0.001\" /><testcase classname=\"tests.test_pipelined_host_staging.TestPipelinedHostStaging\" name=\"test_mode_switch_requires_release_and_retains_existing_mode_behavior\" time=\"0.001\" /><testcase classname=\"tests.test_pipelined_host_staging.TestPipelinedHostStaging\" name=\"test_nondefault_consumer_rejected_before_any_allocation_or_copy\" time=\"0.001\" /><testcase classname=\"tests.test_pipelined_host_staging.TestPipelinedHostStaging\" name=\"test_pageable_and_uncached_rows_keep_blocking_copy_and_no_slots\" time=\"0.001\" /><testcase classname=\"tests.test_pipelined_host_staging.TestPipelinedHostStaging\" name=\"test_read_detector_catches_an_omitted_consumed_fence\" time=\"0.001\" /><testcase classname=\"tests.test_pipelined_host_staging.TestPipelinedHostStaging\" name=\"test_release_drains_both_streams_and_keeps_caches_and_counters\" time=\"0.001\" /><testcase classname=\"tests.test_pipelined_host_staging.TestPipelinedHostStaging\" name=\"test_six_windows_reuse_two_slots_without_overwriting_pending_readers\" time=\"0.001\" /><testcase classname=\"tests.test_pipelined_host_staging_cuda\" name=\"test_pipeline_matches_single_slot_for_queued_scalar_and_batched_windows[12]\" time=\"0.495\" /><testcase classname=\"tests.test_pipelined_host_staging_cuda\" name=\"test_pipeline_matches_single_slot_for_queued_scalar_and_batched_windows[14]\" time=\"0.105\" /><testcase classname=\"tests.test_pipelined_host_staging_cuda\" name=\"test_pipeline_batch_budget_is_checked_before_source_or_staging_allocation\" time=\"0.062\" /><testcase classname=\"tests.test_pipelined_host_staging_cuda\" name=\"test_pipeline_close_drains_both_real_streams_before_releasing_owners\" time=\"0.060\" /><testcase classname=\"tests.test_pipelined_host_staging_cuda\" name=\"test_pipeline_mode_switch_drains_without_discarding_packed_cache\" time=\"0.061\" /><testcase classname=\"tests.test_pipelined_host_staging_cuda\" name=\"test_pipeline_rejects_another_compute_stream_before_transfer\" time=\"0.057\" /><testcase classname=\"tests.test_bounded_host_staging.TestBoundedHostStaging\" name=\"test_both_staged_modes_use_one_bounded_buffer_and_ordered_reads\" time=\"0.001\" /><testcase classname=\"tests.test_bounded_host_staging.TestBoundedHostStaging\" name=\"test_close_drains_owning_stream_before_releasing_cache\" time=\"0.001\" /><testcase classname=\"tests.test_bounded_host_staging.TestBoundedHostStaging\" name=\"test_failed_drain_keeps_source_owners_and_staging_alive\" time=\"0.001\" /><testcase classname=\"tests.test_bounded_host_staging.TestBoundedHostStaging\" name=\"test_gpu_resident_view_performs_no_host_transfer\" time=\"0.000\" /><testcase classname=\"tests.test_bounded_host_staging.TestBoundedHostStaging\" name=\"test_invalid_modes_rejected_before_checkpoint_access\" time=\"0.001\" /><testcase classname=\"tests.test_bounded_host_staging.TestBoundedHostStaging\" name=\"test_original_mode_keeps_blocking_transfer_without_staging\" time=\"0.001\" /><testcase classname=\"tests.test_bounded_host_staging.TestBoundedHostStaging\" name=\"test_pageable_and_uncached_source_bytes_keep_blocking_semantics\" time=\"0.001\" /><testcase classname=\"tests.test_bounded_host_staging.TestBoundedHostStaging\" name=\"test_stream_switch_rejected_before_copy_or_allocation\" time=\"0.000\" /><testcase classname=\"tests.test_bounded_host_staging_cuda\" name=\"test_staged_single_and_batch_outputs_are_bit_exact_across_windows[12]\" time=\"0.121\" /><testcase classname=\"tests.test_bounded_host_staging_cuda\" name=\"test_staged_single_and_batch_outputs_are_bit_exact_across_windows[14]\" time=\"0.121\" /><testcase classname=\"tests.test_bounded_host_staging_cuda\" name=\"test_nondefault_stream_is_rejected_before_checkpoint_or_transfer_work\" time=\"0.043\" /><testcase classname=\"tests.test_bounded_host_staging_cuda\" name=\"test_close_waits_for_pending_pinned_source_copy\" time=\"0.045\" /><testcase classname=\"tests.test_memory_budget_options.RuntimeBudgetTests\" name=\"test_default_remains_unpinned\" time=\"0.006\" /><testcase classname=\"tests.test_memory_budget_options.RuntimeBudgetTests\" name=\"test_equal_host_and_pinned_budgets_are_valid_including_zero\" time=\"0.004\" /><testcase classname=\"tests.test_memory_budget_options.RuntimeBudgetTests\" name=\"test_execution_options_reach_the_existing_shared_provider_config\" time=\"0.004\" /><testcase classname=\"tests.test_memory_budget_options.RuntimeBudgetTests\" name=\"test_invalid_execution_options_fail_before_model_allocation\" time=\"0.004\" /><testcase classname=\"tests.test_memory_budget_options.RuntimeBudgetTests\" name=\"test_invalid_pinned_budgets_fail_before_model_allocation\" time=\"0.004\" /><testcase classname=\"tests.test_memory_budget_options.RuntimeBudgetTests\" name=\"test_pinned_budget_is_a_subset_without_enlarging_total_host_budget\" time=\"0.004\" /><testcase classname=\"tests.test_memory_budget_options.RuntimeBudgetTests\" name=\"test_status_preserves_requested_and_active_provider_metadata\" time=\"0.005\" /><testcase classname=\"tests.test_memory_budget_options.CommandBudgetTests\" name=\"test_cuda_application_entry_points_enable_qualified_prompt_chunks\" time=\"0.007\" /><testcase classname=\"tests.test_memory_budget_options.CommandBudgetTests\" name=\"test_explicit_execution_options_reach_runtime_from_every_entry_point\" time=\"0.013\" /><testcase classname=\"tests.test_memory_budget_options.CommandBudgetTests\" name=\"test_generate_cli_forwards_default_and_explicit_pinned_budget\" time=\"0.004\" /><testcase classname=\"tests.test_memory_budget_options.CommandBudgetTests\" name=\"test_serve_cli_forwards_through_server_parser_to_runtime\" time=\"0.005\" /><testcase classname=\"tests.test_memory_budget_options.CommandBudgetTests\" name=\"test_server_cli_forwards_default_and_explicit_pinned_budget\" time=\"0.002\" /><testcase classname=\"tests.test_memory_budget_options.CommandBudgetTests\" name=\"test_unknown_execution_options_are_rejected_by_entry_point_parsers\" time=\"0.010\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_absent_listener_requires_no_process_signal\" time=\"0.005\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_becoming_busy_after_identity_check_is_refused\" time=\"0.018\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_busy_at_any_lock_is_refused_without_signalling\" time=\"0.016\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_changed_process_or_record_identity_is_refused\" time=\"0.007\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_cli_default_and_explicit_execution_modes_reach_start\" time=\"0.005\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_cli_default_and_explicit_pinned_budget_reach_start\" time=\"0.005\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_cli_rejects_invalid_execution_modes_before_management\" time=\"0.006\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_cli_rejects_invalid_pinned_budget_before_management\" time=\"0.006\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_different_active_kernel_is_distinguished_from_legacy_fallback\" time=\"0.004\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_exact_identity_is_read_only_and_reports_birth\" time=\"0.004\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_execution_extensions_preserve_exact_process_identity\" time=\"0.020\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_execution_extensions_reject_duplicate_unknown_missing_and_invalid_pairs\" time=\"0.009\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_execution_option_record_must_equal_live_command\" time=\"0.005\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_existing_requested_modes_are_checked_without_restarting\" time=\"0.005\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_exited_process_is_refused\" time=\"0.005\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_expected_pid_mismatch_is_refused\" time=\"0.004\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_identity_change_between_checks_is_refused\" time=\"0.018\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_legacy_cpu_or_torch_fallback_stays_healthy_with_honest_active_metadata\" time=\"0.004\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_legacy_record_requires_startup_birth_window\" time=\"0.005\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_missing_startup_identity_is_refused\" time=\"0.004\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_new_healthy_child_with_unverified_opt_in_is_not_claimed_activated\" time=\"0.021\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_new_start_captures_exact_process_birth\" time=\"0.040\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_new_start_forwards_only_nondefault_modes_and_records_observed_configuration\" time=\"0.137\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_nondefault_request_with_missing_execution_metadata_is_unverified\" time=\"0.006\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_pid_reuse_is_refused_even_when_command_and_listener_match\" time=\"0.004\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_pinned_extension_requires_known_flag_and_bounded_subset\" time=\"0.008\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_pinned_extension_retains_exact_identity_and_pid_reuse_checks\" time=\"0.005\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_pinned_record_does_not_match_process_without_that_option\" time=\"0.004\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_start_keeps_existing_listener_and_does_not_spawn\" time=\"0.004\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_status_keeps_health_result_when_process_inspection_fails\" time=\"0.016\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_stop_preserves_log_and_records_confirmed_exit\" time=\"0.043\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_timeout_never_escalates_or_reports_success\" time=\"0.031\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_unknown_listener_and_missing_record_never_receive_signal\" time=\"0.013\" /><testcase classname=\"tests.test_manage_server.ManagerSafetyTests\" name=\"test_unowned_or_public_listener_is_refused\" time=\"0.006\" /><testcase classname=\"tests.test_weight_memory\" name=\"test_projection_uses_original_weights_and_reuses_memory[cpu]\" time=\"0.028\" /><testcase classname=\"tests.test_weight_memory\" name=\"test_projection_uses_original_weights_and_reuses_memory[cuda]\" time=\"0.153\" /><testcase classname=\"tests.test_weight_memory\" name=\"test_undersized_cache_does_not_pollute_admitted_hot_set\" time=\"0.014\" /><testcase classname=\"tests.test_weight_memory\" name=\"test_zero_cache_budget_streams_with_bounded_windows\" time=\"0.013\" /><testcase classname=\"tests.test_weight_memory\" name=\"test_low_available_host_ram_declines_full_cache_and_streams\" time=\"0.015\" /><testcase classname=\"tests.test_weight_memory\" name=\"test_sparse_embedding_and_small_parameters_keep_layout_and_values\" time=\"0.017\" /><testcase classname=\"tests.test_weight_memory\" name=\"test_source_identity_change_is_rejected_before_cache_reuse\" time=\"0.009\" /><testcase classname=\"tests.test_weight_memory\" name=\"test_equal_named_tensors_from_different_checkpoints_do_not_share_cache\" time=\"0.046\" /><testcase classname=\"tests.test_weight_memory\" name=\"test_invalid_requests_and_closed_session_fail_explicitly\" time=\"0.008\" /><testcase classname=\"tests.test_weight_memory\" name=\"test_cpu_reports_requested_variant_without_claiming_active_cuda_kernel[legacy]\" time=\"0.006\" /><testcase classname=\"tests.test_weight_memory\" name=\"test_cpu_reports_requested_variant_without_claiming_active_cuda_kernel[streamlined]\" time=\"0.006\" /><testcase classname=\"tests.test_weight_memory\" name=\"test_invalid_kernel_variant_is_rejected_before_checkpoint_access[None]\" time=\"0.001\" /><testcase classname=\"tests.test_weight_memory\" name=\"test_invalid_kernel_variant_is_rejected_before_checkpoint_access[False]\" time=\"0.001\" /><testcase classname=\"tests.test_weight_memory\" name=\"test_invalid_kernel_variant_is_rejected_before_checkpoint_access[1]\" time=\"0.000\" /><testcase classname=\"tests.test_weight_memory\" name=\"test_invalid_kernel_variant_is_rejected_before_checkpoint_access[]\" time=\"0.000\" /><testcase classname=\"tests.test_weight_memory\" name=\"test_invalid_kernel_variant_is_rejected_before_checkpoint_access[unrecognized]\" time=\"0.000\" /><testcase classname=\"tests.test_weight_memory\" name=\"test_provider_selects_requested_backend_and_reports_fallback_honestly[native-legacy]\" time=\"0.007\" /><testcase classname=\"tests.test_weight_memory\" name=\"test_provider_selects_requested_backend_and_reports_fallback_honestly[native-streamlined]\" time=\"0.006\" /><testcase classname=\"tests.test_weight_memory\" name=\"test_provider_selects_requested_backend_and_reports_fallback_honestly[unavailable-legacy]\" time=\"0.006\" /><testcase classname=\"tests.test_weight_memory\" name=\"test_provider_selects_requested_backend_and_reports_fallback_honestly[unavailable-streamlined]\" time=\"0.005\" /><testcase classname=\"tests.test_weight_memory\" name=\"test_provider_selects_requested_backend_and_reports_fallback_honestly[torch-legacy]\" time=\"0.005\" /><testcase classname=\"tests.test_weight_memory\" name=\"test_provider_selects_requested_backend_and_reports_fallback_honestly[torch-streamlined]\" time=\"0.006\" /></testsuite></testsuites>",
+    "acceptance": {
+      "passed": true,
+      "counts": {
+        "passed": 97,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "total": 97,
+        "duplicate_cases": 0
+      },
+      "expected_by_module": {
+        "test_pipelined_host_staging": 10,
+        "test_pipelined_host_staging_cuda": 6,
+        "test_bounded_host_staging": 8,
+        "test_bounded_host_staging_cuda": 4,
+        "test_memory_budget_options": 13,
+        "test_manage_server": 34,
+        "test_weight_memory": 22
+      },
+      "actual_by_module": {
+        "test_pipelined_host_staging": 10,
+        "test_pipelined_host_staging_cuda": 6,
+        "test_bounded_host_staging": 8,
+        "test_bounded_host_staging_cuda": 4,
+        "test_memory_budget_options": 13,
+        "test_manage_server": 34,
+        "test_weight_memory": 22
+      },
+      "cases": [
+        {
+          "classname": "tests.test_pipelined_host_staging.TestPipelinedHostStaging",
+          "name": "test_cached_gpu_window_finishes_previous_slot_without_a_new_copy",
+          "status": "passed",
+          "seconds": 0.161
+        },
+        {
+          "classname": "tests.test_pipelined_host_staging.TestPipelinedHostStaging",
+          "name": "test_close_handles_copy_without_a_subsequent_packed_consumer",
+          "status": "passed",
+          "seconds": 0.001
+        },
+        {
+          "classname": "tests.test_pipelined_host_staging.TestPipelinedHostStaging",
+          "name": "test_failed_compute_or_copy_drain_preserves_all_owners",
+          "status": "passed",
+          "seconds": 0.001
+        },
+        {
+          "classname": "tests.test_pipelined_host_staging.TestPipelinedHostStaging",
+          "name": "test_failed_ready_submission_keeps_queued_copy_owned_until_release",
+          "status": "passed",
+          "seconds": 0.001
+        },
+        {
+          "classname": "tests.test_pipelined_host_staging.TestPipelinedHostStaging",
+          "name": "test_mode_switch_requires_release_and_retains_existing_mode_behavior",
+          "status": "passed",
+          "seconds": 0.001
+        },
+        {
+          "classname": "tests.test_pipelined_host_staging.TestPipelinedHostStaging",
+          "name": "test_nondefault_consumer_rejected_before_any_allocation_or_copy",
+          "status": "passed",
+          "seconds": 0.001
+        },
+        {
+          "classname": "tests.test_pipelined_host_staging.TestPipelinedHostStaging",
+          "name": "test_pageable_and_uncached_rows_keep_blocking_copy_and_no_slots",
+          "status": "passed",
+          "seconds": 0.001
+        },
+        {
+          "classname": "tests.test_pipelined_host_staging.TestPipelinedHostStaging",
+          "name": "test_read_detector_catches_an_omitted_consumed_fence",
+          "status": "passed",
+          "seconds": 0.001
+        },
+        {
+          "classname": "tests.test_pipelined_host_staging.TestPipelinedHostStaging",
+          "name": "test_release_drains_both_streams_and_keeps_caches_and_counters",
+          "status": "passed",
+          "seconds": 0.001
+        },
+        {
+          "classname": "tests.test_pipelined_host_staging.TestPipelinedHostStaging",
+          "name": "test_six_windows_reuse_two_slots_without_overwriting_pending_readers",
+          "status": "passed",
+          "seconds": 0.001
+        },
+        {
+          "classname": "tests.test_pipelined_host_staging_cuda",
+          "name": "test_pipeline_matches_single_slot_for_queued_scalar_and_batched_windows[12]",
+          "status": "passed",
+          "seconds": 0.495
+        },
+        {
+          "classname": "tests.test_pipelined_host_staging_cuda",
+          "name": "test_pipeline_matches_single_slot_for_queued_scalar_and_batched_windows[14]",
+          "status": "passed",
+          "seconds": 0.105
+        },
+        {
+          "classname": "tests.test_pipelined_host_staging_cuda",
+          "name": "test_pipeline_batch_budget_is_checked_before_source_or_staging_allocation",
+          "status": "passed",
+          "seconds": 0.062
+        },
+        {
+          "classname": "tests.test_pipelined_host_staging_cuda",
+          "name": "test_pipeline_close_drains_both_real_streams_before_releasing_owners",
+          "status": "passed",
+          "seconds": 0.06
+        },
+        {
+          "classname": "tests.test_pipelined_host_staging_cuda",
+          "name": "test_pipeline_mode_switch_drains_without_discarding_packed_cache",
+          "status": "passed",
+          "seconds": 0.061
+        },
+        {
+          "classname": "tests.test_pipelined_host_staging_cuda",
+          "name": "test_pipeline_rejects_another_compute_stream_before_transfer",
+          "status": "passed",
+          "seconds": 0.057
+        },
+        {
+          "classname": "tests.test_bounded_host_staging.TestBoundedHostStaging",
+          "name": "test_both_staged_modes_use_one_bounded_buffer_and_ordered_reads",
+          "status": "passed",
+          "seconds": 0.001
+        },
+        {
+          "classname": "tests.test_bounded_host_staging.TestBoundedHostStaging",
+          "name": "test_close_drains_owning_stream_before_releasing_cache",
+          "status": "passed",
+          "seconds": 0.001
+        },
+        {
+          "classname": "tests.test_bounded_host_staging.TestBoundedHostStaging",
+          "name": "test_failed_drain_keeps_source_owners_and_staging_alive",
+          "status": "passed",
+          "seconds": 0.001
+        },
+        {
+          "classname": "tests.test_bounded_host_staging.TestBoundedHostStaging",
+          "name": "test_gpu_resident_view_performs_no_host_transfer",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "classname": "tests.test_bounded_host_staging.TestBoundedHostStaging",
+          "name": "test_invalid_modes_rejected_before_checkpoint_access",
+          "status": "passed",
+          "seconds": 0.001
+        },
+        {
+          "classname": "tests.test_bounded_host_staging.TestBoundedHostStaging",
+          "name": "test_original_mode_keeps_blocking_transfer_without_staging",
+          "status": "passed",
+          "seconds": 0.001
+        },
+        {
+          "classname": "tests.test_bounded_host_staging.TestBoundedHostStaging",
+          "name": "test_pageable_and_uncached_source_bytes_keep_blocking_semantics",
+          "status": "passed",
+          "seconds": 0.001
+        },
+        {
+          "classname": "tests.test_bounded_host_staging.TestBoundedHostStaging",
+          "name": "test_stream_switch_rejected_before_copy_or_allocation",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "classname": "tests.test_bounded_host_staging_cuda",
+          "name": "test_staged_single_and_batch_outputs_are_bit_exact_across_windows[12]",
+          "status": "passed",
+          "seconds": 0.121
+        },
+        {
+          "classname": "tests.test_bounded_host_staging_cuda",
+          "name": "test_staged_single_and_batch_outputs_are_bit_exact_across_windows[14]",
+          "status": "passed",
+          "seconds": 0.121
+        },
+        {
+          "classname": "tests.test_bounded_host_staging_cuda",
+          "name": "test_nondefault_stream_is_rejected_before_checkpoint_or_transfer_work",
+          "status": "passed",
+          "seconds": 0.043
+        },
+        {
+          "classname": "tests.test_bounded_host_staging_cuda",
+          "name": "test_close_waits_for_pending_pinned_source_copy",
+          "status": "passed",
+          "seconds": 0.045
+        },
+        {
+          "classname": "tests.test_memory_budget_options.RuntimeBudgetTests",
+          "name": "test_default_remains_unpinned",
+          "status": "passed",
+          "seconds": 0.006
+        },
+        {
+          "classname": "tests.test_memory_budget_options.RuntimeBudgetTests",
+          "name": "test_equal_host_and_pinned_budgets_are_valid_including_zero",
+          "status": "passed",
+          "seconds": 0.004
+        },
+        {
+          "classname": "tests.test_memory_budget_options.RuntimeBudgetTests",
+          "name": "test_execution_options_reach_the_existing_shared_provider_config",
+          "status": "passed",
+          "seconds": 0.004
+        },
+        {
+          "classname": "tests.test_memory_budget_options.RuntimeBudgetTests",
+          "name": "test_invalid_execution_options_fail_before_model_allocation",
+          "status": "passed",
+          "seconds": 0.004
+        },
+        {
+          "classname": "tests.test_memory_budget_options.RuntimeBudgetTests",
+          "name": "test_invalid_pinned_budgets_fail_before_model_allocation",
+          "status": "passed",
+          "seconds": 0.004
+        },
+        {
+          "classname": "tests.test_memory_budget_options.RuntimeBudgetTests",
+          "name": "test_pinned_budget_is_a_subset_without_enlarging_total_host_budget",
+          "status": "passed",
+          "seconds": 0.004
+        },
+        {
+          "classname": "tests.test_memory_budget_options.RuntimeBudgetTests",
+          "name": "test_status_preserves_requested_and_active_provider_metadata",
+          "status": "passed",
+          "seconds": 0.005
+        },
+        {
+          "classname": "tests.test_memory_budget_options.CommandBudgetTests",
+          "name": "test_cuda_application_entry_points_enable_qualified_prompt_chunks",
+          "status": "passed",
+          "seconds": 0.007
+        },
+        {
+          "classname": "tests.test_memory_budget_options.CommandBudgetTests",
+          "name": "test_explicit_execution_options_reach_runtime_from_every_entry_point",
+          "status": "passed",
+          "seconds": 0.013
+        },
+        {
+          "classname": "tests.test_memory_budget_options.CommandBudgetTests",
+          "name": "test_generate_cli_forwards_default_and_explicit_pinned_budget",
+          "status": "passed",
+          "seconds": 0.004
+        },
+        {
+          "classname": "tests.test_memory_budget_options.CommandBudgetTests",
+          "name": "test_serve_cli_forwards_through_server_parser_to_runtime",
+          "status": "passed",
+          "seconds": 0.005
+        },
+        {
+          "classname": "tests.test_memory_budget_options.CommandBudgetTests",
+          "name": "test_server_cli_forwards_default_and_explicit_pinned_budget",
+          "status": "passed",
+          "seconds": 0.002
+        },
+        {
+          "classname": "tests.test_memory_budget_options.CommandBudgetTests",
+          "name": "test_unknown_execution_options_are_rejected_by_entry_point_parsers",
+          "status": "passed",
+          "seconds": 0.01
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_absent_listener_requires_no_process_signal",
+          "status": "passed",
+          "seconds": 0.005
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_becoming_busy_after_identity_check_is_refused",
+          "status": "passed",
+          "seconds": 0.018
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_busy_at_any_lock_is_refused_without_signalling",
+          "status": "passed",
+          "seconds": 0.016
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_changed_process_or_record_identity_is_refused",
+          "status": "passed",
+          "seconds": 0.007
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_cli_default_and_explicit_execution_modes_reach_start",
+          "status": "passed",
+          "seconds": 0.005
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_cli_default_and_explicit_pinned_budget_reach_start",
+          "status": "passed",
+          "seconds": 0.005
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_cli_rejects_invalid_execution_modes_before_management",
+          "status": "passed",
+          "seconds": 0.006
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_cli_rejects_invalid_pinned_budget_before_management",
+          "status": "passed",
+          "seconds": 0.006
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_different_active_kernel_is_distinguished_from_legacy_fallback",
+          "status": "passed",
+          "seconds": 0.004
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_exact_identity_is_read_only_and_reports_birth",
+          "status": "passed",
+          "seconds": 0.004
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_execution_extensions_preserve_exact_process_identity",
+          "status": "passed",
+          "seconds": 0.02
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_execution_extensions_reject_duplicate_unknown_missing_and_invalid_pairs",
+          "status": "passed",
+          "seconds": 0.009
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_execution_option_record_must_equal_live_command",
+          "status": "passed",
+          "seconds": 0.005
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_existing_requested_modes_are_checked_without_restarting",
+          "status": "passed",
+          "seconds": 0.005
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_exited_process_is_refused",
+          "status": "passed",
+          "seconds": 0.005
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_expected_pid_mismatch_is_refused",
+          "status": "passed",
+          "seconds": 0.004
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_identity_change_between_checks_is_refused",
+          "status": "passed",
+          "seconds": 0.018
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_legacy_cpu_or_torch_fallback_stays_healthy_with_honest_active_metadata",
+          "status": "passed",
+          "seconds": 0.004
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_legacy_record_requires_startup_birth_window",
+          "status": "passed",
+          "seconds": 0.005
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_missing_startup_identity_is_refused",
+          "status": "passed",
+          "seconds": 0.004
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_new_healthy_child_with_unverified_opt_in_is_not_claimed_activated",
+          "status": "passed",
+          "seconds": 0.021
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_new_start_captures_exact_process_birth",
+          "status": "passed",
+          "seconds": 0.04
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_new_start_forwards_only_nondefault_modes_and_records_observed_configuration",
+          "status": "passed",
+          "seconds": 0.137
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_nondefault_request_with_missing_execution_metadata_is_unverified",
+          "status": "passed",
+          "seconds": 0.006
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_pid_reuse_is_refused_even_when_command_and_listener_match",
+          "status": "passed",
+          "seconds": 0.004
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_pinned_extension_requires_known_flag_and_bounded_subset",
+          "status": "passed",
+          "seconds": 0.008
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_pinned_extension_retains_exact_identity_and_pid_reuse_checks",
+          "status": "passed",
+          "seconds": 0.005
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_pinned_record_does_not_match_process_without_that_option",
+          "status": "passed",
+          "seconds": 0.004
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_start_keeps_existing_listener_and_does_not_spawn",
+          "status": "passed",
+          "seconds": 0.004
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_status_keeps_health_result_when_process_inspection_fails",
+          "status": "passed",
+          "seconds": 0.016
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_stop_preserves_log_and_records_confirmed_exit",
+          "status": "passed",
+          "seconds": 0.043
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_timeout_never_escalates_or_reports_success",
+          "status": "passed",
+          "seconds": 0.031
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_unknown_listener_and_missing_record_never_receive_signal",
+          "status": "passed",
+          "seconds": 0.013
+        },
+        {
+          "classname": "tests.test_manage_server.ManagerSafetyTests",
+          "name": "test_unowned_or_public_listener_is_refused",
+          "status": "passed",
+          "seconds": 0.006
+        },
+        {
+          "classname": "tests.test_weight_memory",
+          "name": "test_projection_uses_original_weights_and_reuses_memory[cpu]",
+          "status": "passed",
+          "seconds": 0.028
+        },
+        {
+          "classname": "tests.test_weight_memory",
+          "name": "test_projection_uses_original_weights_and_reuses_memory[cuda]",
+          "status": "passed",
+          "seconds": 0.153
+        },
+        {
+          "classname": "tests.test_weight_memory",
+          "name": "test_undersized_cache_does_not_pollute_admitted_hot_set",
+          "status": "passed",
+          "seconds": 0.014
+        },
+        {
+          "classname": "tests.test_weight_memory",
+          "name": "test_zero_cache_budget_streams_with_bounded_windows",
+          "status": "passed",
+          "seconds": 0.013
+        },
+        {
+          "classname": "tests.test_weight_memory",
+          "name": "test_low_available_host_ram_declines_full_cache_and_streams",
+          "status": "passed",
+          "seconds": 0.015
+        },
+        {
+          "classname": "tests.test_weight_memory",
+          "name": "test_sparse_embedding_and_small_parameters_keep_layout_and_values",
+          "status": "passed",
+          "seconds": 0.017
+        },
+        {
+          "classname": "tests.test_weight_memory",
+          "name": "test_source_identity_change_is_rejected_before_cache_reuse",
+          "status": "passed",
+          "seconds": 0.009
+        },
+        {
+          "classname": "tests.test_weight_memory",
+          "name": "test_equal_named_tensors_from_different_checkpoints_do_not_share_cache",
+          "status": "passed",
+          "seconds": 0.046
+        },
+        {
+          "classname": "tests.test_weight_memory",
+          "name": "test_invalid_requests_and_closed_session_fail_explicitly",
+          "status": "passed",
+          "seconds": 0.008
+        },
+        {
+          "classname": "tests.test_weight_memory",
+          "name": "test_cpu_reports_requested_variant_without_claiming_active_cuda_kernel[legacy]",
+          "status": "passed",
+          "seconds": 0.006
+        },
+        {
+          "classname": "tests.test_weight_memory",
+          "name": "test_cpu_reports_requested_variant_without_claiming_active_cuda_kernel[streamlined]",
+          "status": "passed",
+          "seconds": 0.006
+        },
+        {
+          "classname": "tests.test_weight_memory",
+          "name": "test_invalid_kernel_variant_is_rejected_before_checkpoint_access[None]",
+          "status": "passed",
+          "seconds": 0.001
+        },
+        {
+          "classname": "tests.test_weight_memory",
+          "name": "test_invalid_kernel_variant_is_rejected_before_checkpoint_access[False]",
+          "status": "passed",
+          "seconds": 0.001
+        },
+        {
+          "classname": "tests.test_weight_memory",
+          "name": "test_invalid_kernel_variant_is_rejected_before_checkpoint_access[1]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "classname": "tests.test_weight_memory",
+          "name": "test_invalid_kernel_variant_is_rejected_before_checkpoint_access[]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "classname": "tests.test_weight_memory",
+          "name": "test_invalid_kernel_variant_is_rejected_before_checkpoint_access[unrecognized]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "classname": "tests.test_weight_memory",
+          "name": "test_provider_selects_requested_backend_and_reports_fallback_honestly[native-legacy]",
+          "status": "passed",
+          "seconds": 0.007
+        },
+        {
+          "classname": "tests.test_weight_memory",
+          "name": "test_provider_selects_requested_backend_and_reports_fallback_honestly[native-streamlined]",
+          "status": "passed",
+          "seconds": 0.006
+        },
+        {
+          "classname": "tests.test_weight_memory",
+          "name": "test_provider_selects_requested_backend_and_reports_fallback_honestly[unavailable-legacy]",
+          "status": "passed",
+          "seconds": 0.006
+        },
+        {
+          "classname": "tests.test_weight_memory",
+          "name": "test_provider_selects_requested_backend_and_reports_fallback_honestly[unavailable-streamlined]",
+          "status": "passed",
+          "seconds": 0.005
+        },
+        {
+          "classname": "tests.test_weight_memory",
+          "name": "test_provider_selects_requested_backend_and_reports_fallback_honestly[torch-legacy]",
+          "status": "passed",
+          "seconds": 0.005
+        },
+        {
+          "classname": "tests.test_weight_memory",
+          "name": "test_provider_selects_requested_backend_and_reports_fallback_honestly[torch-streamlined]",
+          "status": "passed",
+          "seconds": 0.006
+        }
+      ]
+    }
+  },
+  "test_environment": {
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "executable": "C:\\Users\\inser\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+    "torch": "2.6.0+cu124",
+    "cuda_runtime": "12.4",
+    "cuda_available": true
+  },
+  "native_legacy_cuda_cases_passed": true,
+  "source_hashes_after": {
+    "benchmarks/verify_pipelined_transfer_20261121.py": "8323e603c5d7eee50e3e531e447f5f6210b52096752417d9c590e370ef831924",
+    "qin/__init__.py": "c04c4edf2a2d6e8023199a85f87304a63c1eaa470955a6dee1ce6e18e8a5e74a",
+    "qin/__main__.py": "cf7390a2508a0fcad4777a4a629fc5212ab655cb45845975995f835676a834e3",
+    "qin/activation_replay.py": "42fa8df558070cf1ba36d00cb9b570398e29fe7112af0f45316c7137434ed895",
+    "qin/admission.py": "d5888c5917bc263044d0b16cb6d75d4facc93494f7c28d6d4c28d3a8bec0b949",
+    "qin/cli.py": "eb7e4b43fdaa73da64a1035e93913521e244a91a49ccfa23889e0b1376ef227f",
+    "qin/device_memory.py": "87527bcc169a2c8e29f0ddaaf501ec1fc7d9a9db6e5d2f80a85fd1e127dba6c3",
+    "qin/gguf_cuda.py": "70590ab8b3a9c2c80b6371cb5dbe8ae4012c46d95e27da7b8649c27004107174",
+    "qin/gguf_index.py": "bb393fc629139e34c8490f762efdb9e3253288afbbc396da00c64d625a6963ac",
+    "qin/gguf_matrix.py": "aaff91d477982f47c1238a18250642b91670981c30da3818cdf8a127b89d3d19",
+    "qin/gguf_native.py": "8a4ece3110aab8d765aea249b591ccac47e63239a5512f0353c6a46704187782",
+    "qin/gguf_token_labels.py": "ed8cef9689938dcab49f08880d765f9b24165e1eec5bc95f0c16020fe2de3e81",
+    "qin/gguf_tokenizer.py": "938c580c915d26a8199f875ee4118d9eb627c8faaf718e8a5257f3613833c881",
+    "qin/gguf_tokenizer_index.py": "e32274799d7683bef60c8f470267235962b6900316fac998986f116f88621067",
+    "qin/gguf_torch.py": "6bd0408f1ace766efc338c091b49a3130527a0350712da7a16035a80ca97548c",
+    "qin/learned_projection.py": "c7e99965ddbd582a7a59e6748ed821ceabad0aecad919b489d065bac0dd9620a",
+    "qin/lexical_subbit.py": "3de3ca258cc32e26e382405bbcebea6891d01ee9976917bdbcfad76bac3b53cd",
+    "qin/model_catalog.py": "1aa8ca89618472782a552195311890dca93b2fcc2a53a8a2641711fc9ce56fe7",
+    "qin/qwen35_attention.py": "12a01c22653f33ebaed2e9fd3ff344ce7ce081f4a2fdf04f9139204509fc1ccb",
+    "qin/qwen35_checkpoint.py": "8dba5d8db0ee9e13763776d3b09ba6dfc2fdf18a2d9bbc4b2065b43aafabf4b8",
+    "qin/qwen35_delta.py": "2d25c49d2b1473291b1e4da8491e6370470ffd679b4e5edff81aadc0c4a49142",
+    "qin/qwen35_ffn.py": "30bc032c02397a9275141849027dbe0346574fd1bcc142b9f7ecdddd51f5d174",
+    "qin/qwen35_ffn_cache.py": "0bdbd26863084028ce1e768371c5649a99a1f1e3a5291a7768c0787f5e76d133",
+    "qin/qwen35_native_probe.py": "e0d97916934facfb31a7833f35e9dc91e59a52406df02af556ddbda239a9113b",
+    "qin/qwen35_text_decoder.py": "c076af19c3a37f22b4b537161707384bdf8d66bc142d27292c8806814dc8b1e7",
+    "qin/qwen35_topology.py": "98c02457266d3715223b9656a721997e89a6575b4b16af7715d9df5fcd3f00ab",
+    "qin/qwen38_reference.py": "83fc7ff74f6936be9f01f114b6113d61c6492b5b7c3f8d1ae181f9a201160bdd",
+    "qin/rectangular_subbit.py": "3dd7904c5a4cd2f8f85560374b8548e5961dc481a2c941b16776523900b7fe77",
+    "qin/recursive_subbit.py": "3991ffe6d17d225364cd833dfdfb4f2a234699673068351793ff188bcf10f192",
+    "qin/runtime.py": "55067dc82876a93f7dae705378db82e9465c0898de49acf4f15ecfa7d66ffcbb",
+    "qin/server.py": "4a13ab464f6524b6a242bb4dbd34d06619f4d61dc266b93ba0a4a0bebe5d3a65",
+    "qin/structured_moe.py": "0287b9bdd79945c59cee8977751315d8f354f40a9945d35b70ebb662786d22e1",
+    "qin/subbit.py": "27e3dacbab4bd7e9192e12711735a904671343de8b18328a09f8cf10a293aa77",
+    "qin/tripair.py": "d52a34c4b46feb037027f9c51cf7b0fe845d1d5d1fc85e05e47686e3d0f2c7d2",
+    "qin/validation.py": "60a75f5b66663af83e04492733bae4c7ee14e4326c3284784fa3f3651b9db647",
+    "qin/weight_memory.py": "e363990af262d65bdd850a3b50f1e3d5880f16562206fa116b4f618de997705f",
+    "scripts/manage_server.py": "8f545d1e01e106790e6c72a6b43ae0657934b789b4aacffdc64e843aa8911837",
+    "tests/test_bounded_host_staging.py": "33ecb0293bee7265ba995ebacb1cad27f693c78e86978245cd58ea5d4e7e9d8a",
+    "tests/test_bounded_host_staging_cuda.py": "e668cdab00d1f4df87c10a06f0c4176abd985d0298cb1911464f853cb99504cd",
+    "tests/test_manage_server.py": "49d87e095ae30f8cc292954a1d25a6fe5f4f55bf8329c3d8031b81a355ece33c",
+    "tests/test_memory_budget_options.py": "de55443eeccfe8e7afde244e266d6fa8cffbb7309ad31a0747880c699db58776",
+    "tests/test_pipelined_host_staging.py": "68d4fdf7115aa88185b67e114191e1b16a7add5bd81fc45dac0a13358fd61426",
+    "tests/test_pipelined_host_staging_cuda.py": "4e28ec249ef33e6c01cd8735edd1023c5458b8a0251538c37e1a1eecb1d02d2f",
+    "tests/test_weight_memory.py": "f885233d66c243454c6296f9d0976e218e2c41d5ca2766abb18e178b93333efd"
+  },
+  "source_unchanged": true,
+  "temporary_fixtures_removed": true,
+  "elapsed_seconds": 6.958578399999169,
+  "overall_deadline_met": true
+}

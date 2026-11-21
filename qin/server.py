@@ -361,7 +361,7 @@ def main(argv=None):
     parser.add_argument("--gpu-budget-gib", type=float, default=6)
     parser.add_argument("--pinned-host-gib", type=float, default=0,
                         help="Pinned subset of the host budget (GiB; default 0)")
-    parser.add_argument("--host-transfer-mode", choices=("blocking", "staged_blocking", "staged_async"),
+    parser.add_argument("--host-transfer-mode", choices=("blocking", "staged_blocking", "staged_async", "pipelined_async"),
                         default="blocking", help="Packed host transfer policy (default blocking)")
     parser.add_argument("--kernel-variant", choices=("legacy", "streamlined"), default="legacy",
                         help="Optional packed CUDA kernel variant (default legacy)")

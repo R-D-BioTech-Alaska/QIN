@@ -79,8 +79,8 @@ class WeightMemory:
         import torch
 
         if type(host_transfer_mode) is not str or host_transfer_mode not in (
-                "blocking", "staged_blocking", "staged_async"):
-            raise GGUFWeightError("host transfer mode must be blocking, staged_blocking or staged_async")
+                "blocking", "staged_blocking", "staged_async", "pipelined_async"):
+            raise GGUFWeightError("host transfer mode must be blocking, staged_blocking, staged_async or pipelined_async")
         if type(kernel_variant) is not str or kernel_variant not in ("legacy", "streamlined"):
             raise GGUFWeightError("kernel variant must be legacy or streamlined")
         for name, amount in (("host budget", host_budget_bytes),
@@ -126,11 +126,17 @@ class WeightMemory:
         self.gpu_budget_bytes = gpu_budget_bytes if target.type == "cuda" else 0
         self.workspace_bytes = workspace_bytes
         self.host_transfer_mode = host_transfer_mode
-        # Reserve one packed staging buffer inside, never in addition to, the
-        # decode workspace. Both staged modes use the same window partition.
+        # Each slot is at most64MiB. The optional pipeline reserves two slots
+        # inside the same workspace; existing staged modes reserve one.
+        # The row-window cap stays one slot in every staged mode.
         self._staging_capacity = (min(64 << 20, workspace_bytes // 4)
             if target.type == "cuda" and host_transfer_mode != "blocking" else 0)
         self._staging = self._staging_stream = None
+        self._copy_stream = None
+        self._pipeline_ready = self._pipeline_consumed = None
+        self._pipeline_consumed_valid = [False, False]
+        self._pipeline_pending_slot = None
+        self._pipeline_next_slot = 0
         self.reserve_free_bytes = reserve_free_bytes
         self.reserve_host_free_bytes = reserve_host_free_bytes
         self._host = {}
@@ -198,11 +204,12 @@ class WeightMemory:
         return target
 
     def _check_transfer_stream(self):
-        """The one-buffer opt-in modes require this device's default stream.
+        """All staged modes keep every consumer on this device's default stream.
 
-        Copies and every packed-kernel use are ordered on that stream. Reject
-        an unsupported stream before provider work instead of racing buffer
-        reuse. Different request threads may use the same default stream.
+        Existing modes order copies there too. The optional pipeline uses
+        explicit copy-ready and consumed fences for its private copy stream.
+        Reject another consumer stream before provider work. Different
+        serialized request threads may use this same default stream.
         """
         if not self._staging_capacity:
             return None
@@ -215,7 +222,59 @@ class WeightMemory:
         if (self._staging_stream is not None
                 and current.cuda_stream != self._staging_stream.cuda_stream):
             raise GGUFWeightError("staging buffer belongs to a different CUDA stream")
+        copy_stream = getattr(self, "_copy_stream", None)
+        if ((copy_stream is not None and self.host_transfer_mode != "pipelined_async")
+                or (self.host_transfer_mode == "pipelined_async"
+                    and self._staging is not None and copy_stream is None)):
+            raise GGUFWeightError("cannot change pipeline mode while staging storage is live")
         return current
+
+    def _staging_reserved_bytes(self):
+        return self._staging_capacity * (2 if self.host_transfer_mode == "pipelined_async" else 1)
+
+    def _finish_pending_pipeline_use(self, stream):
+        """Fence the preceding returned window after all its consumers queued.
+
+        Provider callers finish enqueueing packed-byte consumers before their
+        next _window call. Recording here covers projection kernels, result
+        copies, portable decode, row clones and small-tensor clones alike.
+        This is a GPU dependency; it does not synchronize the CPU.
+        """
+        slot = self._pipeline_pending_slot
+        if slot is not None:
+            self._pipeline_consumed[slot].record(stream)
+            self._pipeline_consumed_valid[slot] = True
+            self._pipeline_pending_slot = None
+
+    def _pipeline_window(self, source, count, stream):
+        """Acquire one of two persistent packed slots without overwriting a reader."""
+        import torch
+
+        if self._staging is None:
+            self._check_workspace()
+            self._staging_stream = stream
+            # Allocation and reuse belong to the copy stream. Explicit events
+            # connect that allocation stream to the sole consumer stream.
+            self._copy_stream = torch.cuda.Stream(device=self.device)
+            self._pipeline_ready = [torch.cuda.Event(enable_timing=False) for _ in range(2)]
+            self._pipeline_consumed = [torch.cuda.Event(enable_timing=False) for _ in range(2)]
+            with torch.cuda.stream(self._copy_stream):
+                self._staging = torch.empty(self._staging_reserved_bytes(),
+                    dtype=torch.uint8, device=self.device)
+            self._physical_free_bound = max(0,
+                self._physical_free_bound - self._staging_reserved_bytes())
+        slot = self._pipeline_next_slot
+        begin = slot * self._staging_capacity
+        target = self._staging[begin:begin + count]
+        with torch.cuda.stream(self._copy_stream):
+            if self._pipeline_consumed_valid[slot]:
+                self._copy_stream.wait_event(self._pipeline_consumed[slot])
+            target.copy_(source, non_blocking=True)
+            self._pipeline_ready[slot].record(self._copy_stream)
+        stream.wait_event(self._pipeline_ready[slot])
+        self._pipeline_pending_slot = slot
+        self._pipeline_next_slot = 1 - slot
+        return target
 
     def _stage_eligible(self, host, gpu, count):
         return (self._staging_capacity > 0 and gpu is None and host is not None
@@ -415,6 +474,8 @@ class WeightMemory:
 
     def _window(self, absolute, start, count, host=None, gpu=None):
         stream = self._check_transfer_stream()
+        if self.host_transfer_mode == "pipelined_async" and self._staging_capacity:
+            self._finish_pending_pipeline_use(stream)
         if gpu is not None:
             return gpu[start:start + count]
         source = host[start:start + count] if host is not None else self._source_bytes(absolute + start, count)
@@ -422,7 +483,9 @@ class WeightMemory:
             if self._stage_eligible(host, gpu, count):
                 import torch
 
-                if self._staging is None:
+                if self.host_transfer_mode == "pipelined_async":
+                    target = self._pipeline_window(source, count, stream)
+                elif self._staging is None:
                     self._check_workspace()
                     self._staging = torch.empty(self._staging_capacity,
                         dtype=torch.uint8, device=self.device)
@@ -430,12 +493,13 @@ class WeightMemory:
                     self._physical_free_bound = max(0,
                         self._physical_free_bound - self._staging_capacity)
                 # Only owned, immutable cached pinned bytes enter this path.
-                # The next overwrite is queued after the preceding packed
-                # kernel and result copy on this same default stream. No
-                # side stream or additional in-flight staging buffer exists.
-                asynchronous = self.host_transfer_mode == "staged_async"
-                target = self._staging[:count]
-                target.copy_(source, non_blocking=asynchronous)
+                # Existing one-slot modes keep copy and consumers ordered on
+                # the default stream. The optional two-slot path above uses
+                # an explicit consumed fence before its copy-stream overwrite.
+                asynchronous = self.host_transfer_mode in ("staged_async", "pipelined_async")
+                if self.host_transfer_mode != "pipelined_async":
+                    target = self._staging[:count]
+                    target.copy_(source, non_blocking=asynchronous)
                 source = target
                 self._counts["staged_transfer_windows"] += 1
                 self._counts["staged_transfer_bytes"] += count
@@ -447,7 +511,7 @@ class WeightMemory:
                 source = source.to(self.device, non_blocking=False)
             self._counts["host_to_device_bytes"] += count
         self._counts["peak_staging_bytes"] = max(self._counts["peak_staging_bytes"],
-            count, self._staging_capacity if self._staging is not None else 0)
+            count, self._staging_reserved_bytes() if self._staging is not None else 0)
         return source
 
     def _check_workspace(self):
@@ -473,7 +537,7 @@ class WeightMemory:
         # value per row. The portable path bounds its decoded intermediates.
         use_fused = self._fused_backend is not None and info["ggml_type"] in (12, 14)
         bytes_per_row = info["row_bytes"] + 4 if use_fused else 16 * info["input_width"]
-        reserved = self._staging_capacity
+        reserved = self._staging_reserved_bytes()
         fixed_bytes = (4 * (2 * info["input_width"] + info["output_width"])
                        + 4 * max(info["input_width"], info["output_width"])) if reserved else 0
         rows = (self.workspace_bytes - reserved - fixed_bytes) // bytes_per_row
@@ -550,7 +614,7 @@ class WeightMemory:
                        + 4 * max(batch * width, batch * output_width))
         bytes_per_row = (info["row_bytes"] + 4 * (batch if use_fused_batch else 1) if use_fused else
                          16 * width + info["row_bytes"] + 4)
-        reserved = self._staging_capacity
+        reserved = self._staging_reserved_bytes()
         rows = (self.workspace_bytes - reserved - fixed_bytes) // bytes_per_row
         if rows < 1:
             raise GGUFWeightError("projection batch and one row exceed decode workspace")
@@ -607,7 +671,7 @@ class WeightMemory:
         info = self.reader.tensor_info(name)
         if type(index) is not int or not 0 <= index < info["output_width"]:
             raise GGUFWeightError("embedding row index outside tensor")
-        if self._staging_capacity + info["input_width"] * 32 > self.workspace_bytes:
+        if self._staging_reserved_bytes() + info["input_width"] * 32 > self.workspace_bytes:
             raise GGUFWeightError("embedding row exceeds decode workspace")
         spec, key, absolute, _ = self._info(name)
         packed = self._window(absolute, index * info["row_bytes"], info["row_bytes"],
@@ -624,7 +688,7 @@ class WeightMemory:
         spec, _, _, _ = self._info(name)
         if spec.ggml_type not in (0, 1):
             raise GGUFWeightError("small tensor access supports F32/F16 only")
-        if self._staging_capacity + math.prod(spec.dims) * 32 > self.workspace_bytes:
+        if self._staging_reserved_bytes() + math.prod(spec.dims) * 32 > self.workspace_bytes:
             raise GGUFWeightError("small tensor exceeds decode workspace")
         spec, absolute, host, gpu = self._prepare(name)
         size = math.prod(spec.dims) * BLOCK_SCHEMES[spec.ggml_type][1]
@@ -642,8 +706,11 @@ class WeightMemory:
             host_budget_bytes=self.host_budget_bytes, gpu_budget_bytes=self.gpu_budget_bytes,
             workspace_budget_bytes=self.workspace_bytes,
             host_transfer_mode=self.host_transfer_mode,
-            packed_staging_capacity_bytes=self._staging_capacity,
-            packed_staging_resident_bytes=self._staging_capacity if self._staging is not None else 0,
+            packed_staging_capacity_bytes=self._staging_reserved_bytes(),
+            packed_staging_slot_capacity_bytes=self._staging_capacity,
+            packed_staging_slot_count=(2 if self.host_transfer_mode == "pipelined_async" else 1)
+                if self._staging_capacity else 0,
+            packed_staging_resident_bytes=self._staging_reserved_bytes() if self._staging is not None else 0,
             host_free_reserve_bytes=self.reserve_host_free_bytes,
             host_resident_bytes=self._host_bytes, gpu_resident_bytes=self._gpu_bytes,
             pinned_host_budget_bytes=self.pinned_host_budget_bytes,
@@ -665,14 +732,35 @@ class WeightMemory:
             backend_note=self._backend_note,
         )
 
-    def close(self):
-        if self._closed:
-            return
+    def _release_staging(self):
+        """Drain and discard transfer storage, retaining packed caches/counters.
+
+        This private boundary permits isolated qualification to change a
+        transfer mode between completed requests in one warmed runtime.
+        Change host_transfer_mode and its slot-capacity only after this returns;
+        begin_token refreshes physical headroom before the next native request.
+        No free-memory credit is invented for allocator-retained storage.
+        """
         # Preserve the pinned source owners and packed staging storage until
         # all queued copy/kernel consumers have finished, including on error.
         if self._staging_stream is not None:
             self._staging_stream.synchronize()
+        # A copy may have queued before a later submission failed. Drain it
+        # even if no consumer event was published. A failed drain deliberately
+        # preserves both storage and pinned source owners for error handling.
+        if getattr(self, "_copy_stream", None) is not None:
+            self._copy_stream.synchronize()
         self._staging = self._staging_stream = None
+        self._copy_stream = None
+        self._pipeline_ready = self._pipeline_consumed = None
+        self._pipeline_consumed_valid = [False, False]
+        self._pipeline_pending_slot = None
+        self._pipeline_next_slot = 0
+
+    def close(self):
+        if self._closed:
+            return
+        self._release_staging()
         self._gpu.clear()
         self._host.clear()
         self._gpu_bytes = self._host_bytes = 0

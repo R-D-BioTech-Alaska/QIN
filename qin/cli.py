@@ -41,7 +41,7 @@ def main(argv=None):
     run.add_argument("--gpu-gib",type=float,default=6)
     run.add_argument("--pinned-host-gib",type=float,default=0,
                      help="Pinned subset of the host budget (GiB; default 0)")
-    run.add_argument("--host-transfer-mode",choices=("blocking","staged_blocking","staged_async"),
+    run.add_argument("--host-transfer-mode",choices=("blocking","staged_blocking","staged_async","pipelined_async"),
                      default="blocking",help="Packed host transfer policy (default blocking)")
     run.add_argument("--kernel-variant",choices=("legacy","streamlined"),default="legacy",
                      help="Optional packed CUDA kernel variant (default legacy)")
@@ -53,7 +53,7 @@ def main(argv=None):
     serve.add_argument("--gpu-gib",type=float,default=6)
     serve.add_argument("--pinned-host-gib",type=float,default=0,
                        help="Pinned subset of the host budget (GiB; default 0)")
-    serve.add_argument("--host-transfer-mode",choices=("blocking","staged_blocking","staged_async"),
+    serve.add_argument("--host-transfer-mode",choices=("blocking","staged_blocking","staged_async","pipelined_async"),
                        default="blocking",help="Packed host transfer policy (default blocking)")
     serve.add_argument("--kernel-variant",choices=("legacy","streamlined"),default="legacy",
                        help="Optional packed CUDA kernel variant (default legacy)")

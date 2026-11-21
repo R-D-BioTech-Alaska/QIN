@@ -23,8 +23,8 @@ class QINRuntime:
         from .gguf_tokenizer import Qwen35GGUFTokenizer
         from .qwen35_text_decoder import Qwen35NativeTextDecoder
         if type(host_transfer_mode) is not str or host_transfer_mode not in (
-                "blocking","staged_blocking","staged_async"):
-            raise ValueError("host transfer mode must be blocking, staged_blocking or staged_async")
+                "blocking","staged_blocking","staged_async","pipelined_async"):
+            raise ValueError("host transfer mode must be blocking, staged_blocking, staged_async or pipelined_async")
         if type(kernel_variant) is not str or kernel_variant not in ("legacy","streamlined"):
             raise ValueError("kernel variant must be legacy or streamlined")
         if device not in ("cpu","cuda"):
