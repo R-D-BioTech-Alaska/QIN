@@ -1,0 +1,28 @@
+{
+  "schema": "qin.watchdog_frame_race_owner_tests.v1",
+  "passed": true,
+  "test_count": 4,
+  "skipped": 0,
+  "source_sha256": {
+    "benchmarks/diagnose_watchdog_frame_race_20261121.py": "870c5cea3bbabbf11468e2fa829819e0ec85335fcdf8c501cf7ad9ade6973d70",
+    "tests/test_watchdog_frame_race_diagnostic.py": "76e18dd077b5bec6ac125f78482d46ac6833c97a171d5f5cb2d7d5b79f3e85d7"
+  },
+  "brainbridge_execution": {
+    "profile": "python_script",
+    "argv": [
+      "C:\\Users\\inser\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "tests/test_watchdog_frame_race_diagnostic.py",
+      "-v"
+    ],
+    "cwd": "N:\\QIN",
+    "started_at": "2026-11-21T22:16:27.319Z",
+    "duration_seconds": 0.281,
+    "return_code": 0,
+    "timed_out": false,
+    "stdout": "",
+    "stderr": "test_capture_is_bounded_but_counts_headers_split_across_reads (__main__.DiagnosticProtocolTests.test_capture_is_bounded_but_counts_headers_split_across_reads) ... ok\ntest_clean_nonreproduction_stays_inconclusive (__main__.DiagnosticProtocolTests.test_clean_nonreproduction_stays_inconclusive) ... ok\ntest_error_mode_preserves_prior_flags_and_binds_only_two_documented_functions (__main__.DiagnosticProtocolTests.test_error_mode_preserves_prior_flags_and_binds_only_two_documented_functions) ... ok\ntest_only_native_fault_with_completed_gil_control_supports_hypothesis (__main__.DiagnosticProtocolTests.test_only_native_fault_with_completed_gil_control_supports_hypothesis) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.014s\n\nOK\n",
+    "stdout_truncated": false,
+    "stderr_truncated": false,
+    "success": true
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "qin.cache_budget_gil_watchdog_owner_tests.v1",
+  "passed": true,
+  "test_count": 5,
+  "skipped": 0,
+  "source_sha256": {
+    "benchmarks/qualify_cache_budget_gil_watchdog_20261121.py": "f906f02533a00bbbde1b86e2ead4f8353ff935b2573520ed81360831790be44b",
+    "tests/test_cache_budget_gil_watchdog.py": "4219e3c3d4a270706d8b202a8a51e5e64a05f577f0d5fa9cd030041fe0f28fd7"
+  },
+  "brainbridge_execution": {
+    "profile": "python_script",
+    "argv": [
+      "C:\\Users\\inser\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "tests/test_cache_budget_gil_watchdog.py",
+      "-v"
+    ],
+    "cwd": "N:\\QIN",
+    "started_at": "2026-11-21T22:17:37.558Z",
+    "duration_seconds": 0.296,
+    "return_code": 0,
+    "timed_out": false,
+    "stdout": "",
+    "stderr": "test_all_three_real_import_guards_are_suppressed_and_both_drivers_are_bound (__main__.BootstrapTests.test_all_three_real_import_guards_are_suppressed_and_both_drivers_are_bound) ... ok\ntest_failed_watchdog_cleanup_cannot_leave_qualification_true (__main__.BootstrapTests.test_failed_watchdog_cleanup_cannot_leave_qualification_true) ... ok\ntest_only_worker_result_flag_is_hidden_and_argv_object_is_restored (__main__.BootstrapTests.test_only_worker_result_flag_is_hidden_and_argv_object_is_restored) ... ok\ntest_subprocess_reentry_reads_the_wrapper_path (__main__.BootstrapTests.test_subprocess_reentry_reads_the_wrapper_path) ... ok\ntest_worker_failure_still_stops_and_joins_watchdog (__main__.BootstrapTests.test_worker_failure_still_stops_and_joins_watchdog) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.032s\n\nOK\n",
+    "stdout_truncated": false,
+    "stderr_truncated": false,
+    "success": true
+  }
+}
