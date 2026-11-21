@@ -1,0 +1,162 @@
+{
+  "schema": "qin.request_thread_environment.v1",
+  "started_utc": "2026-11-21T10:20:34.411918+00:00",
+  "torch_version": "2.6.0+cu124",
+  "script_sha256": "83f8d8f922497f23290733c99fde5b8781b6d410a2199724035d212d78019de2",
+  "model_generation_requested": false,
+  "server_calls": false,
+  "source_writes": false,
+  "initial": {
+    "thread_name": "MainThread",
+    "native_thread_id": 37760,
+    "intraop_threads": 24,
+    "interop_threads": 24,
+    "inference_mode": false,
+    "grad_enabled": true,
+    "cuda_initialized": false
+  },
+  "observations": [
+    {
+      "label": "fresh_worker",
+      "before": {
+        "thread_name": "fresh_worker",
+        "native_thread_id": 11400,
+        "intraop_threads": 4,
+        "interop_threads": 24,
+        "inference_mode": false,
+        "grad_enabled": true,
+        "cuda_initialized": false
+      },
+      "after_configuration": {
+        "thread_name": "fresh_worker",
+        "native_thread_id": 11400,
+        "intraop_threads": 4,
+        "interop_threads": 24,
+        "inference_mode": false,
+        "grad_enabled": true,
+        "cuda_initialized": false
+      },
+      "inference_scope": {
+        "thread_name": "fresh_worker",
+        "native_thread_id": 11400,
+        "intraop_threads": 4,
+        "interop_threads": 24,
+        "inference_mode": true,
+        "grad_enabled": false,
+        "cuda_initialized": false
+      },
+      "cpu_control_sum": 2016.0,
+      "after_cpu_control": {
+        "thread_name": "fresh_worker",
+        "native_thread_id": 11400,
+        "intraop_threads": 4,
+        "interop_threads": 24,
+        "inference_mode": false,
+        "grad_enabled": true,
+        "cuda_initialized": false
+      }
+    },
+    {
+      "label": "configured_worker",
+      "before": {
+        "thread_name": "configured_worker",
+        "native_thread_id": 40368,
+        "intraop_threads": 4,
+        "interop_threads": 24,
+        "inference_mode": false,
+        "grad_enabled": true,
+        "cuda_initialized": false
+      },
+      "after_configuration": {
+        "thread_name": "configured_worker",
+        "native_thread_id": 40368,
+        "intraop_threads": 4,
+        "interop_threads": 24,
+        "inference_mode": false,
+        "grad_enabled": true,
+        "cuda_initialized": false
+      },
+      "inference_scope": {
+        "thread_name": "configured_worker",
+        "native_thread_id": 40368,
+        "intraop_threads": 4,
+        "interop_threads": 24,
+        "inference_mode": true,
+        "grad_enabled": false,
+        "cuda_initialized": false
+      },
+      "cpu_control_sum": 2016.0,
+      "after_cpu_control": {
+        "thread_name": "configured_worker",
+        "native_thread_id": 40368,
+        "intraop_threads": 4,
+        "interop_threads": 24,
+        "inference_mode": false,
+        "grad_enabled": true,
+        "cuda_initialized": false
+      }
+    },
+    {
+      "label": "fresh_worker_after",
+      "before": {
+        "thread_name": "fresh_worker_after",
+        "native_thread_id": 36352,
+        "intraop_threads": 4,
+        "interop_threads": 24,
+        "inference_mode": false,
+        "grad_enabled": true,
+        "cuda_initialized": false
+      },
+      "after_configuration": {
+        "thread_name": "fresh_worker_after",
+        "native_thread_id": 36352,
+        "intraop_threads": 4,
+        "interop_threads": 24,
+        "inference_mode": false,
+        "grad_enabled": true,
+        "cuda_initialized": false
+      },
+      "inference_scope": {
+        "thread_name": "fresh_worker_after",
+        "native_thread_id": 36352,
+        "intraop_threads": 4,
+        "interop_threads": 24,
+        "inference_mode": true,
+        "grad_enabled": false,
+        "cuda_initialized": false
+      },
+      "cpu_control_sum": 2016.0,
+      "after_cpu_control": {
+        "thread_name": "fresh_worker_after",
+        "native_thread_id": 36352,
+        "intraop_threads": 4,
+        "interop_threads": 24,
+        "inference_mode": false,
+        "grad_enabled": true,
+        "cuda_initialized": false
+      }
+    }
+  ],
+  "worker_errors": [],
+  "configured_main": {
+    "thread_name": "MainThread",
+    "native_thread_id": 37760,
+    "intraop_threads": 4,
+    "interop_threads": 24,
+    "inference_mode": false,
+    "grad_enabled": true,
+    "cuda_initialized": false
+  },
+  "final_main": {
+    "thread_name": "MainThread",
+    "native_thread_id": 37760,
+    "intraop_threads": 4,
+    "interop_threads": 24,
+    "inference_mode": false,
+    "grad_enabled": true,
+    "cuda_initialized": false
+  },
+  "cuda_remained_uninitialized": true,
+  "passed": true,
+  "elapsed_seconds": 0.027422599960118532
+}
