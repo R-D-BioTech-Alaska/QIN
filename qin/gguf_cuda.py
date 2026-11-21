@@ -32,6 +32,7 @@ _THREADS = 256
 _MAX_BATCH = 16
 _MAX_PTX_BYTES = 16 * 1024 * 1024
 _MAX_CACHE_VARIANTS = 4
+_KERNEL_VARIANTS = ("legacy", "streamlined")
 _BACKENDS = {}
 _BACKEND_LOCK = threading.Lock()
 
@@ -148,7 +149,123 @@ extern "C" __global__ void qin_q6k_matvec_batch(
                 out + item * (unsigned long long)rows, width, rows);
 }
 '''
+STREAMLINED_CUDA_SOURCE = CUDA_SOURCE + r'''// Opt-in streamlined kernels; the original entry points above are preserved.
+// Keep exceptional half bit patterns on the existing software path. Every
+// finite binary16 value is exactly representable in binary32; no .ftz or
+// rounding modifier is used here.
+__device__ __forceinline__ float qin_half_streamlined(const unsigned char *p) {
+    const unsigned short h = (unsigned short)((unsigned int)p[0] | ((unsigned int)p[1] << 8));
+    if ((h & 0x7c00u) == 0x7c00u) return qin_half(p);
+    float value;
+    asm("cvt.f32.f16 %0, %1;" : "=f"(value) : "h"(h));
+    return value;
+}
+
+__device__ __forceinline__ float qin_q4_streamlined(const unsigned char *b, int j) {
+    const int segment = j >> 5;
+    const int offset = j & 31;
+    const unsigned char *sc = b + 4;
+    unsigned int scale, minimum;
+    if (segment < 4) {
+        scale = sc[segment] & 63u;
+        minimum = sc[segment + 4] & 63u;
+    } else {
+        scale = (sc[segment + 4] & 15u) | ((sc[segment - 4] >> 6) << 4);
+        minimum = (sc[segment + 4] >> 4) | ((sc[segment] >> 6) << 4);
+    }
+    const unsigned int packed = b[16 + (segment >> 1) * 32 + offset];
+    const unsigned int q = (segment & 1) ? packed >> 4 : packed & 15u;
+    const float scaled = (qin_half_streamlined(b) * (float)scale) * (float)q;
+    const float shift = qin_half_streamlined(b + 2) * (float)minimum;
+    return scaled - shift;
+}
+
+__device__ __forceinline__ float qin_q6_streamlined(const unsigned char *b, int j) {
+    const int half = j >> 7;
+    const int segment = (j & 127) >> 5;
+    const int offset = j & 31;
+    const unsigned int low = b[half * 64 + (segment & 1) * 32 + offset];
+    const unsigned int high = b[128 + half * 32 + offset];
+    const unsigned int nibble = segment < 2 ? low & 15u : low >> 4;
+    const int q = (int)(nibble | (((high >> (2 * segment)) & 3u) << 4)) - 32;
+    const int raw_scale = (int)b[192 + half * 8 + segment * 2 + (offset >> 4)];
+    const int scale = raw_scale < 128 ? raw_scale : raw_scale - 256;
+    return (qin_half_streamlined(b + 208) * (float)scale) * (float)q;
+}
+
+template<int Type>
+__device__ __forceinline__ void qin_row_streamlined(
+        const unsigned char *packed, const float *x, float *out,
+        int width, int rows) {
+    const int row = (int)blockIdx.x;
+    if (row >= rows) return;
+    const int tid = (int)threadIdx.x;
+    const int stride = Type == 12 ? 144 : 210;
+    const unsigned long long row_bytes = (unsigned long long)(width >> 8) * stride;
+    const unsigned char *base = packed + (unsigned long long)row * row_bytes;
+    float sum = 0.0f;
+    for (int column = tid; column < width; column += 256) {
+        const unsigned char *block = base + (unsigned long long)(column >> 8) * stride;
+        const float w = Type == 12 ? qin_q4_streamlined(block, column & 255)
+                                   : qin_q6_streamlined(block, column & 255);
+        sum = sum + w * x[column];
+    }
+    __shared__ float partial[256];
+    partial[tid] = sum;
+    __syncthreads();
+    // Preserve exactly the old 128,64,32,16,8,4,2,1 reduction tree. Only
+    // transport within the final warp changes from shared memory to shuffle.
+    if (tid < 128) partial[tid] = partial[tid] + partial[tid + 128];
+    __syncthreads();
+    if (tid < 64) partial[tid] = partial[tid] + partial[tid + 64];
+    __syncthreads();
+    if (tid < 32) {
+        sum = partial[tid] + partial[tid + 32];
+        for (int step = 16; step > 0; step >>= 1) {
+            const float other = __shfl_down_sync(0xffffffffu, sum, step);
+            // Inactive upper lanes retain their value, as in the original
+            // shared-memory tree; all 32 lanes execute every shuffle.
+            if (tid < step) sum = sum + other;
+        }
+        if (tid == 0) out[row] = sum;
+    }
+}
+
+extern "C" __global__ void qin_q4k_matvec_streamlined(
+        const unsigned char *packed, const float *x, float *out, int width, int rows) {
+    qin_row_streamlined<12>(packed, x, out, width, rows);
+}
+extern "C" __global__ void qin_q6k_matvec_streamlined(
+        const unsigned char *packed, const float *x, float *out, int width, int rows) {
+    qin_row_streamlined<14>(packed, x, out, width, rows);
+}
+extern "C" __global__ void qin_q4k_matvec_batch_streamlined(
+        const unsigned char *packed, const float *x, float *out,
+        int width, int rows, int batches) {
+    const unsigned long long item = (unsigned long long)blockIdx.y;
+    if (item >= (unsigned long long)batches) return;
+    qin_row_streamlined<12>(packed, x + item * (unsigned long long)width,
+                           out + item * (unsigned long long)rows, width, rows);
+}
+extern "C" __global__ void qin_q6k_matvec_batch_streamlined(
+        const unsigned char *packed, const float *x, float *out,
+        int width, int rows, int batches) {
+    const unsigned long long item = (unsigned long long)blockIdx.y;
+    if (item >= (unsigned long long)batches) return;
+    qin_row_streamlined<14>(packed, x + item * (unsigned long long)width,
+                           out + item * (unsigned long long)rows, width, rows);
+}
+'''
 _SOURCE_SHA256 = hashlib.sha256(CUDA_SOURCE.encode("utf-8")).hexdigest()
+_STREAMLINED_SOURCE_SHA256 = hashlib.sha256(STREAMLINED_CUDA_SOURCE.encode("utf-8")).hexdigest()
+
+
+def _source_variant(kernel_variant):
+    if kernel_variant == "legacy":
+        return CUDA_SOURCE, _SOURCE_SHA256
+    if kernel_variant == "streamlined":
+        return STREAMLINED_CUDA_SOURCE, _STREAMLINED_SOURCE_SHA256
+    raise ValueError("unknown packed CUDA kernel variant")
 
 
 def _bind(library, name, restype, argtypes):
@@ -168,6 +285,17 @@ def _library_directories():
     if spec is not None and spec.origin:
         package = Path(spec.origin).parent
         result.extend([package / "lib", package.parent / "nvidia" / "cuda_nvrtc" / "lib"])
+    # The official NVRTC wheel also supports CPU-only compilation without
+    # installing/importing PyTorch or creating a CUDA context.
+    try:
+        nvrtc = importlib.util.find_spec("nvidia.cuda_nvrtc")
+    except (ModuleNotFoundError, ValueError):
+        nvrtc = None
+    if nvrtc is not None:
+        if nvrtc.origin:
+            result.append(Path(nvrtc.origin).parent / "lib")
+        elif nvrtc.submodule_search_locations:
+            result.extend(Path(path) / "lib" for path in nvrtc.submodule_search_locations)
     return [path for path in result if path.is_dir()]
 
 
@@ -263,11 +391,12 @@ class NVRTCCompiler:
             return max(candidates)
         return actual
 
-    def compile_ptx(self, architecture):
+    def compile_ptx(self, architecture, *, kernel_variant="legacy"):
+        source, source_sha256 = _source_variant(kernel_variant)
         target = self.target_architecture(architecture)
         options = ["--std=c++11", "--gpu-architecture=compute_" + str(target), "--fmad=false"]
         program = ctypes.c_void_p()
-        self._check(self._create(ctypes.byref(program), CUDA_SOURCE.encode(), b"qin_gguf_matvec.cu", 0, None, None),
+        self._check(self._create(ctypes.byref(program), source.encode(), b"qin_gguf_matvec.cu", 0, None, None),
                     "create NVRTC program")
         try:
             args = (ctypes.c_char_p * len(options))(*(option.encode() for option in options))
@@ -290,15 +419,16 @@ class NVRTCCompiler:
             buffer = ctypes.create_string_buffer(size.value)
             self._check(self._ptx(program, buffer), "read compiled PTX")
             return buffer.raw, {"nvrtc_version": list(self.version), "target_architecture": target,
-                                "options": options, "source_sha256": _SOURCE_SHA256,
+                                "options": options, "source_sha256": source_sha256,
                                 "compile_log": log}
         finally:
             self._destroy(ctypes.byref(program))
 
 
-def _cached_ptx(compiler, architecture):
+def _cached_ptx(compiler, architecture, *, kernel_variant="legacy"):
+    _, source_sha256 = _source_variant(kernel_variant)
     target = compiler.target_architecture(architecture)
-    identity = {"source_sha256": _SOURCE_SHA256, "nvrtc_version": list(compiler.version),
+    identity = {"source_sha256": source_sha256, "nvrtc_version": list(compiler.version),
                 "target_architecture": target, "fmad": False, "standard": "c++11"}
     key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:24]
     directory = Path(__file__).resolve().parents[1] / "runtime" / "cuda"
@@ -314,7 +444,8 @@ def _cached_ptx(compiler, architecture):
                     return ptx, {**metadata["compile"], "ptx_cache_hit": True}
     except (OSError, ValueError, KeyError):
         pass
-    ptx, info = compiler.compile_ptx(architecture)
+    ptx, info = (compiler.compile_ptx(architecture) if kernel_variant == "legacy" else
+                 compiler.compile_ptx(architecture, kernel_variant=kernel_variant))
     metadata = {"identity": identity, "ptx_sha256": hashlib.sha256(ptx).hexdigest(), "compile": info}
     try:
         directory.mkdir(parents=True, exist_ok=True)
@@ -401,12 +532,19 @@ def _validate_batch_layout(packed, inputs, ggml_type, rows, width):
 class _NVRTCBackend:
     name = "qin_nvrtc_packed_q4k_q6k_fp32"
 
-    def __init__(self, device):
+    def __init__(self, device, *, kernel_variant="legacy"):
         import torch
+        if kernel_variant not in _KERNEL_VARIANTS:
+            raise ValueError("unknown packed CUDA kernel variant")
+        self.kernel_variant = kernel_variant
+        if kernel_variant != "legacy":
+            self.name = type(self).name + "_" + kernel_variant
+        suffix = b"" if kernel_variant == "legacy" else b"_streamlined"
         self.device = device
         self.compiler = NVRTCCompiler()
         major, minor = torch.cuda.get_device_capability(device)
-        ptx, self.compile_info = _cached_ptx(self.compiler, major * 10 + minor)
+        ptx, self.compile_info = _cached_ptx(self.compiler, major * 10 + minor,
+                                          kernel_variant=kernel_variant)
         self.driver = _Driver()
         self.driver.check(self.driver.init(0), "initialize CUDA driver")
         with torch.cuda.device(device):
@@ -420,13 +558,13 @@ class _NVRTCBackend:
             buffer = ctypes.create_string_buffer(ptx)
             self.driver.check(self.driver.module_load(ctypes.byref(self.module), buffer), "load QIN PTX module")
             self.functions = {}
-            for kind, symbol in ((12, b"qin_q4k_matvec"), (14, b"qin_q6k_matvec")):
+            for kind, symbol in ((12, b"qin_q4k_matvec" + suffix), (14, b"qin_q6k_matvec" + suffix)):
                 function = ctypes.c_void_p()
                 self.driver.check(self.driver.function(ctypes.byref(function), self.module, symbol),
                                   "resolve QIN CUDA function")
                 self.functions[kind] = function
             self.batch_functions = {}
-            for kind, symbol in ((12, b"qin_q4k_matvec_batch"), (14, b"qin_q6k_matvec_batch")):
+            for kind, symbol in ((12, b"qin_q4k_matvec_batch" + suffix), (14, b"qin_q6k_matvec_batch" + suffix)):
                 function = ctypes.c_void_p()
                 self.driver.check(self.driver.function(ctypes.byref(function), self.module, symbol),
                                   "resolve QIN CUDA batch function")
@@ -493,8 +631,10 @@ class _NVRTCBackend:
             return output
 
 
-def get_fused_backend(device="cuda"):
+def get_fused_backend(device="cuda", *, kernel_variant="legacy"):
     """Return a process-cached optional backend; never mutate torch fallback."""
+    if kernel_variant not in _KERNEL_VARIANTS:
+        raise ValueError("unknown packed CUDA kernel variant")
     try:
         import torch
     except ImportError as exc:
@@ -508,10 +648,11 @@ def get_fused_backend(device="cuda"):
     if not 0 <= index < torch.cuda.device_count():
         raise CUDABackendUnavailable("requested CUDA device does not exist")
     target = torch.device("cuda", index)
+    key = index if kernel_variant == "legacy" else (index, kernel_variant)
     with _BACKEND_LOCK:
-        if index not in _BACKENDS:
-            _BACKENDS[index] = _NVRTCBackend(target)
-        return _BACKENDS[index]
+        if key not in _BACKENDS:
+            _BACKENDS[key] = _NVRTCBackend(target, kernel_variant=kernel_variant)
+        return _BACKENDS[key]
 
 
 def fused_matvec(packed, x, width, rowcount, ggml_type):
@@ -531,8 +672,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Compile QIN packed kernels without using a GPU")
     parser.add_argument("--compile-only", action="store_true", required=True)
     parser.add_argument("--architecture", type=int, default=89)
+    parser.add_argument("--kernel-variant", choices=_KERNEL_VARIANTS, default="legacy")
     args = parser.parse_args()
     compiler = NVRTCCompiler()
-    ptx, details = _cached_ptx(compiler, args.architecture)
+    ptx, details = _cached_ptx(compiler, args.architecture, kernel_variant=args.kernel_variant)
     print(json.dumps({**details, "ptx_bytes": len(ptx), "ptx_sha256": hashlib.sha256(ptx).hexdigest(),
+                      "kernel_variant": args.kernel_variant,
                       "gpu_context_created": False, "gpu_kernel_launched": False}, indent=2))
