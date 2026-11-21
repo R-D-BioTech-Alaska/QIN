@@ -1,0 +1,443 @@
+{
+  "schema": "qin.capability_probe.v1",
+  "date_utc": "2026-11-21T04:28:02.898306+00:00",
+  "project": "QIN",
+  "hardware": {
+    "torch": "2.6.0+cu124",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 4080",
+    "vram_bytes": 17170956288,
+    "logical_cpu_threads": 4
+  },
+  "experimental_conditions": {
+    "random_seeds": [
+      103,
+      115,
+      162,
+      173
+    ],
+    "learning_steps": 220,
+    "teacher_weights_proprietary_or_pretrained": false,
+    "independent_dense_trillion_matrix_constructed": false,
+    "measured_trained_language_capability": false
+  },
+  "scaling": [
+    {
+      "device": "cpu",
+      "bits": 8,
+      "axis_length": 256,
+      "logical_coefficients": "65536",
+      "stored_coefficients": 32,
+      "raw_core_bytes": 128,
+      "input_bytes": 1024,
+      "structured_median_ms": 0.7542,
+      "reference_factorized_median_ms": 0.4799,
+      "all_structured_ms": [
+        0.8052,
+        0.7494,
+        0.7589,
+        0.737
+      ],
+      "max_parity_error": 0.0,
+      "max_transform_change": 0.009062185883522034,
+      "gpu_peak_tensor_allocated_bytes": null,
+      "dense_matrix_constructed": false
+    },
+    {
+      "device": "cpu",
+      "bits": 12,
+      "axis_length": 4096,
+      "logical_coefficients": "16777216",
+      "stored_coefficients": 48,
+      "raw_core_bytes": 192,
+      "input_bytes": 16384,
+      "structured_median_ms": 2.0596,
+      "reference_factorized_median_ms": 0.9802,
+      "all_structured_ms": [
+        1.8552,
+        2.3562,
+        2.2384,
+        1.8807
+      ],
+      "max_parity_error": 0.0,
+      "max_transform_change": 0.06519216299057007,
+      "gpu_peak_tensor_allocated_bytes": null,
+      "dense_matrix_constructed": false
+    },
+    {
+      "device": "cpu",
+      "bits": 16,
+      "axis_length": 65536,
+      "logical_coefficients": "4294967296",
+      "stored_coefficients": 64,
+      "raw_core_bytes": 256,
+      "input_bytes": 262144,
+      "structured_median_ms": 20.3467,
+      "reference_factorized_median_ms": 7.2989,
+      "all_structured_ms": [
+        21.2078,
+        18.5489,
+        19.4855,
+        22.0525
+      ],
+      "max_parity_error": 0.0,
+      "max_transform_change": 0.07328152656555176,
+      "gpu_peak_tensor_allocated_bytes": null,
+      "dense_matrix_constructed": false
+    },
+    {
+      "device": "cpu",
+      "bits": 20,
+      "axis_length": 1048576,
+      "logical_coefficients": "1099511627776",
+      "stored_coefficients": 80,
+      "raw_core_bytes": 320,
+      "input_bytes": 4194304,
+      "structured_median_ms": 105.8718,
+      "reference_factorized_median_ms": 32.3225,
+      "all_structured_ms": [
+        94.3842,
+        128.1527,
+        102.1073,
+        109.6363
+      ],
+      "max_parity_error": 0.0,
+      "max_transform_change": 0.16508138179779053,
+      "gpu_peak_tensor_allocated_bytes": null,
+      "dense_matrix_constructed": false
+    },
+    {
+      "device": "cuda",
+      "bits": 8,
+      "axis_length": 256,
+      "logical_coefficients": "65536",
+      "stored_coefficients": 32,
+      "raw_core_bytes": 128,
+      "input_bytes": 1024,
+      "structured_median_ms": 2.9409,
+      "reference_factorized_median_ms": 1.7428,
+      "all_structured_ms": [
+        2.9375,
+        2.9159,
+        2.577,
+        2.9442,
+        3.2312,
+        3.0224
+      ],
+      "max_parity_error": 0.0,
+      "max_transform_change": 0.009062185883522034,
+      "gpu_peak_tensor_allocated_bytes": 8529920,
+      "dense_matrix_constructed": false
+    },
+    {
+      "device": "cuda",
+      "bits": 12,
+      "axis_length": 4096,
+      "logical_coefficients": "16777216",
+      "stored_coefficients": 48,
+      "raw_core_bytes": 192,
+      "input_bytes": 16384,
+      "structured_median_ms": 4.679,
+      "reference_factorized_median_ms": 2.4912,
+      "all_structured_ms": [
+        4.5242,
+        4.7911,
+        5.5624,
+        4.567,
+        4.1103,
+        4.9414
+      ],
+      "max_parity_error": 0.0,
+      "max_transform_change": 0.06519216299057007,
+      "gpu_peak_tensor_allocated_bytes": 8626176,
+      "dense_matrix_constructed": false
+    },
+    {
+      "device": "cuda",
+      "bits": 16,
+      "axis_length": 65536,
+      "logical_coefficients": "4294967296",
+      "stored_coefficients": 64,
+      "raw_core_bytes": 256,
+      "input_bytes": 262144,
+      "structured_median_ms": 6.0332,
+      "reference_factorized_median_ms": 3.827,
+      "all_structured_ms": [
+        6.009,
+        6.0573,
+        5.9336,
+        6.7971,
+        5.6989,
+        6.3163
+      ],
+      "max_parity_error": 7.152557373046875e-07,
+      "max_transform_change": 0.07328152656555176,
+      "gpu_peak_tensor_allocated_bytes": 10133504,
+      "dense_matrix_constructed": false
+    },
+    {
+      "device": "cuda",
+      "bits": 20,
+      "axis_length": 1048576,
+      "logical_coefficients": "1099511627776",
+      "stored_coefficients": 80,
+      "raw_core_bytes": 320,
+      "input_bytes": 4194304,
+      "structured_median_ms": 7.6398,
+      "reference_factorized_median_ms": 4.4363,
+      "all_structured_ms": [
+        7.7473,
+        7.4138,
+        6.6564,
+        7.9005,
+        7.6834,
+        7.5963
+      ],
+      "max_parity_error": 8.940696716308594e-07,
+      "max_transform_change": 0.16508138179779053,
+      "gpu_peak_tensor_allocated_bytes": 34220032,
+      "dense_matrix_constructed": false
+    }
+  ],
+  "compression": [
+    {
+      "source": "structured_kron_teacher",
+      "rank_cap": 1,
+      "source_coefficients": 1024,
+      "source_bytes": 8192,
+      "encoded_core_scalars": 20,
+      "encoded_core_bytes": 160,
+      "relative_l2_error": 0.0,
+      "max_abs_error": 0.0,
+      "compression_ratio": 51.2,
+      "seconds": 0.3431,
+      "exact_within_1e-8": true
+    },
+    {
+      "source": "structured_kron_teacher",
+      "rank_cap": 2,
+      "source_coefficients": 1024,
+      "source_bytes": 8192,
+      "encoded_core_scalars": 64,
+      "encoded_core_bytes": 512,
+      "relative_l2_error": 0.0,
+      "max_abs_error": 0.0,
+      "compression_ratio": 16.0,
+      "seconds": 0.2492,
+      "exact_within_1e-8": true
+    },
+    {
+      "source": "structured_kron_teacher",
+      "rank_cap": 4,
+      "source_coefficients": 1024,
+      "source_bytes": 8192,
+      "encoded_core_scalars": 224,
+      "encoded_core_bytes": 1792,
+      "relative_l2_error": 0.0,
+      "max_abs_error": 0.0,
+      "compression_ratio": 4.5714,
+      "seconds": 0.2514,
+      "exact_within_1e-8": true
+    },
+    {
+      "source": "structured_kron_teacher",
+      "rank_cap": 8,
+      "source_coefficients": 1024,
+      "source_bytes": 8192,
+      "encoded_core_scalars": 544,
+      "encoded_core_bytes": 4352,
+      "relative_l2_error": 0.0,
+      "max_abs_error": 0.0,
+      "compression_ratio": 1.8824,
+      "seconds": 0.2427,
+      "exact_within_1e-8": true
+    },
+    {
+      "source": "structured_kron_teacher",
+      "rank_cap": 16,
+      "source_coefficients": 1024,
+      "source_bytes": 8192,
+      "encoded_core_scalars": 1568,
+      "encoded_core_bytes": 12544,
+      "relative_l2_error": 0.0,
+      "max_abs_error": 0.0,
+      "compression_ratio": 0.6531,
+      "seconds": 0.242,
+      "exact_within_1e-8": true
+    },
+    {
+      "source": "unstructured_dense_teacher",
+      "rank_cap": 1,
+      "source_coefficients": 1024,
+      "source_bytes": 8192,
+      "encoded_core_scalars": 20,
+      "encoded_core_bytes": 160,
+      "relative_l2_error": 0.9790524081,
+      "max_abs_error": 0.5929309668,
+      "compression_ratio": 51.2,
+      "seconds": 0.2795,
+      "exact_within_1e-8": false
+    },
+    {
+      "source": "unstructured_dense_teacher",
+      "rank_cap": 2,
+      "source_coefficients": 1024,
+      "source_bytes": 8192,
+      "encoded_core_scalars": 64,
+      "encoded_core_bytes": 512,
+      "relative_l2_error": 0.9563322333,
+      "max_abs_error": 0.5175548738,
+      "compression_ratio": 16.0,
+      "seconds": 0.2443,
+      "exact_within_1e-8": false
+    },
+    {
+      "source": "unstructured_dense_teacher",
+      "rank_cap": 4,
+      "source_coefficients": 1024,
+      "source_bytes": 8192,
+      "encoded_core_scalars": 224,
+      "encoded_core_bytes": 1792,
+      "relative_l2_error": 0.8503305163,
+      "max_abs_error": 0.4872556623,
+      "compression_ratio": 4.5714,
+      "seconds": 0.2466,
+      "exact_within_1e-8": false
+    },
+    {
+      "source": "unstructured_dense_teacher",
+      "rank_cap": 8,
+      "source_coefficients": 1024,
+      "source_bytes": 8192,
+      "encoded_core_scalars": 544,
+      "encoded_core_bytes": 4352,
+      "relative_l2_error": 0.6456274438,
+      "max_abs_error": 0.3402646017,
+      "compression_ratio": 1.8824,
+      "seconds": 0.2394,
+      "exact_within_1e-8": false
+    },
+    {
+      "source": "unstructured_dense_teacher",
+      "rank_cap": 16,
+      "source_coefficients": 1024,
+      "source_bytes": 8192,
+      "encoded_core_scalars": 1568,
+      "encoded_core_bytes": 12544,
+      "relative_l2_error": 0.0,
+      "max_abs_error": 0.0,
+      "compression_ratio": 0.6531,
+      "seconds": 0.2451,
+      "exact_within_1e-8": true
+    }
+  ],
+  "learning": [
+    {
+      "task": "structured_teacher",
+      "steps": 220,
+      "device": "cuda",
+      "holdout_vectors": 128,
+      "training_vectors": 256,
+      "core_trainable_scalars": 20,
+      "dense_teacher_scalars": 1024,
+      "initial_holdout_relative_l2": 0.1892568,
+      "final_holdout_relative_l2": 5.5e-06,
+      "final_train_relative_l2": 5.5e-06,
+      "train_mse_checkpoints": [
+        0.0371557,
+        2e-07,
+        0.0
+      ],
+      "elapsed_seconds": 1.6578
+    },
+    {
+      "task": "random_dense_teacher",
+      "steps": 220,
+      "device": "cuda",
+      "holdout_vectors": 128,
+      "training_vectors": 256,
+      "core_trainable_scalars": 20,
+      "dense_teacher_scalars": 1024,
+      "initial_holdout_relative_l2": 1.4122428,
+      "final_holdout_relative_l2": 0.9879152,
+      "final_train_relative_l2": 0.9846303,
+      "train_mse_checkpoints": [
+        1.9561203,
+        0.9367559,
+        0.934655
+      ],
+      "elapsed_seconds": 1.2194
+    }
+  ],
+  "tripair": [
+    {
+      "mode": "full_phase",
+      "features": 14,
+      "train_accuracy": 0.5682,
+      "heldout_accuracy": 0.5,
+      "elapsed_seconds": 0.1601,
+      "label_source": "synthetic classical phase-sign XOR",
+      "is_language_task": false
+    },
+    {
+      "mode": "phase_ablation",
+      "features": 14,
+      "train_accuracy": 0.9159,
+      "heldout_accuracy": 0.9125,
+      "elapsed_seconds": 0.1139,
+      "label_source": "synthetic classical phase-sign XOR",
+      "is_language_task": false
+    },
+    {
+      "mode": "classical_separable",
+      "features": 14,
+      "train_accuracy": 0.5932,
+      "heldout_accuracy": 0.4875,
+      "elapsed_seconds": 0.11,
+      "label_source": "synthetic classical phase-sign XOR",
+      "is_language_task": false
+    },
+    {
+      "mode": "raw_angles_linear",
+      "features": 6,
+      "train_accuracy": 0.5705,
+      "heldout_accuracy": 0.5167,
+      "elapsed_seconds": 0.0569,
+      "label_source": "synthetic classical phase-sign XOR",
+      "is_language_task": false
+    },
+    {
+      "mode": "raw_angles_pair_product",
+      "features": 7,
+      "train_accuracy": 1.0,
+      "heldout_accuracy": 1.0,
+      "elapsed_seconds": 0.003,
+      "label_source": "synthetic classical phase-sign XOR",
+      "is_language_task": false
+    }
+  ],
+  "recursive_addressing": {
+    "all_nonnegative_addresses": true,
+    "finite_stored_factor_scalars": 8,
+    "coefficient_probes": {
+      "20": {
+        "coefficient": 1.02,
+        "elapsed_ms": 0.0275
+      },
+      "256": {
+        "coefficient": 1.02,
+        "elapsed_ms": 0.1068
+      },
+      "4096": {
+        "coefficient": 1.02,
+        "elapsed_ms": 2.4804
+      },
+      "16384": {
+        "coefficient": 1.02,
+        "elapsed_ms": 20.6099
+      }
+    },
+    "arbitrary_independent_weights_preserved": false
+  },
+  "elapsed_seconds": 14.18
+}

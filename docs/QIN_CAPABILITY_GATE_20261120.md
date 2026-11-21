@@ -1,0 +1,122 @@
+# QIN Capability Gate — 2026-11-20 (Alaska local date)
+
+**Scope:** empirical operator execution, GPU/CPU scaling, TT-SVD compression,
+gradient learning, Tripair ablation and recursive addressing. Hardware:
+RTX 4080 16 GiB-class, PyTorch 2.6.0 CUDA 12.4, four CPU threads.
+This report is not a Qwen4 language quality or pretrained-model parity result.
+
+## Exactly what was established
+
+1. **Actual computation on a logically enormous structured operator.**
+   An MPO with 20 binary sites per axis represents a 1,048,576 × 1,048,576
+   numerical operator, corresponding to 1,099,511,627,776 logical
+   coefficients. The measured rank-one operator holds 80 FP32 core
+   scalars (320 raw bytes). The input vector requires 4 MiB and CUDA's peak
+   tensor allocation was about 34 MB. The dense matrix was **never** created;
+   hypothetical dense FP32 storage would require 4 TiB.
+
+2. **RTX 4080 execution of that operator.**
+   Median warm timing of QIN's original general contraction was 7.6398 ms
+   (six samples) and 105.8718 ms on the CPU (four samples). After a
+   dedicated rank-one contraction dispatch, the same input and factors
+   took 4.2500 ms (GPU) and 18.0166 ms (CPU). The GPU result equals a
+   separately ordered factor-by-factor contraction to the precision tested;
+   max absolute disagreement with the original generic computation in a
+   matched kernel A/B was approximately 7.15e-7. Gradient equivalence was
+   verified in double precision. The independent factorized GPU reference
+   was 3.2055 ms in the optimized run, so further optimization remains.
+   Timing is sensitive to warmup, thread scheduling, GPU load and run order.
+
+3. **Highly structured matrices can compress nearly losslessly; random
+   ones generally cannot.** A 32 × 32 exact Kronecker teacher with 1,024
+   coefficients was compressed to 20 scalar MPO cores: **51.2× fewer
+   stored scalars** with numerical relative error below report precision.
+   A seeded Gaussian 32 × 32 matrix under the same rank-one limit had
+   97.905% relative Frobenius reconstruction error. Rank-eight compression
+   still had 64.563% error and only a 1.88× scalar reduction. Rank sixteen
+   achieved accurate reconstruction but used 1.53× **more** scalar storage
+   than the original matrix. Never extrapolate the Kronecker compression
+   ratio to arbitrary pretrained language weights.
+
+4. **A compact operator can train and generalize.** On an independent
+   32-dimensional synthetic structured teacher, a 20-scalar MPO trained
+   for 220 Adam steps on 256 input vectors reduced relative error on
+   **128 held-out vectors** from 0.1892568 to 0.0000010 with the optimized
+   kernel. Against an independently seeded random dense teacher, the
+   same learner retained 0.9879152 held-out relative error. These are
+   linear operator tasks, **not language training**.
+
+5. **Tripair did not outperform every control.** On 240 held-out examples
+   of a deliberately constructed classical phase-sign XOR task, a linear
+   readout from full-phase Tripair's 14 Pauli observables scored 50.00%;
+   phase ablation scored 91.25%, separable Tripair 48.75%, and a simple
+   raw-angle linear baseline 51.67%. A hand-engineered classical feature
+   directly matching the target relation achieved 100%. This test
+   **does not** show a coherent routing advantage. In this setup the
+   full-phase representation/readout is ineffective; the experiment must
+   be redesigned/trained for the intended useful routing objective before
+   production admission.
+
+6. **Recursive SubBit computes coefficients at very large addresses**
+   using a finite periodic procedural rule. An address whose bit index
+   was 16,384 was evaluated in about 21.5 ms (single sample) without
+   materializing an intervening array. Infinite-domain *addressability*
+   does not supply infinite independently learned information or free
+   access to every weight.
+
+## Verification and reproducing results
+
+Run within this repository:
+
+    python -m pip install -e '.[native,test]'
+    python -m pytest -q
+    python benchmarks/capability_probe.py --steps 220 \
+      --output benchmarks/results/capability_probe_recheck.json
+    python benchmarks/rank_one_kernel_probe.py
+
+The source of the original and optimized measurements is checked in:
+- benchmarks/results/capability_probe_20261120.json
+- benchmarks/results/capability_probe_optimized_20261120.json
+
+The local RTX 4080 validated the optimized code, with 14/14 pytest tests
+passing (including the new batched, gradient and CUDA rank-one regressions).
+All result numbers were collected on the local Windows PC with the PyTorch
+environment described above. The CI workflow additionally checks CPU code
+at every GitHub push.
+
+## Outstanding gates blocking a genuine multi-trillion-scale LLM
+
+- **Real pretrained weight fidelity.** Test actual language-model expert
+  matrices at multiple layers/tensor types; report reconstruction error,
+  activation error and real perplexity before accepting compression.
+  A read-only experimental Brain checkpoint could be enumerated, but
+  the connector blocked QIN's cross-drive execution request. No real
+  checkpoint compression result was obtained, and no private Brain
+  weights were copied or uploaded.
+- **A real tokenizer/decoder.** The current repository does not perform
+  complete standalone Qwen4 model generation; public open-weight
+  Qwen4-Max weights are unavailable as of the test date.
+- **Native MoE expert training and sparse dispatch.** Establish held-out
+  inference gains, active-expert working set, SSD load latency and
+  end-to-end tokens/sec. The trillion coefficient benchmark uses a
+  million-wide synthetic linear operator, not a practical transformer
+  layer inferred from its advertised parameter count.
+- **A trained controller.** Train Tripair on meaningful routing tasks and
+  compare phase/separable/parameter-matched classical controls across
+  independent seeds; fail closed when controls are better.
+- **Stable throughput and resource limits.** Include GPU/CPU occupancy,
+  RAM/VRAM peaks, dispatch cold/warm and sustained multi-token throughput.
+  Do not multiply structural compression ratios and runtime speedups
+  across unrelated workloads.
+
+## Design conclusion
+
+**SubBit/QTT-like representation is valuable where weight structure can be
+certified, learned or distilled**. Tripair can control a very large generated
+operator bank but the tested coherent head has not demonstrated a useful
+task-level advantage. The next scientific gate is to preserve *real model
+quality* while compressing *real learned weights*, not to increase the
+virtual-coefficient counter alone.
+
+Only the R-D-BioTech-Alaska/QIN repository is writable in this initiative.
+QSA and Brain were consulted read-only.

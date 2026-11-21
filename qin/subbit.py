@@ -98,6 +98,25 @@ class SubBitOperator:
         batch=1 if x.ndim==1 else x.shape[0]
         if batch<1 or x.numel()*x.element_size()>max_vector_bytes:
             raise SubBitError("activation memory budget exceeded")
+        # Exact rank-one MPO specialization: apply each local 2x2 factor
+        # directly. Avoids generic tensor bonds and improves CPU/CUDA latency.
+        # All validation above applies unchanged; gradients flow to core values.
+        if all(c.shape[0] == 1 and c.shape[3] == 1 for c in self.cores):
+            if x.ndim == 1:
+                state = x.reshape(*((2,) * self.bits))
+                for axis, core in enumerate(self.cores):
+                    moved = state.movedim(axis, 0)
+                    factor = core[0, :, :, 0]
+                    state = (factor @ moved.reshape(2, -1)).reshape(moved.shape).movedim(0, axis)
+                return state.reshape(-1)
+            state = x.reshape(batch, *((2,) * self.bits))
+            for axis, core in enumerate(self.cores):
+                factor = core[0, :, :, 0]
+                moved = state.movedim(axis + 1, -1)
+                state = (moved @ factor.T).movedim(-1, axis + 1)
+            return state.reshape(batch, 1 << self.bits)
+
+        # General MPO ranks retain the original exact contraction path.
         state=x.reshape(batch,1,*((2,)*self.bits))
         for k,core in enumerate(self.cores):
             stage=torch.tensordot(state,core,dims=([1,k+2],[0,2]))
