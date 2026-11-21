@@ -1,0 +1,31 @@
+{
+  "schema": "qin.grouped_training_wrapper_owner_verification.v1",
+  "passed": true,
+  "tests": 11,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "execution": {
+    "profile": "python_script",
+    "argv": [
+      "C:\\Users\\inser\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "tests/test_grouped_ffn_training_wrapper.py",
+      "-v"
+    ],
+    "cwd": "N:\\QIN",
+    "started_at": "2026-11-21T21:34:02.972Z",
+    "duration_seconds": 0.688,
+    "return_code": 0,
+    "timed_out": false,
+    "stdout": "",
+    "stderr": "test_all_hooks_restore_after_normal_and_exceptional_exit (__main__.GroupedWrapperTests.test_all_hooks_restore_after_normal_and_exceptional_exit) ... ok\ntest_backward_forwards_every_argument_and_actual_callback (__main__.GroupedWrapperTests.test_backward_forwards_every_argument_and_actual_callback) ... ok\ntest_changed_frozen_helper_is_rejected_before_any_override (__main__.GroupedWrapperTests.test_changed_frozen_helper_is_rejected_before_any_override) ... ok\ntest_existing_legacy_and_different_group_stores_cannot_be_reused (__main__.GroupedWrapperTests.test_existing_legacy_and_different_group_stores_cannot_be_reused) ... ok\ntest_hashes_bind_every_frozen_dependency_and_the_wrapper (__main__.GroupedWrapperTests.test_hashes_bind_every_frozen_dependency_and_the_wrapper) ... ok\ntest_legacy_run_name_and_missing_explicit_group_are_rejected (__main__.GroupedWrapperTests.test_legacy_run_name_and_missing_explicit_group_are_rejected) ... ok\ntest_main_forwards_fixed_options_and_restores_argv_on_failure (__main__.GroupedWrapperTests.test_main_forwards_fixed_options_and_restores_argv_on_failure) ... ok\ntest_nested_and_invalid_grouping_leave_outer_state_intact (__main__.GroupedWrapperTests.test_nested_and_invalid_grouping_leave_outer_state_intact) ... ok\ntest_prediction_preserves_batch_four_and_final_partial_batch (__main__.GroupedWrapperTests.test_prediction_preserves_batch_four_and_final_partial_batch) ... ok\ntest_recipe_keeps_all_original_fields_and_binds_grouping (__main__.GroupedWrapperTests.test_recipe_keeps_all_original_fields_and_binds_grouping) ... ok\ntest_terminal_budget_state_is_reused_without_new_training_or_budget (__main__.GroupedWrapperTests.test_terminal_budget_state_is_reused_without_new_training_or_budget) ... ok\n\n----------------------------------------------------------------------\nRan 11 tests in 0.241s\n\nOK\n",
+    "stdout_truncated": false,
+    "stderr_truncated": false,
+    "success": true
+  },
+  "source_sha256": {
+    "benchmarks/distill_grouped_ffn_replay_20261121.py": "0db564ba1c7a450d2f950c54911c0965f03e00c7e7be89b6d2ec0048f5c17fb0",
+    "tests/test_grouped_ffn_training_wrapper.py": "db66402a778375117b6d73e38a269817ddd9bb3f96629ff0e4273c521e49a62c"
+  },
+  "real_training_performed": false
+}
