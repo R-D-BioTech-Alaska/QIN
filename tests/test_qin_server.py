@@ -16,9 +16,13 @@ class FakeRuntime:
         self.release = threading.Event()
         self.block = False
         self.cancelled = threading.Event()
+        self.weight_memory_stats = {"host_transfer_mode": "blocking",
+                                    "kernel_variant_requested": "legacy",
+                                    "kernel_variant_active": None}
 
     def status(self):
-        return {"model": MODEL_ID, "memory": {"host_resident_bytes": 1024}}
+        return {"model": MODEL_ID, "memory": {"host_resident_bytes": 1024},
+                "weight_memory": dict(self.weight_memory_stats)}
 
     def stream(self, **kwargs):
         self.calls.append(kwargs)
@@ -32,7 +36,8 @@ class FakeRuntime:
         yield {"type": "token", "text": "世界"}
         yield {"type": "done", "text": "Hello 世界", "finish_reason": "stop",
                "usage": {"prompt_tokens": 3, "completion_tokens": 2},
-               "metrics": {"decode_tokens_per_second": 4.0}}
+               "metrics": {"decode_tokens_per_second": 4.0,
+                           "weight_memory": dict(self.weight_memory_stats)}}
 
 
 @contextmanager
@@ -121,6 +126,29 @@ def test_streaming_frames_have_role_text_finish_and_done():
         assert "".join(x["choices"][0]["delta"].get("content", "") for x in chunks) == "Hello 世界"
         assert chunks[-1]["choices"][0]["finish_reason"] == "stop"
         assert chunks[-1]["qin_metrics"]["decode_tokens_per_second"] == 4.0
+
+
+def test_status_and_completion_metrics_preserve_requested_and_active_execution_settings():
+    runtime = FakeRuntime()
+    runtime.weight_memory_stats = {"host_transfer_mode": "staged_async",
+        "kernel_variant_requested": "streamlined", "kernel_variant_active": None,
+        "kernel_backend": "torch_dequant_matvec", "backend_note": "synthetic fallback",
+        "asynchronous_transfer_bytes": 0, "packed_staging_resident_bytes": 0}
+    with serving(runtime) as (server, _):
+        status, _, raw = request(server, "/api/status")
+        assert status == 200
+        assert json.loads(raw)["weight_memory"] == runtime.weight_memory_stats
+        for streaming in (False, True):
+            status, _, raw = request(server, "/v1/chat/completions", chat(stream=streaming))
+            assert status == 200
+            if streaming:
+                frames = [line[6:] for line in raw.decode().splitlines() if line.startswith("data: ")]
+                result = json.loads(frames[-2])
+            else:
+                result = json.loads(raw)
+            assert result["qin_metrics"]["weight_memory"] == runtime.weight_memory_stats
+    assert all("kernel_variant" not in call and "host_transfer_mode" not in call
+               for call in runtime.calls)
 
 
 def test_busy_request_is_rejected_and_cancellation_releases_runtime():

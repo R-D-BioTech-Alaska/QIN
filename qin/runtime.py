@@ -17,10 +17,16 @@ from .qwen35_checkpoint import MODEL_ID
 class QINRuntime:
     def __init__(self,checkpoint=None,*,device="cuda",host_budget_gib=24,
                  gpu_budget_gib=6,pinned_host_budget_gib=0,workspace_mib=256,
-                 max_context=2048,prefill_chunk_size=1):
+                 max_context=2048,prefill_chunk_size=1,
+                 host_transfer_mode="blocking",kernel_variant="legacy"):
         import torch
         from .gguf_tokenizer import Qwen35GGUFTokenizer
         from .qwen35_text_decoder import Qwen35NativeTextDecoder
+        if type(host_transfer_mode) is not str or host_transfer_mode not in (
+                "blocking","staged_blocking","staged_async"):
+            raise ValueError("host transfer mode must be blocking, staged_blocking or staged_async")
+        if type(kernel_variant) is not str or kernel_variant not in ("legacy","streamlined"):
+            raise ValueError("kernel variant must be legacy or streamlined")
         if device not in ("cpu","cuda"):
             raise ValueError("device must be cpu or cuda")
         if type(max_context)!=int or not 1<=max_context<=2048:
@@ -43,7 +49,9 @@ class QINRuntime:
             memory_config={"host_budget_bytes":int(host_budget_gib*(1<<30)),
                            "pinned_host_budget_bytes":int(pinned_host_budget_gib*(1<<30)),
                            "gpu_budget_bytes":int(gpu_budget_gib*(1<<30)),
-                           "workspace_bytes":int(workspace_mib*(1<<20))})
+                           "workspace_bytes":int(workspace_mib*(1<<20)),
+                           "host_transfer_mode":host_transfer_mode,
+                           "kernel_variant":kernel_variant})
         try:
             self.tokenizer=Qwen35GGUFTokenizer(self.decoder.checkpoint)
         except BaseException:

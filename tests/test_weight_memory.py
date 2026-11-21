@@ -2,6 +2,7 @@
 import math
 import os
 import struct
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -211,3 +212,59 @@ def test_invalid_requests_and_closed_session_fail_explicitly(tmp_path):
     assert memory.stats()["closed"]
     with pytest.raises(GGUFWeightError, match="closed"):
         memory.projection("q4", torch.ones(256))
+
+
+@pytest.mark.parametrize("variant", ["legacy", "streamlined"])
+def test_cpu_reports_requested_variant_without_claiming_active_cuda_kernel(tmp_path, variant):
+    reader = _checkpoint(tmp_path / "model.gguf")
+    with WeightMemory(reader, device="cpu", kernel_variant=variant) as memory:
+        stats = memory.stats()
+        assert stats["kernel_variant_requested"] == variant
+        assert stats["kernel_variant_active"] is None
+        assert stats["kernel_backend"] == "torch_dequant_matvec"
+        assert stats["host_transfer_mode"] == "blocking"
+        assert stats["packed_staging_capacity_bytes"] == 0
+        assert stats["source_fetch_bytes"] == 0
+
+
+@pytest.mark.parametrize("variant", [None, False, 1, "", "unrecognized"])
+def test_invalid_kernel_variant_is_rejected_before_checkpoint_access(variant):
+    with pytest.raises(GGUFWeightError, match="kernel variant"):
+        WeightMemory(object(), device="cpu", kernel_variant=variant)
+
+
+@pytest.mark.parametrize("variant", ["legacy", "streamlined"])
+@pytest.mark.parametrize("backend_status", ["native", "unavailable", "torch"])
+def test_provider_selects_requested_backend_and_reports_fallback_honestly(tmp_path, monkeypatch,
+                                                                       variant, backend_status):
+    # Test constructor selection with real GGUF indexing and a simulated CUDA
+    # environment only. No tensor allocation, driver query or kernel runs.
+    from qin import gguf_cuda, weight_memory
+    reader = _checkpoint(tmp_path / "model.gguf")
+    selections = []
+    closed = []
+    def backend(device, *, kernel_variant):
+        selections.append((str(device), kernel_variant))
+        if backend_status == "unavailable":
+            raise gguf_cuda.CUDABackendUnavailable("synthetic compiler unavailable")
+        return SimpleNamespace(name="synthetic_"+kernel_variant, kernel_variant=kernel_variant)
+    monitor = SimpleNamespace(read=lambda: {"free_bytes": 8 << 30},
+                              close=lambda: closed.append(True))
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    monkeypatch.setattr(gguf_cuda, "get_fused_backend", backend)
+    monkeypatch.setattr(weight_memory, "_physical_device_monitor", lambda device: monitor)
+    monkeypatch.setattr(WeightMemory, "_cuda_available_bytes", lambda self: 8 << 30)
+    with WeightMemory(reader, device="cuda:0", kernel_variant=variant,
+            kernel_backend="torch" if backend_status == "torch" else "auto") as memory:
+        stats = memory.stats()
+        assert stats["kernel_variant_requested"] == variant
+        assert stats["kernel_variant_active"] == (variant if backend_status == "native" else None)
+        assert selections == ([] if backend_status == "torch" else [("cuda:0", variant)])
+        if backend_status == "native":
+            assert stats["kernel_backend"] == "synthetic_"+variant
+        else:
+            assert stats["kernel_backend"] == "torch_dequant_matvec"
+        if backend_status == "unavailable":
+            assert stats["backend_note"] == "synthetic compiler unavailable"
+        assert stats["source_fetch_bytes"] == stats["host_to_device_bytes"] == 0
+    assert closed == [True]

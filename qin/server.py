@@ -361,6 +361,10 @@ def main(argv=None):
     parser.add_argument("--gpu-budget-gib", type=float, default=6)
     parser.add_argument("--pinned-host-gib", type=float, default=0,
                         help="Pinned subset of the host budget (GiB; default 0)")
+    parser.add_argument("--host-transfer-mode", choices=("blocking", "staged_blocking", "staged_async"),
+                        default="blocking", help="Packed host transfer policy (default blocking)")
+    parser.add_argument("--kernel-variant", choices=("legacy", "streamlined"), default="legacy",
+                        help="Optional packed CUDA kernel variant (default legacy)")
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--open-browser", action="store_true")
     args = parser.parse_args(argv)
@@ -371,6 +375,8 @@ def main(argv=None):
                          host_budget_gib=args.host_budget_gib,
                          gpu_budget_gib=args.gpu_budget_gib,
                          pinned_host_budget_gib=args.pinned_host_gib,
+                         host_transfer_mode=args.host_transfer_mode,
+                         kernel_variant=args.kernel_variant,
                          prefill_chunk_size=8 if args.device=="cuda" else 1)
     server = None
     try:

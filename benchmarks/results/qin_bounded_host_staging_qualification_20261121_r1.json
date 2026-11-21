@@ -1,0 +1,48 @@
+{
+  "schema": "qin.bounded_host_staging_qualification.v1",
+  "qualified": false,
+  "started_utc": "2026-11-21T20:16:18.488496+00:00",
+  "parameters": {
+    "output": "qin_bounded_host_staging_qualification_20261121_r1.json",
+    "max_seconds": 270
+  },
+  "expected_source_sha256": {
+    "qin/weight_memory.py": "129074cc390de6708345299f993adad21a441805f232e3714ddf573c3e2e62c5",
+    "qin/gguf_cuda.py": "70590ab8b3a9c2c80b6371cb5dbe8ae4012c46d95e27da7b8649c27004107174",
+    "qin/runtime.py": "1a7b8a6a12c01153f611751a5dcb8a171fd756abc28bfd079f61b183b1c5d482",
+    "qin/qwen35_text_decoder.py": "c076af19c3a37f22b4b537161707384bdf8d66bc142d27292c8806814dc8b1e7",
+    "qin/qwen35_checkpoint.py": "8dba5d8db0ee9e13763776d3b09ba6dfc2fdf18a2d9bbc4b2065b43aafabf4b8"
+  },
+  "reference_receipt_sha256": "237ffa131247b1dea29d8a84c819fff663b8823a3dfeca54883debffa1ddc102",
+  "performance_evaluated": false,
+  "serving_default_changed": false,
+  "weights_modified": false,
+  "repeatable_speedup_established": false,
+  "failure": {
+    "type": "MissingWorkerReceipt",
+    "message": "worker did not finish a bounded receipt"
+  },
+  "supervisor": {
+    "overall_limit_seconds": 300,
+    "work_limit_seconds": 270,
+    "worker_hard_limit_seconds": 290,
+    "service_processes_touched": false,
+    "worker_started": true,
+    "worker_exited": true,
+    "worker_killed_after_timeout": true,
+    "worker_pid": 36400,
+    "worker_return_code": 1,
+    "stdout": {
+      "text": "",
+      "truncated": false
+    },
+    "stderr": {
+      "text": "",
+      "truncated": false
+    },
+    "temporary_files_removed": true,
+    "cleanup_verification": "owned process exit only; no post-kill GPU-memory observation"
+  },
+  "elapsed_seconds": 292.14219409999987,
+  "overall_deadline_met": true
+}

@@ -41,6 +41,10 @@ def main(argv=None):
     run.add_argument("--gpu-gib",type=float,default=6)
     run.add_argument("--pinned-host-gib",type=float,default=0,
                      help="Pinned subset of the host budget (GiB; default 0)")
+    run.add_argument("--host-transfer-mode",choices=("blocking","staged_blocking","staged_async"),
+                     default="blocking",help="Packed host transfer policy (default blocking)")
+    run.add_argument("--kernel-variant",choices=("legacy","streamlined"),default="legacy",
+                     help="Optional packed CUDA kernel variant (default legacy)")
     run.add_argument("--json",action="store_true")
     serve=sub.add_parser("serve",help="Start QIN local chat and OpenAI-compatible API")
     serve.add_argument("--port",type=int,default=8261)
@@ -49,13 +53,19 @@ def main(argv=None):
     serve.add_argument("--gpu-gib",type=float,default=6)
     serve.add_argument("--pinned-host-gib",type=float,default=0,
                        help="Pinned subset of the host budget (GiB; default 0)")
+    serve.add_argument("--host-transfer-mode",choices=("blocking","staged_blocking","staged_async"),
+                       default="blocking",help="Packed host transfer policy (default blocking)")
+    serve.add_argument("--kernel-variant",choices=("legacy","streamlined"),default="legacy",
+                       help="Optional packed CUDA kernel variant (default legacy)")
     serve.add_argument("--open-browser",action="store_true")
     args=cli.parse_args(argv)
     if args.command=="serve":
         from .server import main as serve_main
         extra=["--port",str(args.port),"--device",args.device,
                "--host-budget-gib",str(args.host_gib),"--gpu-budget-gib",str(args.gpu_gib),
-               "--pinned-host-gib",str(args.pinned_host_gib)]
+               "--pinned-host-gib",str(args.pinned_host_gib),
+               "--host-transfer-mode",args.host_transfer_mode,
+               "--kernel-variant",args.kernel_variant]
         if args.open_browser:
             extra.append("--open-browser")
         return serve_main(extra)
@@ -64,6 +74,8 @@ def main(argv=None):
         runtime=QINRuntime(device=args.device,host_budget_gib=args.host_gib,
                            gpu_budget_gib=args.gpu_gib,
                            pinned_host_budget_gib=args.pinned_host_gib,
+                           host_transfer_mode=args.host_transfer_mode,
+                           kernel_variant=args.kernel_variant,
                            prefill_chunk_size=8 if args.device=="cuda" else 1)
         try:
             kwargs={"messages":[{"role":"user","content":args.prompt}]} if args.chat else {"prompt":args.prompt}

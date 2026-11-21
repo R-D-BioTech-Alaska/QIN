@@ -24,6 +24,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 HOST = "127.0.0.1"
 MODEL_ID = "huihui_ai/Qwen3.8-abliterated:27b"
 MAX_JSON_BYTES = 131_072
+HOST_TRANSFER_MODES = ("blocking", "staged_blocking", "staged_async")
+KERNEL_VARIANTS = ("legacy", "streamlined")
 
 
 def utc_now():
@@ -145,16 +147,26 @@ def verify_process_identity(info, port, expected_pid=None):
         raise ProcessIdentityError("Managed record does not identify this QIN workspace/model/port.")
     command = info.get("command")
     if (not isinstance(command, list) or not all(isinstance(x, str) for x in command) or
-            len(command) not in (12, 14) or not _same_path(command[0], sys.executable) or
+            not 12 <= len(command) <= 18 or len(command) % 2 or
+            not _same_path(command[0], sys.executable) or
             command[1:4] != ["-u", "-m", "qin.server"] or
             command[4:6] != ["--port", str(port)] or
             command[6] != "--device" or command[7] not in ("cpu", "cuda") or
-            command[8] != "--host-budget-gib" or command[10] != "--gpu-budget-gib" or
-            (len(command) == 14 and command[12] != "--pinned-host-gib")):
+            command[8] != "--host-budget-gib" or command[10] != "--gpu-budget-gib"):
         raise ProcessIdentityError("Recorded command is not the managed QIN server command.")
+    options = {}
+    for offset in range(12, len(command), 2):
+        flag, value = command[offset:offset + 2]
+        if flag not in ("--pinned-host-gib", "--host-transfer-mode", "--kernel-variant") or flag in options:
+            raise ProcessIdentityError("Recorded command has an unknown or duplicate option.")
+        options[flag] = value
+    if options.get("--host-transfer-mode", "blocking") not in HOST_TRANSFER_MODES:
+        raise ProcessIdentityError("Recorded host transfer mode is invalid.")
+    if options.get("--kernel-variant", "legacy") not in KERNEL_VARIANTS:
+        raise ProcessIdentityError("Recorded kernel variant is invalid.")
     try:
         budgets = [float(command[9]), float(command[11]),
-                   float(command[13]) if len(command) == 14 else 0.0]
+                   float(options.get("--pinned-host-gib", "0"))]
     except ValueError as exc:
         raise ProcessIdentityError("Recorded memory budgets are invalid.") from exc
     if not all(math.isfinite(value) and value >= 0 for value in budgets):
@@ -389,12 +401,72 @@ def stop_service(args):
         return {**report, "result": "stop_refused", "reason": str(exc)}, 2
 
 
+def requested_execution_config(args):
+    """Startup choices only; status and stop do not reconfigure a provider."""
+    transfer = getattr(args, "host_transfer_mode", "blocking")
+    kernel = getattr(args, "kernel_variant", "legacy")
+    if type(transfer) is not str or transfer not in HOST_TRANSFER_MODES:
+        raise ValueError("Invalid requested host transfer mode.")
+    if type(kernel) is not str or kernel not in KERNEL_VARIANTS:
+        raise ValueError("Invalid requested kernel variant.")
+    return {"host_transfer_mode": transfer, "kernel_variant": kernel}
+
+
+def execution_config_observation(args, observed):
+    """Report configured and active variants separately; absent data is unknown."""
+    requested = requested_execution_config(args)
+    status = observed.get("runtime_status")
+    memory = status.get("weight_memory") if isinstance(status, dict) else None
+    memory = memory if isinstance(memory, dict) else {}
+    transfer = memory.get("host_transfer_mode")
+    variant = memory.get("kernel_variant_requested")
+    active = memory.get("kernel_variant_active")
+    transfer = transfer if transfer in HOST_TRANSFER_MODES else None
+    variant = variant if variant in KERNEL_VARIANTS else None
+    active_known = ("kernel_variant_active" in memory and
+                    (active is None or active in KERNEL_VARIANTS))
+    active = active if active in KERNEL_VARIANTS else None
+    comparisons = [None if transfer is None else transfer == requested["host_transfer_mode"],
+                   None if variant is None else variant == requested["kernel_variant"]]
+    matches = False if False in comparisons else (None if None in comparisons else True)
+    return {"requested_execution_config": requested,
+            "observed_execution_config": {"host_transfer_mode": transfer,
+                                          "kernel_variant_requested": variant,
+                                          "kernel_variant_active": active},
+            "execution_config_matches": matches,
+            "active_kernel_matches_requested": (
+                active == requested["kernel_variant"] if active_known else None)}
+
+
+def execution_config_issue(observation):
+    """A known mismatch or unverified opt-in must not look like activation."""
+    requested = observation["requested_execution_config"]
+    if observation["execution_config_matches"] is False:
+        return "different_execution_config"
+    active = observation["observed_execution_config"]["kernel_variant_active"]
+    if (observation["active_kernel_matches_requested"] is False and
+            (requested["kernel_variant"] != "legacy" or active is not None)):
+        return "requested_kernel_not_active"
+    nondefault = (requested["host_transfer_mode"] != "blocking" or
+                  requested["kernel_variant"] != "legacy")
+    if (nondefault and observation["execution_config_matches"] is None or
+            requested["kernel_variant"] != "legacy" and
+            observation["active_kernel_matches_requested"] is None):
+        return "execution_config_unverified"
+    return None
+
+
 def existing_result(args, observed):
     if observed.get("kind") == "qin":
+        configuration = execution_config_observation(args, observed)
+        issue = execution_config_issue(configuration) if observed["healthy"] else None
         return {"action": "start", "started_new_process": False,
-                "result": "already_running" if observed["healthy"] else "qin_not_ready",
-                "url": f"http://{HOST}:{args.port}", **observed}, (
-                    0 if observed["healthy"] else 1)
+                "result": ("already_running_" + issue if issue else
+                           "already_running" if observed["healthy"] else "qin_not_ready"),
+                "url": f"http://{HOST}:{args.port}", **observed, **configuration,
+                "execution_config_applied_by_start": False,
+                "note": "The existing listener was left untouched; startup options were not applied."}, (
+                    0 if observed["healthy"] and issue is None else 1)
     if observed.get("listening"):
         return {"action": "start", "started_new_process": False,
                 "result": "blocked_by_unrecognized_listener",
@@ -439,6 +511,11 @@ def start_service(args):
                        "--gpu-budget-gib", str(args.gpu_budget_gib)]
             if args.pinned_host_gib > 0:
                 command += ["--pinned-host-gib", str(args.pinned_host_gib)]
+            requested = requested_execution_config(args)
+            if requested["host_transfer_mode"] != "blocking":
+                command += ["--host-transfer-mode", requested["host_transfer_mode"]]
+            if requested["kernel_variant"] != "legacy":
+                command += ["--kernel-variant", requested["kernel_variant"]]
             spawn = {"cwd": str(PROJECT_ROOT), "stdin": subprocess.DEVNULL,
                      "stderr": subprocess.STDOUT, "close_fds": True, "shell": False}
             if os.name == "nt":
@@ -461,6 +538,7 @@ def start_service(args):
                     "manager_pid": os.getpid(), "started_at": utc_now(),
                     "host": HOST, "port": args.port, "model": MODEL_ID,
                     "command": command, "cwd": str(PROJECT_ROOT),
+                    "requested_execution_config": requested,
                     "log_path": str(log_path), "health_verified": False,
                     "job_breakaway_requested": False,
                     "survival_after_manager_exit_verified": False}
@@ -477,13 +555,19 @@ def start_service(args):
                             "healthy": False, "log_tail": log_tail(log_path)}, 1
                 observed = inspect_service(args.port, deadline)
                 if observed.get("healthy"):
+                    configuration = execution_config_observation(args, observed)
+                    issue = execution_config_issue(configuration)
                     info["health_verified"] = True
                     info["health_verified_at"] = utc_now()
-                    info["result"] = "health_verified_during_start"
+                    info.update(configuration)
+                    info["result"] = ("startup_" + issue if issue else "health_verified_during_start")
                     save_info(runtime_dir, info)
                     return {"action": "start", "started_new_process": True, **info,
                             "url": f"http://{HOST}:{args.port}", **observed,
-                            "note": "Run status in a later task to confirm the child survived manager exit."}, 0
+                            "note": ("Run status in a later task to confirm the child survived manager exit."
+                                     if issue is None else
+                                     "The child is healthy but the requested execution settings are not verified active; no signal was sent.")}, (
+                                         0 if issue is None else 1)
                 time.sleep(min(0.25, max(0, deadline - time.monotonic())))
             info["result"] = "startup_unverified"
             info["return_code"] = process.poll()
@@ -505,6 +589,10 @@ def main(argv=None):
     parser.add_argument("--gpu-budget-gib", type=float, default=6)
     parser.add_argument("--pinned-host-gib", type=float, default=0,
                         help="Pinned subset of the host budget (GiB; default 0)")
+    parser.add_argument("--host-transfer-mode", choices=HOST_TRANSFER_MODES, default="blocking",
+                        help="Packed host transfer path (default: blocking)")
+    parser.add_argument("--kernel-variant", choices=KERNEL_VARIANTS, default="legacy",
+                        help="Packed CUDA kernel variant (default: legacy)")
     parser.add_argument("--wait-seconds", type=float, default=45)
     parser.add_argument("--request-id", help="Identifier for this management observation")
     parser.add_argument("--expected-pid", type=int, help="Refuse stop if the managed PID has changed")

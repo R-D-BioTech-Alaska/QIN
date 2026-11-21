@@ -55,7 +55,8 @@ class ManagerSafetyTests(unittest.TestCase):
         self.runtime.mkdir()
         self.args = SimpleNamespace(port=8261, wait_seconds=1, expected_pid=123456,
                                     device="cuda", host_budget_gib=24, gpu_budget_gib=6,
-                                    pinned_host_gib=0)
+                                    pinned_host_gib=0, host_transfer_mode="blocking",
+                                    kernel_variant="legacy")
         self.record = {"schema": "qin.local_server.v1", "pid": 123456,
                        "process_create_time": 1000.0,
                        "started_at": datetime.fromtimestamp(1000.1, timezone.utc).isoformat(),
@@ -114,6 +115,52 @@ class ManagerSafetyTests(unittest.TestCase):
 
     def test_pinned_record_does_not_match_process_without_that_option(self):
         self.record["command"] += ["--pinned-host-gib", "6.0"]
+        with self.assertRaisesRegex(manager.ProcessIdentityError, "arguments"):
+            self.verify()
+        self.assertEqual(self.process.terminate_calls, 0)
+
+    def test_execution_extensions_preserve_exact_process_identity(self):
+        original = list(self.record["command"])
+        for transfer in manager.HOST_TRANSFER_MODES:
+            for kernel in manager.KERNEL_VARIANTS:
+                for pinned in (False, True):
+                    with self.subTest(transfer=transfer, kernel=kernel, pinned=pinned):
+                        extension = ["--host-transfer-mode", transfer, "--kernel-variant", kernel]
+                        if pinned:
+                            extension += ["--pinned-host-gib", "6.0"]
+                        self.record["command"] = original + extension
+                        self.process.command = list(self.record["command"])
+                        process, identity = self.verify()
+                        self.assertIs(process, self.process)
+                        self.assertTrue(identity["verified"])
+        self.process.birth += 1
+        with self.assertRaisesRegex(manager.ProcessIdentityError, "PID may have been reused"):
+            self.verify()
+        self.assertEqual(self.process.terminate_calls, 0)
+
+    def test_execution_extensions_reject_duplicate_unknown_missing_and_invalid_pairs(self):
+        original = list(self.record["command"])
+        invalid = [["--host-transfer-mode"], ["--kernel-variant"],
+                   ["--kernel-variant", "streamlined", "--unknown", "x"],
+                   ["--host-transfer-mode", "staged_async", "--extra"],
+                   ["--host-transfer-mode", "staged_async", "--host-transfer-mode", "blocking"],
+                   ["--kernel-variant", "streamlined", "--kernel-variant", "legacy"],
+                   ["--pinned-host-gib", "1", "--pinned-host-gib", "2"],
+                   ["--host-transfer-mode", "staged_async", "--kernel-variant", "streamlined",
+                    "--pinned-host-gib", "6", "--kernel-variant", "legacy"],
+                   *[["--host-transfer-mode", value] for value in ("", "async", "None")],
+                   *[["--kernel-variant", value] for value in ("", "auto", "False")]]
+        for extension in invalid:
+            with self.subTest(extension=extension):
+                self.record["command"] = original + extension
+                self.process.command = list(self.record["command"])
+                with self.assertRaises(manager.ProcessIdentityError):
+                    self.verify()
+        self.assertEqual(self.process.terminate_calls, 0)
+
+    def test_execution_option_record_must_equal_live_command(self):
+        self.record["command"] += ["--kernel-variant", "streamlined"]
+        self.process.command = self.record["command"][:-1] + ["legacy"]
         with self.assertRaisesRegex(manager.ProcessIdentityError, "arguments"):
             self.verify()
         self.assertEqual(self.process.terminate_calls, 0)
@@ -254,6 +301,83 @@ class ManagerSafetyTests(unittest.TestCase):
             report, code = manager.start_service(self.args)
         self.assertEqual(code, 0)
         self.assertEqual(report["result"], "already_running")
+        self.assertIsNone(report["execution_config_matches"])
+        self.assertIsNone(report["active_kernel_matches_requested"])
+        self.assertFalse(report["execution_config_applied_by_start"])
+        spawn.assert_not_called()
+
+    def test_existing_requested_modes_are_checked_without_restarting(self):
+        self.args.host_transfer_mode = "staged_async"
+        self.args.kernel_variant = "streamlined"
+        for transfer, requested, active, expected, config_match, active_match in (
+                ("staged_async", "streamlined", "streamlined", "already_running", True, True),
+                ("blocking", "legacy", "legacy", "already_running_different_execution_config", False, False),
+                ("staged_async", "legacy", "legacy", "already_running_different_execution_config", False, False),
+                ("staged_async", "streamlined", None, "already_running_requested_kernel_not_active", True, False),
+                ("staged_async", "streamlined", "legacy", "already_running_requested_kernel_not_active", True, False)):
+            observed = deepcopy(self.healthy)
+            observed["runtime_status"]["weight_memory"] = {
+                "host_transfer_mode": transfer, "kernel_variant_requested": requested,
+                "kernel_variant_active": active}
+            with (self.subTest(expected=expected, active=active),
+                  patch.object(manager, "inspect_service", return_value=observed),
+                  patch.object(manager.subprocess, "Popen") as spawn):
+                report, code = manager.start_service(self.args)
+                self.assertEqual(report["result"], expected)
+                self.assertEqual(code, 0 if expected == "already_running" else 1)
+                self.assertIs(report["execution_config_matches"], config_match)
+                self.assertIs(report["active_kernel_matches_requested"], active_match)
+                self.assertFalse(report["execution_config_applied_by_start"])
+                self.assertEqual(report["requested_execution_config"], {
+                    "host_transfer_mode": "staged_async", "kernel_variant": "streamlined"})
+                spawn.assert_not_called()
+        self.assertEqual(self.process.terminate_calls, 0)
+
+    def test_nondefault_request_with_missing_execution_metadata_is_unverified(self):
+        for transfer, kernel in (("staged_async", "legacy"), ("blocking", "streamlined")):
+            self.args.host_transfer_mode, self.args.kernel_variant = transfer, kernel
+            for memory in (None, {}, {"host_transfer_mode": transfer},
+                           {"host_transfer_mode": transfer, "kernel_variant_requested": kernel}):
+                if memory and "kernel_variant_requested" in memory and kernel == "legacy":
+                    continue  # An active CUDA variant is not required by the legacy option.
+                observed = deepcopy(self.healthy)
+                if memory is not None:
+                    observed["runtime_status"]["weight_memory"] = memory
+                with (self.subTest(transfer=transfer, kernel=kernel, memory=memory),
+                      patch.object(manager, "inspect_service", return_value=observed),
+                      patch.object(manager.subprocess, "Popen") as spawn):
+                    report, code = manager.start_service(self.args)
+                    self.assertEqual(code, 1)
+                    self.assertEqual(report["result"], "already_running_execution_config_unverified")
+                    self.assertIsNone(report["active_kernel_matches_requested"])
+                    self.assertFalse(report["execution_config_applied_by_start"])
+                    spawn.assert_not_called()
+
+    def test_legacy_cpu_or_torch_fallback_stays_healthy_with_honest_active_metadata(self):
+        observed = deepcopy(self.healthy)
+        observed["runtime_status"]["weight_memory"] = {
+            "host_transfer_mode": "blocking", "kernel_variant_requested": "legacy",
+            "kernel_variant_active": None}
+        with patch.object(manager, "inspect_service", return_value=observed):
+            report, code = manager.start_service(self.args)
+        self.assertEqual(code, 0)
+        self.assertEqual(report["result"], "already_running")
+        self.assertTrue(report["execution_config_matches"])
+        self.assertFalse(report["active_kernel_matches_requested"])
+        self.assertIsNone(report["observed_execution_config"]["kernel_variant_active"])
+
+    def test_different_active_kernel_is_distinguished_from_legacy_fallback(self):
+        observed = deepcopy(self.healthy)
+        observed["runtime_status"]["weight_memory"] = {
+            "host_transfer_mode": "blocking", "kernel_variant_requested": "legacy",
+            "kernel_variant_active": "streamlined"}
+        with (patch.object(manager, "inspect_service", return_value=observed),
+              patch.object(manager.subprocess, "Popen") as spawn):
+            report, code = manager.start_service(self.args)
+        self.assertEqual(code, 1)
+        self.assertEqual(report["result"], "already_running_requested_kernel_not_active")
+        self.assertTrue(report["execution_config_matches"])
+        self.assertFalse(report["active_kernel_matches_requested"])
         spawn.assert_not_called()
 
     def test_new_start_captures_exact_process_birth(self):
@@ -298,6 +422,80 @@ class ManagerSafetyTests(unittest.TestCase):
                   patch.object(manager.sys, "stdout", io.StringIO())):
                 self.assertEqual(manager.main(["start", *extra]), 0)
                 self.assertEqual(start.call_args.args[0].pinned_host_gib, expected)
+
+    def test_new_start_forwards_only_nondefault_modes_and_records_observed_configuration(self):
+        (self.root / "qin").mkdir()
+        (self.root / "qin" / "server.py").write_text("# fake module for manager path check\n")
+        for transfer in manager.HOST_TRANSFER_MODES:
+            for kernel in manager.KERNEL_VARIANTS:
+                with self.subTest(transfer=transfer, kernel=kernel):
+                    (self.runtime / "server_info.json").unlink()
+                    self.args.host_transfer_mode, self.args.kernel_variant = transfer, kernel
+                    self.args.pinned_host_gib = 6.0
+                    observed = deepcopy(self.healthy)
+                    observed["runtime_status"]["weight_memory"] = {
+                        "host_transfer_mode": transfer, "kernel_variant_requested": kernel,
+                        "kernel_variant_active": kernel}
+                    child = SimpleNamespace(pid=654321, poll=lambda: None)
+                    with (patch.object(manager.sys, "version_info", (3, 11, 9)),
+                          patch.object(manager, "inspect_service", side_effect=[self.absent, self.absent, observed]),
+                          patch.object(manager, "process_birth_time", return_value=1234.5),
+                          patch.object(manager.subprocess, "Popen", return_value=child) as spawn):
+                        report, code = manager.start_service(self.args)
+                    self.assertEqual(code, 0)
+                    expected = ["--pinned-host-gib", "6.0"]
+                    if transfer != "blocking":
+                        expected += ["--host-transfer-mode", transfer]
+                    if kernel != "legacy":
+                        expected += ["--kernel-variant", kernel]
+                    command = spawn.call_args.args[0]
+                    self.assertEqual(command[12:], expected)
+                    saved = manager.read_info(self.runtime)
+                    self.assertEqual(saved["command"], command)
+                    self.assertTrue(report["execution_config_matches"])
+                    self.assertTrue(saved["active_kernel_matches_requested"])
+                    self.assertEqual(saved["requested_execution_config"], {
+                        "host_transfer_mode": transfer, "kernel_variant": kernel})
+
+    def test_new_healthy_child_with_unverified_opt_in_is_not_claimed_activated(self):
+        (self.root / "qin").mkdir()
+        (self.root / "qin" / "server.py").write_text("# fake module for manager path check\n")
+        (self.runtime / "server_info.json").unlink()
+        self.args.kernel_variant = "streamlined"
+        child = SimpleNamespace(pid=654321, poll=lambda: None)
+        with (patch.object(manager.sys, "version_info", (3, 11, 9)),
+              patch.object(manager, "inspect_service", side_effect=[self.absent, self.absent, self.healthy]),
+              patch.object(manager, "process_birth_time", return_value=1234.5),
+              patch.object(manager.subprocess, "Popen", return_value=child)):
+            report, code = manager.start_service(self.args)
+        self.assertEqual(code, 1)
+        self.assertTrue(report["healthy"])
+        self.assertTrue(report["started_new_process"])
+        self.assertEqual(report["result"], "startup_execution_config_unverified")
+        self.assertIsNone(report["execution_config_matches"])
+        self.assertEqual(manager.read_info(self.runtime)["result"], report["result"])
+
+    def test_cli_default_and_explicit_execution_modes_reach_start(self):
+        for extra, transfer, kernel in (([], "blocking", "legacy"),
+                (["--host-transfer-mode", "staged_blocking"], "staged_blocking", "legacy"),
+                (["--host-transfer-mode", "staged_async", "--kernel-variant", "streamlined"],
+                 "staged_async", "streamlined")):
+            with (self.subTest(extra=extra),
+                  patch.object(manager, "start_service", return_value=({}, 0)) as start,
+                  patch.object(manager.sys, "stdout", io.StringIO())):
+                self.assertEqual(manager.main(["start", *extra]), 0)
+                args = start.call_args.args[0]
+                self.assertEqual((args.host_transfer_mode, args.kernel_variant), (transfer, kernel))
+
+    def test_cli_rejects_invalid_execution_modes_before_management(self):
+        for extra in (["--host-transfer-mode", "async"], ["--host-transfer-mode"],
+                      ["--kernel-variant", "auto"], ["--kernel-variant"]):
+            with (self.subTest(extra=extra), patch.object(manager, "start_service") as start,
+                  patch.object(manager.sys, "stderr", io.StringIO())):
+                with self.assertRaises(SystemExit) as caught:
+                    manager.main(["start", *extra])
+                self.assertEqual(caught.exception.code, 2)
+                start.assert_not_called()
 
 
 if __name__ == "__main__":

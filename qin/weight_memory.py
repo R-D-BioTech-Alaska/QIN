@@ -75,12 +75,14 @@ class WeightMemory:
                  gpu_budget_bytes=6 << 30, workspace_bytes=64 << 20,
                  reserve_free_bytes=768 << 20, reserve_host_free_bytes=2 << 30,
                  kernel_backend="auto", pinned_host_budget_bytes=0,
-                 host_transfer_mode="blocking"):
+                 host_transfer_mode="blocking", kernel_variant="legacy"):
         import torch
 
         if type(host_transfer_mode) is not str or host_transfer_mode not in (
                 "blocking", "staged_blocking", "staged_async"):
             raise GGUFWeightError("host transfer mode must be blocking, staged_blocking or staged_async")
+        if type(kernel_variant) is not str or kernel_variant not in ("legacy", "streamlined"):
+            raise GGUFWeightError("kernel variant must be legacy or streamlined")
         for name, amount in (("host budget", host_budget_bytes),
                              ("GPU budget", gpu_budget_bytes),
                              ("workspace", workspace_bytes),
@@ -104,13 +106,14 @@ class WeightMemory:
         self.device = target
         if kernel_backend not in ("auto", "torch"):
             raise GGUFWeightError("kernel backend must be auto or torch")
+        self.kernel_variant = kernel_variant
         self._fused_backend = None
         self._backend_note = None
         if target.type == "cuda" and kernel_backend == "auto":
             from .gguf_cuda import get_fused_backend, CUDABackendUnavailable
 
             try:
-                self._fused_backend = get_fused_backend(target)
+                self._fused_backend = get_fused_backend(target, kernel_variant=kernel_variant)
             except CUDABackendUnavailable as exc:
                 self._backend_note = str(exc)
         self.reader = matrix_reader
@@ -633,6 +636,8 @@ class WeightMemory:
             policy="fixed_admission_nonpolluting_misses", packed_weights_preserved=True,
             source_counter_is_physical_disk_io=False, closed=self._closed,
             kernel_backend=self._fused_backend.name if self._fused_backend is not None else "torch_dequant_matvec",
+            kernel_variant_requested=self.kernel_variant,
+            kernel_variant_active=getattr(self._fused_backend, "kernel_variant", None),
             backend_note=self._backend_note,
         )
 
